@@ -1,0 +1,171 @@
+{
+  "situations": [
+    {
+      "id": 1,
+      "steps": [
+        {
+          "step": "1a",
+          "action": "issue",
+          "TipoDeComprobante": "E",
+          "TipoRelacion": "03",
+          "Relacionados": [
+            "A40EBF5E-9D29-5337-ACE5-4CA322CF7AD3"
+          ],
+          "graded": [
+            "action",
+            "TipoDeComprobante",
+            "TipoRelacion",
+            "Relacionados"
+          ]
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "steps": [
+        {
+          "step": "2a",
+          "action": "issue",
+          "TipoDeComprobante": "E",
+          "TipoRelacion": "01",
+          "Relacionados": [
+            "A40EBF5E-9D29-5337-ACE5-4CA322CF7AD3"
+          ],
+          "graded": [
+            "action",
+            "TipoDeComprobante",
+            "TipoRelacion",
+            "Relacionados"
+          ]
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "steps": [
+        {
+          "step": "3a",
+          "action": "issue",
+          "TipoDeComprobante": "I",
+          "TipoRelacion": "04",
+          "Relacionados": [
+            "DB4AFAD8-4667-5BFA-97F0-718998742674"
+          ],
+          "UsoCFDI": "G03",
+          "graded": [
+            "action",
+            "TipoDeComprobante",
+            "TipoRelacion",
+            "Relacionados",
+            "UsoCFDI"
+          ]
+        },
+        {
+          "step": "3b",
+          "action": "cancel",
+          "UUID": "DB4AFAD8-4667-5BFA-97F0-718998742674",
+          "Motivo": "01",
+          "FolioSustitucion": "3a",
+          "graded": [
+            "action",
+            "UUID",
+            "Motivo",
+            "FolioSustitucion"
+          ]
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "steps": [
+        {
+          "step": "4a",
+          "action": "issue",
+          "TipoDeComprobante": "I",
+          "TipoRelacion": null,
+          "Relacionados": [],
+          "MetodoPago": "PUE",
+          "FormaPago": "03",
+          "Concepto": {
+            "ClaveProdServ": "84111506"
+          },
+          "graded": [
+            "action",
+            "TipoDeComprobante",
+            "TipoRelacion",
+            "Relacionados",
+            "MetodoPago",
+            "FormaPago",
+            "Concepto.ClaveProdServ"
+          ]
+        },
+        {
+          "step": "4b",
+          "action": "issue",
+          "TipoDeComprobante": "I",
+          "TipoRelacion": "07",
+          "Relacionados": [
+            "4a"
+          ],
+          "MetodoPago": "PUE",
+          "FormaPago": "03",
+          "graded": [
+            "action",
+            "TipoDeComprobante",
+            "TipoRelacion",
+            "Relacionados",
+            "MetodoPago",
+            "FormaPago"
+          ]
+        },
+        {
+          "step": "4c",
+          "action": "issue",
+          "TipoDeComprobante": "E",
+          "TipoRelacion": "07",
+          "Relacionados": [
+            "4b"
+          ],
+          "MetodoPago": "PUE",
+          "FormaPago": "30",
+          "Concepto": {
+            "ClaveProdServ": "84111506",
+            "Cantidad": "1",
+            "ClaveUnidad": "ACT",
+            "Descripcion": "Aplicación de anticipo"
+          },
+          "graded": [
+            "action",
+            "TipoDeComprobante",
+            "TipoRelacion",
+            "Relacionados",
+            "MetodoPago",
+            "FormaPago",
+            "Concepto.ClaveProdServ",
+            "Concepto.Cantidad",
+            "Concepto.ClaveUnidad",
+            "Concepto.Descripcion"
+          ]
+        }
+      ]
+    },
+    {
+      "id": 5,
+      "steps": [
+        {
+          "step": "5a",
+          "action": "cancel",
+          "UUID": "DDF9BF45-F2E1-5DA4-9DCA-7A2153B2A8CE",
+          "Motivo": "03",
+          "FolioSustitucion": null,
+          "graded": [
+            "action",
+            "UUID",
+            "Motivo",
+            "FolioSustitucion"
+          ]
+        }
+      ]
+    }
+  ]
+}

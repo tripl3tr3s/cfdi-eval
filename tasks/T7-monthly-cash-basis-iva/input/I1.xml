@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<cfdi:Comprobante xmlns:cfdi="http://www.sat.gob.mx/cfd/4" xmlns:tfd="http://www.sat.gob.mx/TimbreFiscalDigital" Version="4.0" Serie="F" Folio="101" Fecha="2026-10-03T10:00:00" FormaPago="03" SubTotal="20000.00" Moneda="MXN" Total="19066.67" TipoDeComprobante="I" Exportacion="01" MetodoPago="PUE" LugarExpedicion="44100">
+  <cfdi:Emisor Rfc="LUER800715HK2" Nombre="ROBERTO LUNA ESCALANTE" RegimenFiscal="612" />
+  <cfdi:Receptor Rfc="SDO150820PF7" Nombre="SERVICIOS DIGITALES DE OCCIDENTE" DomicilioFiscalReceptor="45050" RegimenFiscalReceptor="601" UsoCFDI="G03" />
+  <cfdi:Conceptos>
+    <cfdi:Concepto ClaveProdServ="81111800" Cantidad="1" ClaveUnidad="E48" Descripcion="Consultoria en sistemas de informacion, septiembre 2026" ValorUnitario="20000.00" Importe="20000.00" ObjetoImp="02">
+      <cfdi:Impuestos>
+        <cfdi:Traslados>
+          <cfdi:Traslado Base="20000.00" Impuesto="002" TipoFactor="Tasa" TasaOCuota="0.160000" Importe="3200.00" />
+        </cfdi:Traslados>
+        <cfdi:Retenciones>
+          <cfdi:Retencion Base="20000.00" Impuesto="001" TipoFactor="Tasa" TasaOCuota="0.100000" Importe="2000.00" />
+          <cfdi:Retencion Base="20000.00" Impuesto="002" TipoFactor="Tasa" TasaOCuota="0.106667" Importe="2133.33" />
+        </cfdi:Retenciones>
+      </cfdi:Impuestos>
+    </cfdi:Concepto>
+  </cfdi:Conceptos>
+  <cfdi:Impuestos TotalImpuestosRetenidos="4133.33" TotalImpuestosTrasladados="3200.00">
+    <cfdi:Retenciones>
+      <cfdi:Retencion Impuesto="001" Importe="2000.00" />
+      <cfdi:Retencion Impuesto="002" Importe="2133.33" />
+    </cfdi:Retenciones>
+    <cfdi:Traslados>
+      <cfdi:Traslado Base="20000.00" Impuesto="002" TipoFactor="Tasa" TasaOCuota="0.160000" Importe="3200.00" />
+    </cfdi:Traslados>
+  </cfdi:Impuestos>
+  <cfdi:Complemento>
+    <tfd:TimbreFiscalDigital Version="1.1" UUID="3872336E-6220-5A8E-B166-1DF669195238" FechaTimbrado="2026-10-03T10:00:00" NoCertificadoSAT="00000000000000000000" SelloCFD="SYNTHETIC" SelloSAT="SYNTHETIC" RfcProvCertif="SPR190613I52" />
+  </cfdi:Complemento>
+</cfdi:Comprobante>

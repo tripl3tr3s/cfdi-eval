@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<cfdi:Comprobante xmlns:cfdi="http://www.sat.gob.mx/cfd/4" xmlns:pago20="http://www.sat.gob.mx/Pagos20" xmlns:tfd="http://www.sat.gob.mx/TimbreFiscalDigital" Version="4.0" Serie="P" Folio="504" Fecha="2026-10-21T13:00:00" SubTotal="0" Moneda="XXX" Total="0" TipoDeComprobante="P" Exportacion="01" LugarExpedicion="44100">
+  <cfdi:Emisor Rfc="LUER800715HK2" Nombre="ROBERTO LUNA ESCALANTE" RegimenFiscal="612" />
+  <cfdi:Receptor Rfc="HERJ780522MN1" Nombre="JORGE HERNANDEZ RIOS" DomicilioFiscalReceptor="44160" RegimenFiscalReceptor="612" UsoCFDI="CP01" />
+  <cfdi:Conceptos>
+    <cfdi:Concepto ClaveProdServ="84111506" Cantidad="1" ClaveUnidad="ACT" Descripcion="Pago" ValorUnitario="0" Importe="0" ObjetoImp="01" />
+  </cfdi:Conceptos>
+  <cfdi:Complemento>
+    <pago20:Pagos Version="2.0">
+      <pago20:Totales TotalTrasladosBaseIVA16="36000.00" TotalTrasladosImpuestoIVA16="5760.00" MontoTotalPagos="41760.00" />
+      <pago20:Pago FechaPago="2026-10-21T12:00:00" FormaDePagoP="03" MonedaP="MXN" TipoCambioP="1" Monto="41760.00">
+        <pago20:DoctoRelacionado IdDocumento="64F5A477-274C-5E45-8464-1C26014FAB5C" Serie="F" Folio="104" MonedaDR="USD" EquivalenciaDR="0.0555555556" NumParcialidad="1" ImpSaldoAnt="2320.00" ImpPagado="2320.00" ImpSaldoInsoluto="0.00" ObjetoImpDR="02">
+          <pago20:ImpuestosDR>
+            <pago20:TrasladosDR>
+              <pago20:TrasladoDR BaseDR="2000.000000" ImpuestoDR="002" TipoFactorDR="Tasa" TasaOCuotaDR="0.160000" ImporteDR="320.000000" />
+            </pago20:TrasladosDR>
+          </pago20:ImpuestosDR>
+        </pago20:DoctoRelacionado>
+        <pago20:ImpuestosP>
+          <pago20:TrasladosP>
+            <pago20:TrasladoP BaseP="35999.999971" ImpuestoP="002" TipoFactorP="Tasa" TasaOCuotaP="0.160000" ImporteP="5759.999995" />
+          </pago20:TrasladosP>
+        </pago20:ImpuestosP>
+      </pago20:Pago>
+    </pago20:Pagos>
+    <tfd:TimbreFiscalDigital Version="1.1" UUID="AEA4A202-19ED-59B2-84D8-9B7F0A086A56" FechaTimbrado="2026-10-21T13:00:00" NoCertificadoSAT="00000000000000000000" SelloCFD="SYNTHETIC" SelloSAT="SYNTHETIC" RfcProvCertif="SPR190613I52" />
+  </cfdi:Complemento>
+</cfdi:Comprobante>

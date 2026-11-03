@@ -1,0 +1,4 @@
+id,fecha,monto_mxn,forma,nota_del_cliente
+P1,2026-09-05,40000.00,03 transferencia,"Payment on A-1201"
+P2,2026-10-02,52000.00,03 transferencia,"Settle A-1214 in full, the rest goes to A-1201"
+P3,2026-10-30,47200.00,03 transferencia,"Final payment A-1201"

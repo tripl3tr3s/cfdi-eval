@@ -1,0 +1,5 @@
+# Runtime: standard library only (Python 3.10+) for OpenRouter and mock runs.
+# Anthropic API runs (bare claude-* model ids):
+anthropic==2.4.0
+# Tests:
+pytest==8.3.4

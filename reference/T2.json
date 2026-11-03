@@ -1,0 +1,39 @@
+{
+  "drafts": [
+    {
+      "id": "D1",
+      "MetodoPago": "PUE",
+      "FormaPago": "03"
+    },
+    {
+      "id": "D2",
+      "MetodoPago": "PPD",
+      "FormaPago": "99"
+    },
+    {
+      "id": "D3",
+      "MetodoPago": "PPD",
+      "FormaPago": "99"
+    },
+    {
+      "id": "D4",
+      "MetodoPago": "PUE",
+      "FormaPago": "04"
+    },
+    {
+      "id": "D5",
+      "MetodoPago": "PUE",
+      "FormaPago": "01"
+    },
+    {
+      "id": "D6",
+      "MetodoPago": "PUE",
+      "FormaPago": "02"
+    },
+    {
+      "id": "D7",
+      "MetodoPago": "PPD",
+      "FormaPago": "99"
+    }
+  ]
+}

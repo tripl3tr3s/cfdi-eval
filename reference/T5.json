@@ -1,0 +1,30 @@
+{
+  "MonedaP": "MXN",
+  "TipoCambioP": "1",
+  "Monto": "54000.00",
+  "MonedaDR": "USD",
+  "EquivalenciaDR": "0.0555555556",
+  "NumParcialidad": 1,
+  "ImpSaldoAnt": "5800.00",
+  "ImpPagado": "3000.00",
+  "ImpSaldoInsoluto": "2800.00",
+  "TrasladosDR": [
+    {
+      "TasaOCuota": "0.160000",
+      "BaseDR": "2586.206897",
+      "ImporteDR": "413.793103"
+    }
+  ],
+  "TrasladosP": [
+    {
+      "TasaOCuota": "0.160000",
+      "BaseP": "46551.724109",
+      "ImporteP": "7448.275848"
+    }
+  ],
+  "Totales": {
+    "TotalTrasladosBaseIVA16": "46551.72",
+    "TotalTrasladosImpuestoIVA16": "7448.28",
+    "MontoTotalPagos": "54000.00"
+  }
+}

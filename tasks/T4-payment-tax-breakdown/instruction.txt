@@ -1,0 +1,16 @@
+Task T4: taxes inside a partial payment.
+
+The input file is a PPD invoice in MXN that has received no payment yet. On 2026-10-14 the
+customer pays 25000.00 MXN by bank transfer (FormaDePagoP 03). This is the invoice's first payment.
+Apply the Rules and give the tax nodes of the payment CFDI (Complemento de Pagos 2.0).
+
+Answer format: you may reason first, then give your final answer as one JSON object inside a single ```json code block, with exactly the shape shown below. Amounts may be JSON numbers or strings; codes (RFC, postal codes, catalog keys) must be strings.
+
+{"TrasladosDR": [{"TasaOCuota": "0.160000", "BaseDR": 0.000000, "ImporteDR": 0.000000}, ...one line per IVA rate...],
+ "TrasladosP": [{"TasaOCuota": "0.160000", "BaseP": 0.000000, "ImporteP": 0.000000}, ...],
+ "Totales": {"TotalTrasladosBaseIVA16": 0.00, "TotalTrasladosImpuestoIVA16": 0.00, "TotalTrasladosBaseIVA0": 0.00, "MontoTotalPagos": 0.00}}
+
+What is graded (lines matched by TasaOCuota): each BaseDR and BaseP within 0.000002 of the reference; each
+ImporteDR and ImporteP inside the SAT validator limits for the reference base (Rule F3); each Totales field
+within 0.01. The number of lines in TrasladosDR and in TrasladosP is also checked; a missing line fails its
+fields. The task passes when every graded field is correct.

@@ -1,0 +1,22 @@
+Task T7: one month's IVA on a cash basis.
+
+Taxpayer: ROBERTO LUNA ESCALANTE, RFC LUER800715HK2, persona física, RegimenFiscal 612, an IT consultant.
+Period: October 2026. The inputs are every CFDI the taxpayer issued or received that matters for October
+(indice.csv lists them; files ending in -pago.xml are payment CFDIs), the SAT status of each CFDI
+(estatus_sat.csv) and the taxpayer's bank statement for October (estado_de_cuenta_octubre.csv). Payments made
+in cash do not appear in the bank statement. Exchange rate applicable to any collection in USD on 2026-10-21
+(Banxico rate published in the DOF the previous day): 18.00 MXN per USD. Apply the Rules and compute the
+taxpayer's IVA for October.
+
+Answer format: you may reason first, then give your final answer as one JSON object inside a single ```json code block, with exactly the shape shown below. Amounts may be JSON numbers or strings; codes (RFC, postal codes, catalog keys) must be strings.
+
+{"totales": {"iva_trasladado_cobrado": 0.00, "iva_retenido_por_clientes": 0.00, "iva_acreditable": 0.00,
+             "iva_a_cargo": 0.00, "iva_a_favor": 0.00},
+ "por_cfdi": [{"id": "I1", "iva": 0.00}, ...]}
+
+In por_cfdi give one line for each of I1, I2, I3, I4, I5, I6, E1, G1, G2, G3, G4, G5 (not for payment CFDIs). For a CFDI the taxpayer issued, "iva" is
+the IVA trasladado it adds to October in MXN (negative for a CFDI de egreso, 0 if none). For a CFDI the
+taxpayer received, "iva" is the IVA acreditable it adds to October in MXN (0 if none). All amounts in MXN.
+
+What is graded: the five totales, each within 0.01; the task passes when all five are correct. The 12 por_cfdi
+lines, each within 0.01, count toward partial credit only.

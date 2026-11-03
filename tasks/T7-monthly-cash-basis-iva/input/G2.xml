@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<cfdi:Comprobante xmlns:cfdi="http://www.sat.gob.mx/cfd/4" xmlns:tfd="http://www.sat.gob.mx/TimbreFiscalDigital" Version="4.0" Serie="R" Folio="109" Fecha="2026-09-28T10:00:00" FormaPago="99" SubTotal="25000.00" Moneda="MXN" Total="29000.00" TipoDeComprobante="I" Exportacion="01" MetodoPago="PPD" LugarExpedicion="44200">
+  <cfdi:Emisor Rfc="CMO030415LK8" Nombre="COMPUTO MODERNO DE OCCIDENTE" RegimenFiscal="601" />
+  <cfdi:Receptor Rfc="LUER800715HK2" Nombre="ROBERTO LUNA ESCALANTE" DomicilioFiscalReceptor="44100" RegimenFiscalReceptor="612" UsoCFDI="G03" />
+  <cfdi:Conceptos>
+    <cfdi:Concepto ClaveProdServ="43211503" Cantidad="1" ClaveUnidad="H87" Descripcion="Computadora portatil 14 pulgadas" ValorUnitario="25000.00" Importe="25000.00" ObjetoImp="02">
+      <cfdi:Impuestos>
+        <cfdi:Traslados>
+          <cfdi:Traslado Base="25000.00" Impuesto="002" TipoFactor="Tasa" TasaOCuota="0.160000" Importe="4000.00" />
+        </cfdi:Traslados>
+      </cfdi:Impuestos>
+    </cfdi:Concepto>
+  </cfdi:Conceptos>
+  <cfdi:Impuestos TotalImpuestosTrasladados="4000.00">
+    <cfdi:Traslados>
+      <cfdi:Traslado Base="25000.00" Impuesto="002" TipoFactor="Tasa" TasaOCuota="0.160000" Importe="4000.00" />
+    </cfdi:Traslados>
+  </cfdi:Impuestos>
+  <cfdi:Complemento>
+    <tfd:TimbreFiscalDigital Version="1.1" UUID="53CF2F9E-880B-5B9B-9E5A-DE24508134FF" FechaTimbrado="2026-09-28T10:00:00" NoCertificadoSAT="00000000000000000000" SelloCFD="SYNTHETIC" SelloSAT="SYNTHETIC" RfcProvCertif="SPR190613I52" />
+  </cfdi:Complemento>
+</cfdi:Comprobante>

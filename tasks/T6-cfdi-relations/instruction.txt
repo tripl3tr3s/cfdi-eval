@@ -1,0 +1,37 @@
+Task T6: related CFDIs and cancellations.
+
+You work for the issuer TECNOLOGIA INDUSTRIAL DEL NORTE. Its existing CFDIs relevant here are in the input files:
+  UUID-E = A40EBF5E-9D29-5337-ACE5-4CA322CF7AD3 (file UUID-E.xml)
+  UUID-F = DB4AFAD8-4667-5BFA-97F0-718998742674 (file UUID-F.xml)
+  UUID-G = DDF9BF45-F2E1-5DA4-9DCA-7A2153B2A8CE (file UUID-G.xml)
+All three were paid in full at issue by bank transfer, except as the situations say. For each situation below,
+apply the Rules and list, in the order they must happen, every CFDI to issue and every cancellation to perform.
+
+1. The customer of UUID-E returns 2 of the 10 pumps it bought. The issuer refunds their price.
+2. After the sale, the customer of UUID-E is granted a 5% volume rebate on that invoice.
+3. UUID-F was issued with UsoCFDI G01 by mistake; the customer needs G03. Nothing else changes.
+4. A customer paid a 50% advance on 2026-10-01 by bank transfer for a machine whose price was not yet final. The machine was delivered on 2026-10-20, and the customer paid the remaining balance by bank transfer that day, before any CFDI for the sale was issued. No CFDI has been issued for this customer yet. List every CFDI the issuer must issue for this operation, in order.
+5. The sale in UUID-G fell through: nothing was delivered and nothing was paid. Undo it.
+
+Answer format: you may reason first, then give your final answer as one JSON object inside a single ```json code block, with exactly the shape shown below. Amounts may be JSON numbers or strings; codes (RFC, postal codes, catalog keys) must be strings.
+
+{"situations": [
+  {"id": 1, "steps": [
+    {"step": "1a", "action": "issue", "TipoDeComprobante": "I or E", "TipoRelacion": "two-digit key or null",
+      "Relacionados": ["UUIDs or step ids this CFDI relates to"], "MetodoPago": "...", "FormaPago": "...",
+      "UsoCFDI": "...", "Concepto": {"ClaveProdServ": "...", "Cantidad": "...", "ClaveUnidad": "...", "Descripcion": "..."}},
+    {"step": "1b", "action": "cancel", "UUID": "UUID or step id", "Motivo": "two-digit key", "FolioSustitucion": "UUID, step id or null"}
+  ]},
+  ...
+]}
+
+Give each step a unique id ("1a", "1b", ...). To refer to a CFDI issued in an earlier step, use that step's
+id; to refer to an existing CFDI, use its full UUID (the short name such as UUID-E is also accepted). Use
+null for fields that do not apply.
+
+What is graded: in every situation, the number of steps and their order. For each expected step: action;
+for an issue step TipoDeComprobante, TipoRelacion and Relacionados (as a set); for a cancel step UUID, Motivo
+and FolioSustitucion. Also graded: UsoCFDI of the new CFDI in situation 3; in situation 4, MetodoPago and
+FormaPago of every CFDI, ClaveProdServ of both CFDIs that the Rules fix it for, and Cantidad, ClaveUnidad
+and Descripcion of the CFDI de egreso (Descripcion compared ignoring case and accents). Other fields are not
+graded. The task passes when every graded field in all five situations is correct.

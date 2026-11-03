@@ -1,0 +1,19 @@
+Task T5: invoice in USD paid in MXN.
+
+The input file is a PPD invoice in USD that has received no payment yet. On 2026-10-20 the
+customer transfers 54000.00 MXN (FormaDePagoP 03) to pay part of it. The exchange rate applicable
+to that payment (the Banxico rate published in the DOF the previous day) is 18.00 MXN per USD.
+Apply the Rules and give the key fields of the payment CFDI (Complemento de Pagos 2.0).
+
+Answer format: you may reason first, then give your final answer as one JSON object inside a single ```json code block, with exactly the shape shown below. Amounts may be JSON numbers or strings; codes (RFC, postal codes, catalog keys) must be strings.
+
+{"MonedaP": "...", "TipoCambioP": "...", "Monto": 0.00, "MonedaDR": "...", "EquivalenciaDR": "give 10 decimals",
+ "NumParcialidad": 1, "ImpSaldoAnt": 0.00, "ImpPagado": 0.00, "ImpSaldoInsoluto": 0.00,
+ "TrasladosDR": [{"TasaOCuota": "0.160000", "BaseDR": 0.000000, "ImporteDR": 0.000000}],
+ "TrasladosP": [{"TasaOCuota": "0.160000", "BaseP": 0.000000, "ImporteP": 0.000000}],
+ "Totales": {"TotalTrasladosBaseIVA16": 0.00, "TotalTrasladosImpuestoIVA16": 0.00, "MontoTotalPagos": 0.00}}
+
+What is graded: MonedaP, MonedaDR and NumParcialidad exact; TipoCambioP numerically exact; EquivalenciaDR within
+0.0000000001; Monto, ImpSaldoAnt, ImpPagado, ImpSaldoInsoluto and each Totales field within 0.01; BaseDR within
+0.000002; ImporteDR inside the SAT validator limits for the reference base (Rule F3); BaseP and ImporteP within
+0.0001; the number of lines in TrasladosDR and in TrasladosP. The task passes when every graded field is correct.

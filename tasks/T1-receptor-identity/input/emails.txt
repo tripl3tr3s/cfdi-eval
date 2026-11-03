@@ -1,0 +1,5 @@
+[R1] Hola, les pido la factura a nombre de Comercializadora del Norte, S.A. de C.V., RFC CNO180322T41. Por favor envíenla a nuestra sucursal de Monterrey, CP 64000. Es para gastos en general.
+
+[R2] Buen día, soy Ana Sofía Peña Ruiz, RFC PERA850412K39. Mi oficina está en el CP 37000. La factura es para gastos en general, por favor.
+
+[R3] Necesitamos la factura global de octubre por las ventas de mostrador al público en general.

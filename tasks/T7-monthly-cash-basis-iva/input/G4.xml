@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<cfdi:Comprobante xmlns:cfdi="http://www.sat.gob.mx/cfd/4" xmlns:tfd="http://www.sat.gob.mx/TimbreFiscalDigital" Version="4.0" Serie="R" Folio="111" Fecha="2026-10-09T10:00:00" FormaPago="01" SubTotal="1800.00" Moneda="MXN" Total="2088.00" TipoDeComprobante="I" Exportacion="01" MetodoPago="PUE" LugarExpedicion="44200">
+  <cfdi:Emisor Rfc="GSE980817TT2" Nombre="GASOLINERA SERVICIO ESTRELLA" RegimenFiscal="601" />
+  <cfdi:Receptor Rfc="LUER800715HK2" Nombre="ROBERTO LUNA ESCALANTE" DomicilioFiscalReceptor="44100" RegimenFiscalReceptor="612" UsoCFDI="G03" />
+  <cfdi:Conceptos>
+    <cfdi:Concepto ClaveProdServ="15101514" Cantidad="1" ClaveUnidad="LTR" Descripcion="Gasolina Magna" ValorUnitario="1800.00" Importe="1800.00" ObjetoImp="02">
+      <cfdi:Impuestos>
+        <cfdi:Traslados>
+          <cfdi:Traslado Base="1800.00" Impuesto="002" TipoFactor="Tasa" TasaOCuota="0.160000" Importe="288.00" />
+        </cfdi:Traslados>
+      </cfdi:Impuestos>
+    </cfdi:Concepto>
+  </cfdi:Conceptos>
+  <cfdi:Impuestos TotalImpuestosTrasladados="288.00">
+    <cfdi:Traslados>
+      <cfdi:Traslado Base="1800.00" Impuesto="002" TipoFactor="Tasa" TasaOCuota="0.160000" Importe="288.00" />
+    </cfdi:Traslados>
+  </cfdi:Impuestos>
+  <cfdi:Complemento>
+    <tfd:TimbreFiscalDigital Version="1.1" UUID="EA98AC9E-7277-58D0-B08D-8D512C23BCF3" FechaTimbrado="2026-10-09T10:00:00" NoCertificadoSAT="00000000000000000000" SelloCFD="SYNTHETIC" SelloSAT="SYNTHETIC" RfcProvCertif="SPR190613I52" />
+  </cfdi:Complemento>
+</cfdi:Comprobante>

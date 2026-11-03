@@ -1,0 +1,9 @@
+[project]
+name = "cfdi-eval"
+version = "0.1.0"
+description = "CFDI 4.0 rule-application eval for the micro1 Eval Hackathon"
+requires-python = ">=3.10"
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]

@@ -1,0 +1,20 @@
+Task T3: chain of partial payments.
+
+The issuer TECNOLOGIA INDUSTRIAL DEL NORTE issued the two PPD invoices in the input files (MXN) to GRUPO MANUFACTURERO DEL BAJIO.
+The customer then made the three bank transfers in pagos_recibidos.csv, each with a note saying how to apply
+it. The issuer issues one CFDI with Complemento de Pagos 2.0 per payment. No other payments exist. Apply the
+Rules and give, for each payment, its Monto and its DoctoRelacionado lines.
+
+Answer format: you may reason first, then give your final answer as one JSON object inside a single ```json code block, with exactly the shape shown below. Amounts may be JSON numbers or strings; codes (RFC, postal codes, catalog keys) must be strings.
+
+{"payments": [
+  {"id": "P1", "Monto": 0.00, "documentos": [
+    {"folio": "Serie-Folio of the invoice, e.g. A-0000", "NumParcialidad": 1, "ImpSaldoAnt": 0.00, "ImpPagado": 0.00, "ImpSaldoInsoluto": 0.00}
+  ]},
+  ...
+]}
+
+What is graded: Monto of each payment; for each expected DoctoRelacionado line (matched by folio within its
+payment): NumParcialidad exact, ImpSaldoAnt, ImpPagado and ImpSaldoInsoluto within 0.01. A missing line fails
+all its fields, and the number of lines in each payment is checked. The task passes when every graded field
+is correct.
