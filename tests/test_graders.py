@@ -31,6 +31,11 @@ def by_id(items: list[dict], ident, key: str = "id") -> dict:
     return next(x for x in items if x[key] == ident)
 
 
+def _dr(answer: dict, folio: str) -> list[dict]:
+    """The TrasladosDR lines of one related invoice in a T4 answer."""
+    return by_id(answer["documentos"], folio, "folio")["TrasladosDR"]
+
+
 # --------------------------------------------------------------------------- reference passes
 @pytest.mark.parametrize("task", TASKS)
 def test_reference_passes(task):
@@ -67,6 +72,12 @@ COUNTEREXAMPLES = [
     ("T2", "same-month option ignored", _set(lambda a: (by_id(a["drafts"], "D6"), "MetodoPago"), "PPD"), "D6.MetodoPago"),
     ("T2", "next-month cheque treated as same month", _set(lambda a: (by_id(a["drafts"], "D7"), "FormaPago"), "02"),
      "D7.FormaPago"),
+    ("T2", "30 days of credit always treated as PPD", _set(lambda a: (by_id(a["drafts"], "D6"), "FormaPago"), "99"),
+     "D6.FormaPago"),
+    ("T2", "last day of the month not counted", _set(lambda a: (by_id(a["drafts"], "D8"), "MetodoPago"), "PPD"),
+     "D8.MetodoPago"),
+    ("T2", "two weeks counted inside the month", _set(lambda a: (by_id(a["drafts"], "D9"), "MetodoPago"), "PUE"),
+     "D9.MetodoPago"),
     # T3
     ("T3", "parcialidad counted per customer payment",
      _set(lambda a: (by_id(by_id(a["payments"], "P2")["documentos"], "A-1214", "folio"), "NumParcialidad"), 2),
@@ -80,14 +91,20 @@ COUNTEREXAMPLES = [
      "P3.line_count"),
     # T4
     ("T4", "16% applied to the whole payment",
-     _set(lambda a: (a["TrasladosDR"][0], "BaseDR"), "21551.724138"), "TrasladosDR[0.160000].BaseDR"),
+     _set(lambda a: (_dr(a, "C-3307")[0], "BaseDR"), "21551.724138"), "C-3307.TrasladosDR[0.160000].BaseDR"),
     ("T4", "2 decimals inside the DR node (sat-mcp 80030c1)",
-     _set(lambda a: (a["TrasladosDR"][0], "BaseDR"), "18382.35"), "TrasladosDR[0.160000].BaseDR"),
-    ("T4", "0% line dropped", lambda a: a["TrasladosDR"].pop(1), "TrasladosDR[0.000000].BaseDR"),
+     _set(lambda a: (_dr(a, "C-3307")[0], "BaseDR"), "18382.35"), "C-3307.TrasladosDR[0.160000].BaseDR"),
+    ("T4", "0% line dropped", lambda a: _dr(a, "C-3307").pop(1), "C-3307.TrasladosDR[0.000000].BaseDR"),
     ("T4", "0% base missing from Totales", lambda a: a["Totales"].pop("TotalTrasladosBaseIVA0"),
      "Totales.TotalTrasladosBaseIVA0"),
-    ("T4", "ImporteDR outside the SAT limits", _set(lambda a: (a["TrasladosDR"][0], "ImporteDR"), "2941.18"),
-     "TrasladosDR[0.160000].ImporteDR"),
+    ("T4", "ImporteDR outside the SAT limits", _set(lambda a: (_dr(a, "C-3307")[0], "ImporteDR"), "2941.18"),
+     "C-3307.TrasladosDR[0.160000].ImporteDR"),
+    ("T4", "tax share of the balance instead of the invoice total",
+     lambda a: _dr(a, "C-3307")[0].update(BaseDR="32894.736842", ImporteDR="5263.157895"),
+     "C-3307.TrasladosDR[0.160000].BaseDR"),
+    ("T4", "payment lines not combined across invoices",
+     lambda a: a["TrasladosP"][0].update(BaseP="18382.352941", ImporteP="2941.176471"), "TrasladosP[0.160000].BaseP"),
+    ("T4", "settled invoice left out", lambda a: a["documentos"].pop(0), "C-3315.TrasladosDR.line_count"),
     # T5
     ("T5", "EquivalenciaDR inverted", _set(lambda a: (a, "EquivalenciaDR"), "18"), "EquivalenciaDR"),
     ("T5", "invoice exchange rate used", _set(lambda a: (a, "EquivalenciaDR"), "0.0540540541"), "EquivalenciaDR"),
@@ -107,6 +124,14 @@ COUNTEREXAMPLES = [
      _set(lambda a: (by_id(a["situations"], 4)["steps"][2], "FormaPago"), "03"), "S4.step3.FormaPago"),
     ("T6", "failed sale cancelled as an error", _set(lambda a: (by_id(a["situations"], 5)["steps"][0], "Motivo"), "02"),
      "S5.step1.Motivo"),
+    ("T6", "unpaid same-month invoice left as is", lambda a: by_id(a["situations"], 6).update(steps=[]),
+     "S6.step_count"),
+    ("T6", "replacement of an unpaid invoice keeps PUE",
+     _set(lambda a: (by_id(a["situations"], 6)["steps"][0], "MetodoPago"), "PUE"), "S6.step1.MetodoPago"),
+    ("T6", "replacement with the expected form instead of the one used",
+     _set(lambda a: (by_id(a["situations"], 7)["steps"][0], "FormaPago"), "02"), "S7.step1.FormaPago"),
+    ("T6", "replacement switched to PPD after a late form change",
+     _set(lambda a: (by_id(a["situations"], 7)["steps"][0], "MetodoPago"), "PPD"), "S7.step1.MetodoPago"),
     # T7
     ("T7", "USD IVA at the invoice exchange rate",
      lambda a: a["totales"].update(iva_trasladado_cobrado="12960.00", iva_a_cargo="4346.67"),
@@ -142,11 +167,17 @@ def test_every_task_has_at_least_three_counterexamples():
 # --------------------------------------------------------------------------- tolerated variants
 VALID_VARIANTS = [
     ("T4", "Totales truncated instead of rounded (rule F3, PG p.32)",
-     _set(lambda a: (a["Totales"], "TotalTrasladosImpuestoIVA16"), "2941.17")),
-    ("T4", "ImporteDR at the lower SAT limit", _set(lambda a: (a["TrasladosDR"][0], "ImporteDR"), "2941.176470")),
+     _set(lambda a: (a["Totales"], "TotalTrasladosImpuestoIVA16"), "6141.17")),
+    ("T4", "ImporteDR at the lower SAT limit", _set(lambda a: (_dr(a, "C-3307")[0], "ImporteDR"), "2941.176470")),
+    ("T4", "ImporteP at the lower SAT limit", _set(lambda a: (a["TrasladosP"][0], "ImporteP"), "6141.176470")),
     ("T4", "amounts as numbers with thousands separators",
-     _set(lambda a: (a["Totales"], "MontoTotalPagos"), "25,000.00")),
-    ("T4", "rate written as 0.16", _set(lambda a: (a["TrasladosDR"][0], "TasaOCuota"), "0.16")),
+     _set(lambda a: (a["Totales"], "MontoTotalPagos"), "48,200.00")),
+    ("T4", "rate written as 0.16", _set(lambda a: (_dr(a, "C-3307")[0], "TasaOCuota"), "0.16")),
+    ("T4", "folio in lower case", _set(lambda a: (by_id(a["documentos"], "C-3307", "folio"), "folio"), "c-3307")),
+    ("T4", "folio without the hyphen", _set(lambda a: (by_id(a["documentos"], "C-3307", "folio"), "folio"), "C 3307")),
+    ("T4", "documents in a different order", lambda a: a["documentos"].reverse()),
+    ("T6", "replacement related by short name", _set(lambda a: (by_id(a["situations"], 6)["steps"][0], "Relacionados"),
+                                                     ["UUID-H"])),
     ("T5", "Totales truncated", _set(lambda a: (a["Totales"], "TotalTrasladosImpuestoIVA16"), "7448.27")),
     ("T5", "BaseP converted by multiplying by 18", _set(lambda a: (a["TrasladosP"][0], "BaseP"), "46551.724146")),
     ("T5", "ImporteDR at the upper SAT limit", _set(lambda a: (a["TrasladosDR"][0], "ImporteDR"), "413.793104")),
@@ -170,7 +201,7 @@ def test_valid_variant_passes(task, label, edit):
 def test_partial_credit_counts_fields():
     answer = mutate("T2", _set(lambda a: (by_id(a["drafts"], "D6"), "MetodoPago"), "PPD"))
     result = grade("T2", as_response(answer), load_reference("T2"))
-    assert result.score == pytest.approx(13 / 14)
+    assert result.score == pytest.approx(17 / 18)
 
 
 def test_t7_per_cfdi_lines_do_not_decide_pass():
@@ -205,11 +236,11 @@ def test_wrong_shape_fails_without_crashing():
 # --------------------------------------------------------------------------- regressions from the code review
 @pytest.mark.parametrize("bad", ["NaN", "sNaN", "Infinity", "-Infinity"])
 def test_non_finite_amounts_fail_without_crashing(bad):
-    answer = mutate("T4", _set(lambda a: (a["TrasladosDR"][0], "ImporteDR"), bad))
+    answer = mutate("T4", _set(lambda a: (_dr(a, "C-3307")[0], "ImporteDR"), bad))
     answer["Totales"]["MontoTotalPagos"] = bad
     result = grade("T4", as_response(answer), load_reference("T4"))
     assert not result.passed
-    assert {"TrasladosDR[0.160000].ImporteDR", "Totales.MontoTotalPagos"} <= {c.path for c in result.failures()}
+    assert {"C-3307.TrasladosDR[0.160000].ImporteDR", "Totales.MontoTotalPagos"} <= {c.path for c in result.failures()}
 
 
 def test_bare_nan_literal_fails_without_crashing():
@@ -219,9 +250,15 @@ def test_bare_nan_literal_fails_without_crashing():
 
 
 def test_extra_tax_line_fails():
-    answer = mutate("T4", lambda a: a["TrasladosDR"].append({"TasaOCuota": "0.08", "BaseDR": 1, "ImporteDR": 99}))
+    answer = mutate("T4", lambda a: _dr(a, "C-3307").append({"TasaOCuota": "0.08", "BaseDR": 1, "ImporteDR": 99}))
     result = grade("T4", as_response(answer), load_reference("T4"))
-    assert not result.passed and "TrasladosDR.line_count" in {c.path for c in result.failures()}
+    assert not result.passed and "C-3307.TrasladosDR.line_count" in {c.path for c in result.failures()}
+
+
+def test_t4_extra_document_fails():
+    answer = mutate("T4", lambda a: a["documentos"].append({"folio": "C-9999", "TrasladosDR": []}))
+    result = grade("T4", as_response(answer), load_reference("T4"))
+    assert not result.passed and "documentos.line_count" in {c.path for c in result.failures()}
 
 
 def test_unrelated_later_block_does_not_replace_answer():

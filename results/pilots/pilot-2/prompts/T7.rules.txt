@@ -1,0 +1,546 @@
+You are given a rulebook for Mexican CFDI 4.0 e-invoicing and cash-basis IVA. Apply it exactly; where it conflicts with what you remember, the rulebook wins.
+
+## Rules
+
+### A. Issuer and receiver identity
+
+- **A1. Receiver name.** `Receptor/@Nombre` must be the name associated with the receiver's RFC. Copy it exactly as it appears in the name field (Nombre, Denominación o Razón social) of the receiver's Constancia de Situación Fiscal (CSF), character for character. Other CSF fields, such as "Régimen capital", are not part of the name. Source: M CFDI40145; G, campo Nombre (Receptor).
+- **A2. Receiver postal code.** `Receptor/@DomicilioFiscalReceptor` is the postal code of the receiver's domicilio fiscal as shown on the CSF. It is never a branch, delivery or billing address, and never the issuer's postal code. Source: G, campo DomicilioFiscalReceptor; M CFDI40147.
+- **A3. Place of issue.** `Comprobante/@LugarExpedicion` is the postal code of the issuer's place of issue.
+- **A4. Receiver tax regime.** `Receptor/@RegimenFiscalReceptor` is the regime shown on the receiver's CSF that applies to the operation, from catalog c_RegimenFiscal.
+- **A5. Use of CFDI.** `Receptor/@UsoCFDI` must be the use the receiver requests and must be valid for the receiver's regime according to catalog c_UsoCFDI.
+- **A6. General public (global invoice).** For a factura global for sales to the general public: `Rfc` = `XAXX010101000`, `Nombre` = `PUBLICO EN GENERAL`, `DomicilioFiscalReceptor` = the issuer's `LugarExpedicion`, `RegimenFiscalReceptor` = `616`, `UsoCFDI` = `S01`, `MetodoPago` = `PUE`, `Exportacion` = `01`. This rule overrides A2. Source: GG; M CFDI40130, 40131-40136, 40146, 40149, 40159.
+
+### B. Payment method and payment form
+
+- **B1. PUE.** `MetodoPago` = `PUE` when the full price has been paid at or before the moment the CFDI is issued. `FormaPago` is then the form actually used (01 efectivo, 02 cheque nominativo, 03 transferencia electrónica de fondos, 04 tarjeta de crédito, 28 tarjeta de débito).
+- **B2. PPD.** `MetodoPago` = `PPD` when all or part of the price is paid after the CFDI is issued, including when part of it is paid at issue. With `PPD`, `FormaPago` must be `99` (por definir), even when the future payment form is already known. Source: M CFDI40105.
+- **B3. Same-month option.** If the price is not paid at issue but full payment is expected no later than the last day of the calendar month in which the CFDI is issued, the issuer may use `PUE` with the expected payment form. If the payment is not received by that day, the CFDI must be cancelled and reissued with `MetodoPago` `PPD` and `FormaPago` `99`, related to the first one with `TipoRelacion` 04. If it is paid in time but with a different payment form, the CFDI is cancelled and reissued with the correct form (still `PUE`). Source: RMF regla 2.7.1.39.
+- **B4.** For this eval, when B3 applies the issuer always takes the option.
+
+### C. Recibo electrónico de pago (Complemento de Pagos 2.0)
+
+- **C1.** Every payment received against a `PPD` invoice requires a CFDI with Complemento de Pagos, including a payment received on the day of issue. It must be issued no later than the fifth day of the month after the payment (RMF regla 2.7.1.32). The payment CFDI itself carries no `FormaPago` or `MetodoPago` at the Comprobante level (PM CRP20105, CRP20106).
+- **C2.** `NumParcialidad` counts payments **per related invoice**, starting at 1 for that invoice's first payment, regardless of how many payments the customer has made against other invoices.
+- **C3.** `ImpSaldoAnt` is the invoice balance before this payment (for parcialidad 1, the invoice total). `ImpSaldoInsoluto` = `ImpSaldoAnt` - `ImpPagado`. Both use the currency of the related invoice (`MonedaDR`).
+- **C4.** One payment may cover several invoices. When the customer's remittance says how to apply it, follow the remittance. The sum of the amounts paid, converted to the payment currency, equals `Monto`.
+- **C5. Equivalence.** `EquivalenciaDR` is the number of units of the invoice currency (`MonedaDR`) equal to one unit of the payment currency (`MonedaP`). `ImpPagado` (in `MonedaDR`) = the part of `Monto` applied to that invoice x `EquivalenciaDR`. To convert an amount in `MonedaDR` back to `MonedaP`, divide it by `EquivalenciaDR`. When both currencies are equal, `EquivalenciaDR` = `1`. `EquivalenciaDR` has up to 10 decimals. Source: PG p.40 ("número de unidades de la moneda señalada en el documento relacionado que equivalen a una unidad de la moneda del pago"), PG pp.31-32; PM CRP20237, CRP20238, CRP20277.
+- **C6. Exchange rate of the payment.** `TipoCambioP` is the exchange rate of `MonedaP` to MXN for the payment (`1` when `MonedaP` = `MXN`). The exchange rate of the original invoice is never used for the payment.
+- **C7. Taxes per related invoice.** For each tax of the related invoice, `BaseDR` and `ImporteDR` are the part of that invoice's base and tax that corresponds to the payment: the invoice's base and tax amount multiplied by `ImpPagado / invoice total`, in `MonedaDR`, with 6 decimals. A tax at rate 0 is reported with its base and `ImporteDR` = 0. Source: eval convention consistent with SAT's worked example (PG p.72, Apéndice 7: ImpPagado 11,600.00 gives BaseDR 10,000.000000 and ImporteDR 1,600.000000) and with the limits in PT/PM CRP20254, CRP20261.
+- **C8. Taxes per payment.** `ImpuestosP` groups the `TrasladosDR` of all related invoices by tax, factor and rate, converted to `MonedaP` by dividing by `EquivalenciaDR`, with 6 decimals. Source: PG pp.31-32.
+- **C9. Totals.** `Totales` are in MXN with 2 decimals: `TotalTrasladosBaseIVA16`, `TotalTrasladosImpuestoIVA16`, `TotalTrasladosBaseIVA0` and `MontoTotalPagos` (= `Monto` x `TipoCambioP`). The standard makes the IVA base totals optional as long as at least one is present when the payment carries IVA; in this eval, report every one that applies, including `TotalTrasladosBaseIVA0` when the payment includes IVA at 0%. Source: PG pp.19-25; PM CRP20267.
+
+### D. Related CFDIs and cancellation
+
+- **D1. TipoRelacion.** 01 nota de crédito de los documentos relacionados (discounts, rebates, bonuses); 03 devolución de mercancía sobre facturas o traslados previos (returned goods); 04 sustitución de los CFDI previos; 07 CFDI por aplicación de anticipo.
+- **D2.** A CFDI de egreso (`TipoDeComprobante` = `E`) must include `CfdiRelacionados` with the related invoice(s).
+- **D3. Cancellation reasons.** 01 comprobante emitido con errores con relación; 02 comprobante emitido con errores sin relación; 03 no se llevó a cabo la operación; 04 operación nominativa relacionada en una factura global.
+- **D4. Replacing an invoice with errors.** First issue the replacement CFDI with `TipoRelacion` = 04 pointing to the wrong invoice; then cancel the wrong invoice with reason 01 and `FolioSustitucion` = the replacement's UUID.
+- **D5. Advance payments (procedure with egreso).** (1) When the advance is received, issue a CFDI de ingreso for the advance: `MetodoPago` PUE, `FormaPago` = the form actually used, `ClaveProdServ` 84111506, no related CFDI. (2) When the sale is completed, issue a CFDI de ingreso for the full price with `TipoRelacion` 07 pointing to the advance CFDI. (3) Issue a CFDI de egreso for the advance amount with `TipoRelacion` 07 pointing to the full-price CFDI, `FormaPago` 30 (aplicación de anticipos), `MetodoPago` PUE, one concept with `ClaveProdServ` 84111506, `Cantidad` 1, `ClaveUnidad` ACT, `Descripcion` "Aplicación de anticipo". Source: G, Apéndice 6, pp.70-74.
+
+### E. IVA on a cash basis (flujo de efectivo)
+
+- **E1.** IVA trasladado is due in the month the consideration is actually collected (LIVA art. 1-B and 11). For a `PPD` invoice that means the month of each payment, in proportion to the amount collected.
+- **E2.** IVA paid to suppliers is creditable (acreditable) in the month it is actually paid, only when the expense is deductible for ISR (LIVA art. 5, fracciones I to III).
+- **E3.** An expense paid in cash for more than 2,000.00 is not deductible for ISR, so its IVA is not creditable. Fuel (combustible) paid in cash is not deductible even when the amount is 2,000.00 or less. Source: LISR art. 27 fracción III.
+- **E4.** Discounts and returns documented with a CFDI de egreso reduce IVA trasladado in the month they are granted (LIVA art. 7).
+- **E5.** A cancelled CFDI has no tax effect.
+- **E6.** For an invoice in foreign currency, the IVA collected is converted to MXN at the exchange rate that applies to the collection date, never at the invoice's exchange rate. Under CFF art. 20 that is the rate at which the currency was acquired or, failing that, the Banxico rate published in the DOF on the day before the collection. Each task states that rate.
+- **E7.** IVA withheld by a customer (IVA retenido), as shown in the CFDI's retention lines, is subtracted from IVA trasladado to obtain the IVA the issuer must pay; it is reported separately. Example of such a withholding: a persona moral that pays professional fees to a persona física withholds 10% ISR and two thirds of the IVA (G p.35).
+- **E8.** Monthly IVA = IVA trasladado collected - IVA retenido by customers - IVA acreditable. A positive result is IVA a cargo; a negative one is saldo a favor.
+
+### F. Rounding
+
+- **F1.** Amounts in CFDI nodes use the decimals of their currency (2 for MXN and USD) unless a field says otherwise. Complemento de Pagos `BaseDR`, `ImporteDR`, `BaseP`, `ImporteP` use 6 decimals; `TasaOCuota` uses 6 (F 40). `EquivalenciaDR` uses up to 10.
+- **F2.** Compute from unrounded values and round once, at the end (F 39: "Redondear al final del cálculo y no antes").
+- **F3.** Eval convention: round half up. SAT's validators accept any value between a lower limit truncated to the field's decimals and an upper limit rounded up (F 41; PM CRP20275), so a truncated result is also correct where it falls inside those limits. Converted payment sums are truncated to the currency's decimals (PG p.32).
+
+Task T7: one month's IVA on a cash basis.
+
+Taxpayer: ROBERTO LUNA ESCALANTE, RFC LUER800715HK2, persona física, RegimenFiscal 612, an IT consultant.
+Period: October 2026. The inputs are every CFDI the taxpayer issued or received that matters for October
+(indice.csv lists them; files ending in -pago.xml are payment CFDIs), the SAT status of each CFDI
+(estatus_sat.csv) and the taxpayer's bank statement for October (estado_de_cuenta_octubre.csv). Payments made
+in cash do not appear in the bank statement. Exchange rate applicable to any collection in USD on 2026-10-21
+(Banxico rate published in the DOF the previous day): 18.00 MXN per USD. Apply the Rules and compute the
+taxpayer's IVA for October.
+
+Answer format: you may reason first, then give your final answer as one JSON object inside a single ```json code block, with exactly the shape shown below. Amounts may be JSON numbers or strings; codes (RFC, postal codes, catalog keys) must be strings.
+
+{"totales": {"iva_trasladado_cobrado": 0.00, "iva_retenido_por_clientes": 0.00, "iva_acreditable": 0.00,
+             "iva_a_cargo": 0.00, "iva_a_favor": 0.00},
+ "por_cfdi": [{"id": "I1", "iva": 0.00}, ...]}
+
+In por_cfdi give one line for each of I1, I2, I3, I4, I5, I6, E1, G1, G2, G3, G4, G5 (not for payment CFDIs). For a CFDI the taxpayer issued, "iva" is
+the IVA trasladado it adds to October in MXN (negative for a CFDI de egreso, 0 if none). For a CFDI the
+taxpayer received, "iva" is the IVA acreditable it adds to October in MXN (0 if none). All amounts in MXN.
+
+What is graded: the five totales, each within 0.01; the task passes when all five are correct. The 12 por_cfdi
+lines, each within 0.01, count toward partial credit only.
+
+Input files:
+
+===== E1.xml =====
+<?xml version="1.0" encoding="UTF-8"?>
+<cfdi:Comprobante xmlns:cfdi="http://www.sat.gob.mx/cfd/4" xmlns:tfd="http://www.sat.gob.mx/TimbreFiscalDigital" Version="4.0" Serie="F" Folio="107" Fecha="2026-10-25T10:00:00" FormaPago="03" SubTotal="1000.00" Moneda="MXN" Total="1160.00" TipoDeComprobante="E" Exportacion="01" MetodoPago="PUE" LugarExpedicion="44100">
+  <cfdi:CfdiRelacionados TipoRelacion="01">
+    <cfdi:CfdiRelacionado UUID="D9868596-2BA7-5B20-833B-B9D3898C5888" />
+  </cfdi:CfdiRelacionados>
+  <cfdi:Emisor Rfc="LUER800715HK2" Nombre="ROBERTO LUNA ESCALANTE" RegimenFiscal="612" />
+  <cfdi:Receptor Rfc="MAGL900301RT5" Nombre="LAURA MARTINEZ GARZA" DomicilioFiscalReceptor="44600" RegimenFiscalReceptor="612" UsoCFDI="G02" />
+  <cfdi:Conceptos>
+    <cfdi:Concepto ClaveProdServ="84111506" Cantidad="1" ClaveUnidad="ACT" Descripcion="Descuento sobre capacitacion" ValorUnitario="1000.00" Importe="1000.00" ObjetoImp="02">
+      <cfdi:Impuestos>
+        <cfdi:Traslados>
+          <cfdi:Traslado Base="1000.00" Impuesto="002" TipoFactor="Tasa" TasaOCuota="0.160000" Importe="160.00" />
+        </cfdi:Traslados>
+      </cfdi:Impuestos>
+    </cfdi:Concepto>
+  </cfdi:Conceptos>
+  <cfdi:Impuestos TotalImpuestosTrasladados="160.00">
+    <cfdi:Traslados>
+      <cfdi:Traslado Base="1000.00" Impuesto="002" TipoFactor="Tasa" TasaOCuota="0.160000" Importe="160.00" />
+    </cfdi:Traslados>
+  </cfdi:Impuestos>
+  <cfdi:Complemento>
+    <tfd:TimbreFiscalDigital Version="1.1" UUID="E8208D0F-461C-5295-969A-567BFAD25E6C" FechaTimbrado="2026-10-25T10:00:00" NoCertificadoSAT="00000000000000000000" SelloCFD="SYNTHETIC" SelloSAT="SYNTHETIC" RfcProvCertif="SPR190613I52" />
+  </cfdi:Complemento>
+</cfdi:Comprobante>
+===== end of E1.xml =====
+
+===== G1.xml =====
+<?xml version="1.0" encoding="UTF-8"?>
+<cfdi:Comprobante xmlns:cfdi="http://www.sat.gob.mx/cfd/4" xmlns:tfd="http://www.sat.gob.mx/TimbreFiscalDigital" Version="4.0" Serie="R" Folio="108" Fecha="2026-10-01T10:00:00" FormaPago="03" SubTotal="15000.00" Moneda="MXN" Total="17400.00" TipoDeComprobante="I" Exportacion="01" MetodoPago="PUE" LugarExpedicion="44200">
+  <cfdi:Emisor Rfc="VAPC650910QW3" Nombre="CARMEN VARGAS PEREZ" RegimenFiscal="606" />
+  <cfdi:Receptor Rfc="LUER800715HK2" Nombre="ROBERTO LUNA ESCALANTE" DomicilioFiscalReceptor="44100" RegimenFiscalReceptor="612" UsoCFDI="G03" />
+  <cfdi:Conceptos>
+    <cfdi:Concepto ClaveProdServ="80131500" Cantidad="1" ClaveUnidad="E48" Descripcion="Arrendamiento de oficina, octubre 2026" ValorUnitario="15000.00" Importe="15000.00" ObjetoImp="02">
+      <cfdi:Impuestos>
+        <cfdi:Traslados>
+          <cfdi:Traslado Base="15000.00" Impuesto="002" TipoFactor="Tasa" TasaOCuota="0.160000" Importe="2400.00" />
+        </cfdi:Traslados>
+      </cfdi:Impuestos>
+    </cfdi:Concepto>
+  </cfdi:Conceptos>
+  <cfdi:Impuestos TotalImpuestosTrasladados="2400.00">
+    <cfdi:Traslados>
+      <cfdi:Traslado Base="15000.00" Impuesto="002" TipoFactor="Tasa" TasaOCuota="0.160000" Importe="2400.00" />
+    </cfdi:Traslados>
+  </cfdi:Impuestos>
+  <cfdi:Complemento>
+    <tfd:TimbreFiscalDigital Version="1.1" UUID="3B3397FE-E4ED-5FEE-87F8-D1E2785826DB" FechaTimbrado="2026-10-01T10:00:00" NoCertificadoSAT="00000000000000000000" SelloCFD="SYNTHETIC" SelloSAT="SYNTHETIC" RfcProvCertif="SPR190613I52" />
+  </cfdi:Complemento>
+</cfdi:Comprobante>
+===== end of G1.xml =====
+
+===== G2-pago.xml =====
+<?xml version="1.0" encoding="UTF-8"?>
+<cfdi:Comprobante xmlns:cfdi="http://www.sat.gob.mx/cfd/4" xmlns:pago20="http://www.sat.gob.mx/Pagos20" xmlns:tfd="http://www.sat.gob.mx/TimbreFiscalDigital" Version="4.0" Serie="RP" Folio="509" Fecha="2026-10-15T13:00:00" SubTotal="0" Moneda="XXX" Total="0" TipoDeComprobante="P" Exportacion="01" LugarExpedicion="44200">
+  <cfdi:Emisor Rfc="CMO030415LK8" Nombre="COMPUTO MODERNO DE OCCIDENTE" RegimenFiscal="601" />
+  <cfdi:Receptor Rfc="LUER800715HK2" Nombre="ROBERTO LUNA ESCALANTE" DomicilioFiscalReceptor="44100" RegimenFiscalReceptor="612" UsoCFDI="CP01" />
+  <cfdi:Conceptos>
+    <cfdi:Concepto ClaveProdServ="84111506" Cantidad="1" ClaveUnidad="ACT" Descripcion="Pago" ValorUnitario="0" Importe="0" ObjetoImp="01" />
+  </cfdi:Conceptos>
+  <cfdi:Complemento>
+    <pago20:Pagos Version="2.0">
+      <pago20:Totales TotalTrasladosBaseIVA16="25000.00" TotalTrasladosImpuestoIVA16="4000.00" MontoTotalPagos="29000.00" />
+      <pago20:Pago FechaPago="2026-10-15T12:00:00" FormaDePagoP="03" MonedaP="MXN" TipoCambioP="1" Monto="29000.00">
+        <pago20:DoctoRelacionado IdDocumento="53CF2F9E-880B-5B9B-9E5A-DE24508134FF" Serie="R" Folio="109" MonedaDR="MXN" EquivalenciaDR="1" NumParcialidad="1" ImpSaldoAnt="29000.00" ImpPagado="29000.00" ImpSaldoInsoluto="0.00" ObjetoImpDR="02">
+          <pago20:ImpuestosDR>
+            <pago20:TrasladosDR>
+              <pago20:TrasladoDR BaseDR="25000.000000" ImpuestoDR="002" TipoFactorDR="Tasa" TasaOCuotaDR="0.160000" ImporteDR="4000.000000" />
+            </pago20:TrasladosDR>
+          </pago20:ImpuestosDR>
+        </pago20:DoctoRelacionado>
+        <pago20:ImpuestosP>
+          <pago20:TrasladosP>
+            <pago20:TrasladoP BaseP="25000.000000" ImpuestoP="002" TipoFactorP="Tasa" TasaOCuotaP="0.160000" ImporteP="4000.000000" />
+          </pago20:TrasladosP>
+        </pago20:ImpuestosP>
+      </pago20:Pago>
+    </pago20:Pagos>
+    <tfd:TimbreFiscalDigital Version="1.1" UUID="3135AFEB-C70C-5737-A42B-345B70040B64" FechaTimbrado="2026-10-15T13:00:00" NoCertificadoSAT="00000000000000000000" SelloCFD="SYNTHETIC" SelloSAT="SYNTHETIC" RfcProvCertif="SPR190613I52" />
+  </cfdi:Complemento>
+</cfdi:Comprobante>
+===== end of G2-pago.xml =====
+
+===== G2.xml =====
+<?xml version="1.0" encoding="UTF-8"?>
+<cfdi:Comprobante xmlns:cfdi="http://www.sat.gob.mx/cfd/4" xmlns:tfd="http://www.sat.gob.mx/TimbreFiscalDigital" Version="4.0" Serie="R" Folio="109" Fecha="2026-09-28T10:00:00" FormaPago="99" SubTotal="25000.00" Moneda="MXN" Total="29000.00" TipoDeComprobante="I" Exportacion="01" MetodoPago="PPD" LugarExpedicion="44200">
+  <cfdi:Emisor Rfc="CMO030415LK8" Nombre="COMPUTO MODERNO DE OCCIDENTE" RegimenFiscal="601" />
+  <cfdi:Receptor Rfc="LUER800715HK2" Nombre="ROBERTO LUNA ESCALANTE" DomicilioFiscalReceptor="44100" RegimenFiscalReceptor="612" UsoCFDI="G03" />
+  <cfdi:Conceptos>
+    <cfdi:Concepto ClaveProdServ="43211503" Cantidad="1" ClaveUnidad="H87" Descripcion="Computadora portatil 14 pulgadas" ValorUnitario="25000.00" Importe="25000.00" ObjetoImp="02">
+      <cfdi:Impuestos>
+        <cfdi:Traslados>
+          <cfdi:Traslado Base="25000.00" Impuesto="002" TipoFactor="Tasa" TasaOCuota="0.160000" Importe="4000.00" />
+        </cfdi:Traslados>
+      </cfdi:Impuestos>
+    </cfdi:Concepto>
+  </cfdi:Conceptos>
+  <cfdi:Impuestos TotalImpuestosTrasladados="4000.00">
+    <cfdi:Traslados>
+      <cfdi:Traslado Base="25000.00" Impuesto="002" TipoFactor="Tasa" TasaOCuota="0.160000" Importe="4000.00" />
+    </cfdi:Traslados>
+  </cfdi:Impuestos>
+  <cfdi:Complemento>
+    <tfd:TimbreFiscalDigital Version="1.1" UUID="53CF2F9E-880B-5B9B-9E5A-DE24508134FF" FechaTimbrado="2026-09-28T10:00:00" NoCertificadoSAT="00000000000000000000" SelloCFD="SYNTHETIC" SelloSAT="SYNTHETIC" RfcProvCertif="SPR190613I52" />
+  </cfdi:Complemento>
+</cfdi:Comprobante>
+===== end of G2.xml =====
+
+===== G3.xml =====
+<?xml version="1.0" encoding="UTF-8"?>
+<cfdi:Comprobante xmlns:cfdi="http://www.sat.gob.mx/cfd/4" xmlns:tfd="http://www.sat.gob.mx/TimbreFiscalDigital" Version="4.0" Serie="R" Folio="110" Fecha="2026-10-20T10:00:00" FormaPago="99" SubTotal="18000.00" Moneda="MXN" Total="20880.00" TipoDeComprobante="I" Exportacion="01" MetodoPago="PPD" LugarExpedicion="44200">
+  <cfdi:Emisor Rfc="NSO110622HB5" Nombre="NUBE SOFTWARE" RegimenFiscal="601" />
+  <cfdi:Receptor Rfc="LUER800715HK2" Nombre="ROBERTO LUNA ESCALANTE" DomicilioFiscalReceptor="44100" RegimenFiscalReceptor="612" UsoCFDI="G03" />
+  <cfdi:Conceptos>
+    <cfdi:Concepto ClaveProdServ="43231500" Cantidad="1" ClaveUnidad="E48" Descripcion="Suscripcion anual de software contable" ValorUnitario="18000.00" Importe="18000.00" ObjetoImp="02">
+      <cfdi:Impuestos>
+        <cfdi:Traslados>
+          <cfdi:Traslado Base="18000.00" Impuesto="002" TipoFactor="Tasa" TasaOCuota="0.160000" Importe="2880.00" />
+        </cfdi:Traslados>
+      </cfdi:Impuestos>
+    </cfdi:Concepto>
+  </cfdi:Conceptos>
+  <cfdi:Impuestos TotalImpuestosTrasladados="2880.00">
+    <cfdi:Traslados>
+      <cfdi:Traslado Base="18000.00" Impuesto="002" TipoFactor="Tasa" TasaOCuota="0.160000" Importe="2880.00" />
+    </cfdi:Traslados>
+  </cfdi:Impuestos>
+  <cfdi:Complemento>
+    <tfd:TimbreFiscalDigital Version="1.1" UUID="B39E3F27-AA13-544B-AE27-6170DA322E3E" FechaTimbrado="2026-10-20T10:00:00" NoCertificadoSAT="00000000000000000000" SelloCFD="SYNTHETIC" SelloSAT="SYNTHETIC" RfcProvCertif="SPR190613I52" />
+  </cfdi:Complemento>
+</cfdi:Comprobante>
+===== end of G3.xml =====
+
+===== G4.xml =====
+<?xml version="1.0" encoding="UTF-8"?>
+<cfdi:Comprobante xmlns:cfdi="http://www.sat.gob.mx/cfd/4" xmlns:tfd="http://www.sat.gob.mx/TimbreFiscalDigital" Version="4.0" Serie="R" Folio="111" Fecha="2026-10-09T10:00:00" FormaPago="01" SubTotal="1800.00" Moneda="MXN" Total="2088.00" TipoDeComprobante="I" Exportacion="01" MetodoPago="PUE" LugarExpedicion="44200">
+  <cfdi:Emisor Rfc="GSE980817TT2" Nombre="GASOLINERA SERVICIO ESTRELLA" RegimenFiscal="601" />
+  <cfdi:Receptor Rfc="LUER800715HK2" Nombre="ROBERTO LUNA ESCALANTE" DomicilioFiscalReceptor="44100" RegimenFiscalReceptor="612" UsoCFDI="G03" />
+  <cfdi:Conceptos>
+    <cfdi:Concepto ClaveProdServ="15101514" Cantidad="1" ClaveUnidad="LTR" Descripcion="Gasolina Magna" ValorUnitario="1800.00" Importe="1800.00" ObjetoImp="02">
+      <cfdi:Impuestos>
+        <cfdi:Traslados>
+          <cfdi:Traslado Base="1800.00" Impuesto="002" TipoFactor="Tasa" TasaOCuota="0.160000" Importe="288.00" />
+        </cfdi:Traslados>
+      </cfdi:Impuestos>
+    </cfdi:Concepto>
+  </cfdi:Conceptos>
+  <cfdi:Impuestos TotalImpuestosTrasladados="288.00">
+    <cfdi:Traslados>
+      <cfdi:Traslado Base="1800.00" Impuesto="002" TipoFactor="Tasa" TasaOCuota="0.160000" Importe="288.00" />
+    </cfdi:Traslados>
+  </cfdi:Impuestos>
+  <cfdi:Complemento>
+    <tfd:TimbreFiscalDigital Version="1.1" UUID="EA98AC9E-7277-58D0-B08D-8D512C23BCF3" FechaTimbrado="2026-10-09T10:00:00" NoCertificadoSAT="00000000000000000000" SelloCFD="SYNTHETIC" SelloSAT="SYNTHETIC" RfcProvCertif="SPR190613I52" />
+  </cfdi:Complemento>
+</cfdi:Comprobante>
+===== end of G4.xml =====
+
+===== G5.xml =====
+<?xml version="1.0" encoding="UTF-8"?>
+<cfdi:Comprobante xmlns:cfdi="http://www.sat.gob.mx/cfd/4" xmlns:tfd="http://www.sat.gob.mx/TimbreFiscalDigital" Version="4.0" Serie="R" Folio="112" Fecha="2026-10-11T10:00:00" FormaPago="28" SubTotal="500.00" Moneda="MXN" Total="580.00" TipoDeComprobante="I" Exportacion="01" MetodoPago="PUE" LugarExpedicion="44200">
+  <cfdi:Emisor Rfc="PAP050303RS6" Nombre="PAPELERIA Y ARTICULOS DE OFICINA" RegimenFiscal="601" />
+  <cfdi:Receptor Rfc="LUER800715HK2" Nombre="ROBERTO LUNA ESCALANTE" DomicilioFiscalReceptor="44100" RegimenFiscalReceptor="612" UsoCFDI="G03" />
+  <cfdi:Conceptos>
+    <cfdi:Concepto ClaveProdServ="14111500" Cantidad="1" ClaveUnidad="H87" Descripcion="Papeleria de oficina" ValorUnitario="500.00" Importe="500.00" ObjetoImp="02">
+      <cfdi:Impuestos>
+        <cfdi:Traslados>
+          <cfdi:Traslado Base="500.00" Impuesto="002" TipoFactor="Tasa" TasaOCuota="0.160000" Importe="80.00" />
+        </cfdi:Traslados>
+      </cfdi:Impuestos>
+    </cfdi:Concepto>
+  </cfdi:Conceptos>
+  <cfdi:Impuestos TotalImpuestosTrasladados="80.00">
+    <cfdi:Traslados>
+      <cfdi:Traslado Base="500.00" Impuesto="002" TipoFactor="Tasa" TasaOCuota="0.160000" Importe="80.00" />
+    </cfdi:Traslados>
+  </cfdi:Impuestos>
+  <cfdi:Complemento>
+    <tfd:TimbreFiscalDigital Version="1.1" UUID="3D8B507F-06C1-5BA4-A2E3-F8F0A0ED1D2F" FechaTimbrado="2026-10-11T10:00:00" NoCertificadoSAT="00000000000000000000" SelloCFD="SYNTHETIC" SelloSAT="SYNTHETIC" RfcProvCertif="SPR190613I52" />
+  </cfdi:Complemento>
+</cfdi:Comprobante>
+===== end of G5.xml =====
+
+===== I1.xml =====
+<?xml version="1.0" encoding="UTF-8"?>
+<cfdi:Comprobante xmlns:cfdi="http://www.sat.gob.mx/cfd/4" xmlns:tfd="http://www.sat.gob.mx/TimbreFiscalDigital" Version="4.0" Serie="F" Folio="101" Fecha="2026-10-03T10:00:00" FormaPago="03" SubTotal="20000.00" Moneda="MXN" Total="19066.67" TipoDeComprobante="I" Exportacion="01" MetodoPago="PUE" LugarExpedicion="44100">
+  <cfdi:Emisor Rfc="LUER800715HK2" Nombre="ROBERTO LUNA ESCALANTE" RegimenFiscal="612" />
+  <cfdi:Receptor Rfc="SDO150820PF7" Nombre="SERVICIOS DIGITALES DE OCCIDENTE" DomicilioFiscalReceptor="45050" RegimenFiscalReceptor="601" UsoCFDI="G03" />
+  <cfdi:Conceptos>
+    <cfdi:Concepto ClaveProdServ="81111800" Cantidad="1" ClaveUnidad="E48" Descripcion="Consultoria en sistemas de informacion, septiembre 2026" ValorUnitario="20000.00" Importe="20000.00" ObjetoImp="02">
+      <cfdi:Impuestos>
+        <cfdi:Traslados>
+          <cfdi:Traslado Base="20000.00" Impuesto="002" TipoFactor="Tasa" TasaOCuota="0.160000" Importe="3200.00" />
+        </cfdi:Traslados>
+        <cfdi:Retenciones>
+          <cfdi:Retencion Base="20000.00" Impuesto="001" TipoFactor="Tasa" TasaOCuota="0.100000" Importe="2000.00" />
+          <cfdi:Retencion Base="20000.00" Impuesto="002" TipoFactor="Tasa" TasaOCuota="0.106667" Importe="2133.33" />
+        </cfdi:Retenciones>
+      </cfdi:Impuestos>
+    </cfdi:Concepto>
+  </cfdi:Conceptos>
+  <cfdi:Impuestos TotalImpuestosRetenidos="4133.33" TotalImpuestosTrasladados="3200.00">
+    <cfdi:Retenciones>
+      <cfdi:Retencion Impuesto="001" Importe="2000.00" />
+      <cfdi:Retencion Impuesto="002" Importe="2133.33" />
+    </cfdi:Retenciones>
+    <cfdi:Traslados>
+      <cfdi:Traslado Base="20000.00" Impuesto="002" TipoFactor="Tasa" TasaOCuota="0.160000" Importe="3200.00" />
+    </cfdi:Traslados>
+  </cfdi:Impuestos>
+  <cfdi:Complemento>
+    <tfd:TimbreFiscalDigital Version="1.1" UUID="3872336E-6220-5A8E-B166-1DF669195238" FechaTimbrado="2026-10-03T10:00:00" NoCertificadoSAT="00000000000000000000" SelloCFD="SYNTHETIC" SelloSAT="SYNTHETIC" RfcProvCertif="SPR190613I52" />
+  </cfdi:Complemento>
+</cfdi:Comprobante>
+===== end of I1.xml =====
+
+===== I2-pago.xml =====
+<?xml version="1.0" encoding="UTF-8"?>
+<cfdi:Comprobante xmlns:cfdi="http://www.sat.gob.mx/cfd/4" xmlns:pago20="http://www.sat.gob.mx/Pagos20" xmlns:tfd="http://www.sat.gob.mx/TimbreFiscalDigital" Version="4.0" Serie="P" Folio="502" Fecha="2026-10-10T13:00:00" SubTotal="0" Moneda="XXX" Total="0" TipoDeComprobante="P" Exportacion="01" LugarExpedicion="44100">
+  <cfdi:Emisor Rfc="LUER800715HK2" Nombre="ROBERTO LUNA ESCALANTE" RegimenFiscal="612" />
+  <cfdi:Receptor Rfc="MAGL900301RT5" Nombre="LAURA MARTINEZ GARZA" DomicilioFiscalReceptor="44600" RegimenFiscalReceptor="612" UsoCFDI="CP01" />
+  <cfdi:Conceptos>
+    <cfdi:Concepto ClaveProdServ="84111506" Cantidad="1" ClaveUnidad="ACT" Descripcion="Pago" ValorUnitario="0" Importe="0" ObjetoImp="01" />
+  </cfdi:Conceptos>
+  <cfdi:Complemento>
+    <pago20:Pagos Version="2.0">
+      <pago20:Totales TotalTrasladosBaseIVA16="15000.00" TotalTrasladosImpuestoIVA16="2400.00" MontoTotalPagos="17400.00" />
+      <pago20:Pago FechaPago="2026-10-10T12:00:00" FormaDePagoP="03" MonedaP="MXN" TipoCambioP="1" Monto="17400.00">
+        <pago20:DoctoRelacionado IdDocumento="290B9298-A0E5-5893-89F2-D0A36307EA2F" Serie="F" Folio="102" MonedaDR="MXN" EquivalenciaDR="1" NumParcialidad="1" ImpSaldoAnt="34800.00" ImpPagado="17400.00" ImpSaldoInsoluto="17400.00" ObjetoImpDR="02">
+          <pago20:ImpuestosDR>
+            <pago20:TrasladosDR>
+              <pago20:TrasladoDR BaseDR="15000.000000" ImpuestoDR="002" TipoFactorDR="Tasa" TasaOCuotaDR="0.160000" ImporteDR="2400.000000" />
+            </pago20:TrasladosDR>
+          </pago20:ImpuestosDR>
+        </pago20:DoctoRelacionado>
+        <pago20:ImpuestosP>
+          <pago20:TrasladosP>
+            <pago20:TrasladoP BaseP="15000.000000" ImpuestoP="002" TipoFactorP="Tasa" TasaOCuotaP="0.160000" ImporteP="2400.000000" />
+          </pago20:TrasladosP>
+        </pago20:ImpuestosP>
+      </pago20:Pago>
+    </pago20:Pagos>
+    <tfd:TimbreFiscalDigital Version="1.1" UUID="FB427E09-DDEC-5A22-91B1-778DD706AD56" FechaTimbrado="2026-10-10T13:00:00" NoCertificadoSAT="00000000000000000000" SelloCFD="SYNTHETIC" SelloSAT="SYNTHETIC" RfcProvCertif="SPR190613I52" />
+  </cfdi:Complemento>
+</cfdi:Comprobante>
+===== end of I2-pago.xml =====
+
+===== I2.xml =====
+<?xml version="1.0" encoding="UTF-8"?>
+<cfdi:Comprobante xmlns:cfdi="http://www.sat.gob.mx/cfd/4" xmlns:tfd="http://www.sat.gob.mx/TimbreFiscalDigital" Version="4.0" Serie="F" Folio="102" Fecha="2026-09-22T10:00:00" FormaPago="99" SubTotal="30000.00" Moneda="MXN" Total="34800.00" TipoDeComprobante="I" Exportacion="01" MetodoPago="PPD" LugarExpedicion="44100">
+  <cfdi:Emisor Rfc="LUER800715HK2" Nombre="ROBERTO LUNA ESCALANTE" RegimenFiscal="612" />
+  <cfdi:Receptor Rfc="MAGL900301RT5" Nombre="LAURA MARTINEZ GARZA" DomicilioFiscalReceptor="44600" RegimenFiscalReceptor="612" UsoCFDI="G03" />
+  <cfdi:Conceptos>
+    <cfdi:Concepto ClaveProdServ="81112100" Cantidad="1" ClaveUnidad="E48" Descripcion="Desarrollo de sitio web" ValorUnitario="30000.00" Importe="30000.00" ObjetoImp="02">
+      <cfdi:Impuestos>
+        <cfdi:Traslados>
+          <cfdi:Traslado Base="30000.00" Impuesto="002" TipoFactor="Tasa" TasaOCuota="0.160000" Importe="4800.00" />
+        </cfdi:Traslados>
+      </cfdi:Impuestos>
+    </cfdi:Concepto>
+  </cfdi:Conceptos>
+  <cfdi:Impuestos TotalImpuestosTrasladados="4800.00">
+    <cfdi:Traslados>
+      <cfdi:Traslado Base="30000.00" Impuesto="002" TipoFactor="Tasa" TasaOCuota="0.160000" Importe="4800.00" />
+    </cfdi:Traslados>
+  </cfdi:Impuestos>
+  <cfdi:Complemento>
+    <tfd:TimbreFiscalDigital Version="1.1" UUID="290B9298-A0E5-5893-89F2-D0A36307EA2F" FechaTimbrado="2026-09-22T10:00:00" NoCertificadoSAT="00000000000000000000" SelloCFD="SYNTHETIC" SelloSAT="SYNTHETIC" RfcProvCertif="SPR190613I52" />
+  </cfdi:Complemento>
+</cfdi:Comprobante>
+===== end of I2.xml =====
+
+===== I3.xml =====
+<?xml version="1.0" encoding="UTF-8"?>
+<cfdi:Comprobante xmlns:cfdi="http://www.sat.gob.mx/cfd/4" xmlns:tfd="http://www.sat.gob.mx/TimbreFiscalDigital" Version="4.0" Serie="F" Folio="103" Fecha="2026-10-18T10:00:00" FormaPago="99" SubTotal="40000.00" Moneda="MXN" Total="38133.33" TipoDeComprobante="I" Exportacion="01" MetodoPago="PPD" LugarExpedicion="44100">
+  <cfdi:Emisor Rfc="LUER800715HK2" Nombre="ROBERTO LUNA ESCALANTE" RegimenFiscal="612" />
+  <cfdi:Receptor Rfc="ALO170112UJ4" Nombre="ALIMENTOS DE OCCIDENTE" DomicilioFiscalReceptor="45130" RegimenFiscalReceptor="601" UsoCFDI="G03" />
+  <cfdi:Conceptos>
+    <cfdi:Concepto ClaveProdServ="81111800" Cantidad="1" ClaveUnidad="E48" Descripcion="Implementacion de sistema de inventarios" ValorUnitario="40000.00" Importe="40000.00" ObjetoImp="02">
+      <cfdi:Impuestos>
+        <cfdi:Traslados>
+          <cfdi:Traslado Base="40000.00" Impuesto="002" TipoFactor="Tasa" TasaOCuota="0.160000" Importe="6400.00" />
+        </cfdi:Traslados>
+        <cfdi:Retenciones>
+          <cfdi:Retencion Base="40000.00" Impuesto="001" TipoFactor="Tasa" TasaOCuota="0.100000" Importe="4000.00" />
+          <cfdi:Retencion Base="40000.00" Impuesto="002" TipoFactor="Tasa" TasaOCuota="0.106667" Importe="4266.67" />
+        </cfdi:Retenciones>
+      </cfdi:Impuestos>
+    </cfdi:Concepto>
+  </cfdi:Conceptos>
+  <cfdi:Impuestos TotalImpuestosRetenidos="8266.67" TotalImpuestosTrasladados="6400.00">
+    <cfdi:Retenciones>
+      <cfdi:Retencion Impuesto="001" Importe="4000.00" />
+      <cfdi:Retencion Impuesto="002" Importe="4266.67" />
+    </cfdi:Retenciones>
+    <cfdi:Traslados>
+      <cfdi:Traslado Base="40000.00" Impuesto="002" TipoFactor="Tasa" TasaOCuota="0.160000" Importe="6400.00" />
+    </cfdi:Traslados>
+  </cfdi:Impuestos>
+  <cfdi:Complemento>
+    <tfd:TimbreFiscalDigital Version="1.1" UUID="69373491-3DAF-5635-8BE2-2BB6E9205B0C" FechaTimbrado="2026-10-18T10:00:00" NoCertificadoSAT="00000000000000000000" SelloCFD="SYNTHETIC" SelloSAT="SYNTHETIC" RfcProvCertif="SPR190613I52" />
+  </cfdi:Complemento>
+</cfdi:Comprobante>
+===== end of I3.xml =====
+
+===== I4-pago.xml =====
+<?xml version="1.0" encoding="UTF-8"?>
+<cfdi:Comprobante xmlns:cfdi="http://www.sat.gob.mx/cfd/4" xmlns:pago20="http://www.sat.gob.mx/Pagos20" xmlns:tfd="http://www.sat.gob.mx/TimbreFiscalDigital" Version="4.0" Serie="P" Folio="504" Fecha="2026-10-21T13:00:00" SubTotal="0" Moneda="XXX" Total="0" TipoDeComprobante="P" Exportacion="01" LugarExpedicion="44100">
+  <cfdi:Emisor Rfc="LUER800715HK2" Nombre="ROBERTO LUNA ESCALANTE" RegimenFiscal="612" />
+  <cfdi:Receptor Rfc="HERJ780522MN1" Nombre="JORGE HERNANDEZ RIOS" DomicilioFiscalReceptor="44160" RegimenFiscalReceptor="612" UsoCFDI="CP01" />
+  <cfdi:Conceptos>
+    <cfdi:Concepto ClaveProdServ="84111506" Cantidad="1" ClaveUnidad="ACT" Descripcion="Pago" ValorUnitario="0" Importe="0" ObjetoImp="01" />
+  </cfdi:Conceptos>
+  <cfdi:Complemento>
+    <pago20:Pagos Version="2.0">
+      <pago20:Totales TotalTrasladosBaseIVA16="36000.00" TotalTrasladosImpuestoIVA16="5760.00" MontoTotalPagos="41760.00" />
+      <pago20:Pago FechaPago="2026-10-21T12:00:00" FormaDePagoP="03" MonedaP="MXN" TipoCambioP="1" Monto="41760.00">
+        <pago20:DoctoRelacionado IdDocumento="64F5A477-274C-5E45-8464-1C26014FAB5C" Serie="F" Folio="104" MonedaDR="USD" EquivalenciaDR="0.0555555556" NumParcialidad="1" ImpSaldoAnt="2320.00" ImpPagado="2320.00" ImpSaldoInsoluto="0.00" ObjetoImpDR="02">
+          <pago20:ImpuestosDR>
+            <pago20:TrasladosDR>
+              <pago20:TrasladoDR BaseDR="2000.000000" ImpuestoDR="002" TipoFactorDR="Tasa" TasaOCuotaDR="0.160000" ImporteDR="320.000000" />
+            </pago20:TrasladosDR>
+          </pago20:ImpuestosDR>
+        </pago20:DoctoRelacionado>
+        <pago20:ImpuestosP>
+          <pago20:TrasladosP>
+            <pago20:TrasladoP BaseP="35999.999971" ImpuestoP="002" TipoFactorP="Tasa" TasaOCuotaP="0.160000" ImporteP="5759.999995" />
+          </pago20:TrasladosP>
+        </pago20:ImpuestosP>
+      </pago20:Pago>
+    </pago20:Pagos>
+    <tfd:TimbreFiscalDigital Version="1.1" UUID="AEA4A202-19ED-59B2-84D8-9B7F0A086A56" FechaTimbrado="2026-10-21T13:00:00" NoCertificadoSAT="00000000000000000000" SelloCFD="SYNTHETIC" SelloSAT="SYNTHETIC" RfcProvCertif="SPR190613I52" />
+  </cfdi:Complemento>
+</cfdi:Comprobante>
+===== end of I4-pago.xml =====
+
+===== I4.xml =====
+<?xml version="1.0" encoding="UTF-8"?>
+<cfdi:Comprobante xmlns:cfdi="http://www.sat.gob.mx/cfd/4" xmlns:tfd="http://www.sat.gob.mx/TimbreFiscalDigital" Version="4.0" Serie="F" Folio="104" Fecha="2026-09-10T10:00:00" FormaPago="99" SubTotal="2000.00" Moneda="USD" TipoCambio="18.50" Total="2320.00" TipoDeComprobante="I" Exportacion="01" MetodoPago="PPD" LugarExpedicion="44100">
+  <cfdi:Emisor Rfc="LUER800715HK2" Nombre="ROBERTO LUNA ESCALANTE" RegimenFiscal="612" />
+  <cfdi:Receptor Rfc="HERJ780522MN1" Nombre="JORGE HERNANDEZ RIOS" DomicilioFiscalReceptor="44160" RegimenFiscalReceptor="612" UsoCFDI="G03" />
+  <cfdi:Conceptos>
+    <cfdi:Concepto ClaveProdServ="81111800" Cantidad="1" ClaveUnidad="E48" Descripcion="Soporte tecnico remoto, paquete anual" ValorUnitario="2000.00" Importe="2000.00" ObjetoImp="02">
+      <cfdi:Impuestos>
+        <cfdi:Traslados>
+          <cfdi:Traslado Base="2000.00" Impuesto="002" TipoFactor="Tasa" TasaOCuota="0.160000" Importe="320.00" />
+        </cfdi:Traslados>
+      </cfdi:Impuestos>
+    </cfdi:Concepto>
+  </cfdi:Conceptos>
+  <cfdi:Impuestos TotalImpuestosTrasladados="320.00">
+    <cfdi:Traslados>
+      <cfdi:Traslado Base="2000.00" Impuesto="002" TipoFactor="Tasa" TasaOCuota="0.160000" Importe="320.00" />
+    </cfdi:Traslados>
+  </cfdi:Impuestos>
+  <cfdi:Complemento>
+    <tfd:TimbreFiscalDigital Version="1.1" UUID="64F5A477-274C-5E45-8464-1C26014FAB5C" FechaTimbrado="2026-09-10T10:00:00" NoCertificadoSAT="00000000000000000000" SelloCFD="SYNTHETIC" SelloSAT="SYNTHETIC" RfcProvCertif="SPR190613I52" />
+  </cfdi:Complemento>
+</cfdi:Comprobante>
+===== end of I4.xml =====
+
+===== I5.xml =====
+<?xml version="1.0" encoding="UTF-8"?>
+<cfdi:Comprobante xmlns:cfdi="http://www.sat.gob.mx/cfd/4" xmlns:tfd="http://www.sat.gob.mx/TimbreFiscalDigital" Version="4.0" Serie="F" Folio="105" Fecha="2026-10-12T10:00:00" FormaPago="03" SubTotal="10000.00" Moneda="MXN" Total="11600.00" TipoDeComprobante="I" Exportacion="01" MetodoPago="PUE" LugarExpedicion="44100">
+  <cfdi:Emisor Rfc="LUER800715HK2" Nombre="ROBERTO LUNA ESCALANTE" RegimenFiscal="612" />
+  <cfdi:Receptor Rfc="MAGL900301RT5" Nombre="LAURA MARTINEZ GARZA" DomicilioFiscalReceptor="44100" RegimenFiscalReceptor="612" UsoCFDI="G03" />
+  <cfdi:Conceptos>
+    <cfdi:Concepto ClaveProdServ="86101700" Cantidad="1" ClaveUnidad="E48" Descripcion="Capacitacion en hojas de calculo" ValorUnitario="10000.00" Importe="10000.00" ObjetoImp="02">
+      <cfdi:Impuestos>
+        <cfdi:Traslados>
+          <cfdi:Traslado Base="10000.00" Impuesto="002" TipoFactor="Tasa" TasaOCuota="0.160000" Importe="1600.00" />
+        </cfdi:Traslados>
+      </cfdi:Impuestos>
+    </cfdi:Concepto>
+  </cfdi:Conceptos>
+  <cfdi:Impuestos TotalImpuestosTrasladados="1600.00">
+    <cfdi:Traslados>
+      <cfdi:Traslado Base="10000.00" Impuesto="002" TipoFactor="Tasa" TasaOCuota="0.160000" Importe="1600.00" />
+    </cfdi:Traslados>
+  </cfdi:Impuestos>
+  <cfdi:Complemento>
+    <tfd:TimbreFiscalDigital Version="1.1" UUID="F167873A-0B46-58B8-8D93-EAAA73FBBBBA" FechaTimbrado="2026-10-12T10:00:00" NoCertificadoSAT="00000000000000000000" SelloCFD="SYNTHETIC" SelloSAT="SYNTHETIC" RfcProvCertif="SPR190613I52" />
+  </cfdi:Complemento>
+</cfdi:Comprobante>
+===== end of I5.xml =====
+
+===== I6.xml =====
+<?xml version="1.0" encoding="UTF-8"?>
+<cfdi:Comprobante xmlns:cfdi="http://www.sat.gob.mx/cfd/4" xmlns:tfd="http://www.sat.gob.mx/TimbreFiscalDigital" Version="4.0" Serie="F" Folio="106" Fecha="2026-10-12T10:00:00" FormaPago="03" SubTotal="10000.00" Moneda="MXN" Total="11600.00" TipoDeComprobante="I" Exportacion="01" MetodoPago="PUE" LugarExpedicion="44100">
+  <cfdi:CfdiRelacionados TipoRelacion="04">
+    <cfdi:CfdiRelacionado UUID="F167873A-0B46-58B8-8D93-EAAA73FBBBBA" />
+  </cfdi:CfdiRelacionados>
+  <cfdi:Emisor Rfc="LUER800715HK2" Nombre="ROBERTO LUNA ESCALANTE" RegimenFiscal="612" />
+  <cfdi:Receptor Rfc="MAGL900301RT5" Nombre="LAURA MARTINEZ GARZA" DomicilioFiscalReceptor="44600" RegimenFiscalReceptor="612" UsoCFDI="G03" />
+  <cfdi:Conceptos>
+    <cfdi:Concepto ClaveProdServ="86101700" Cantidad="1" ClaveUnidad="E48" Descripcion="Capacitacion en hojas de calculo" ValorUnitario="10000.00" Importe="10000.00" ObjetoImp="02">
+      <cfdi:Impuestos>
+        <cfdi:Traslados>
+          <cfdi:Traslado Base="10000.00" Impuesto="002" TipoFactor="Tasa" TasaOCuota="0.160000" Importe="1600.00" />
+        </cfdi:Traslados>
+      </cfdi:Impuestos>
+    </cfdi:Concepto>
+  </cfdi:Conceptos>
+  <cfdi:Impuestos TotalImpuestosTrasladados="1600.00">
+    <cfdi:Traslados>
+      <cfdi:Traslado Base="10000.00" Impuesto="002" TipoFactor="Tasa" TasaOCuota="0.160000" Importe="1600.00" />
+    </cfdi:Traslados>
+  </cfdi:Impuestos>
+  <cfdi:Complemento>
+    <tfd:TimbreFiscalDigital Version="1.1" UUID="D9868596-2BA7-5B20-833B-B9D3898C5888" FechaTimbrado="2026-10-12T10:00:00" NoCertificadoSAT="00000000000000000000" SelloCFD="SYNTHETIC" SelloSAT="SYNTHETIC" RfcProvCertif="SPR190613I52" />
+  </cfdi:Complemento>
+</cfdi:Comprobante>
+===== end of I6.xml =====
+
+===== estado_de_cuenta_octubre.csv =====
+fecha,concepto,cargo_mxn,abono_mxn
+2026-10-01,SPEI CARMEN VARGAS PEREZ,17400.00,
+2026-10-03,SPEI SERVICIOS DIGITALES DE OCCIDENTE,,19066.67
+2026-10-10,SPEI LAURA MARTINEZ GARZA,,17400.00
+2026-10-11,TARJETA DEBITO PAPELERIA Y ARTICULOS DE OFICINA,580.00,
+2026-10-12,SPEI LAURA MARTINEZ GARZA,,11600.00
+2026-10-15,SPEI COMPUTO MODERNO DE OCCIDENTE,29000.00,
+2026-10-21,SPEI JORGE HERNANDEZ RIOS,,41760.00
+2026-10-25,SPEI LAURA MARTINEZ GARZA,1160.00,
+===== end of estado_de_cuenta_octubre.csv =====
+
+===== estatus_sat.csv =====
+uuid,estatus,fecha_cancelacion,motivo,folio_sustitucion
+3872336E-6220-5A8E-B166-1DF669195238,Vigente,,,
+290B9298-A0E5-5893-89F2-D0A36307EA2F,Vigente,,,
+FB427E09-DDEC-5A22-91B1-778DD706AD56,Vigente,,,
+69373491-3DAF-5635-8BE2-2BB6E9205B0C,Vigente,,,
+64F5A477-274C-5E45-8464-1C26014FAB5C,Vigente,,,
+AEA4A202-19ED-59B2-84D8-9B7F0A086A56,Vigente,,,
+F167873A-0B46-58B8-8D93-EAAA73FBBBBA,Cancelado,2026-10-13,01,D9868596-2BA7-5B20-833B-B9D3898C5888
+D9868596-2BA7-5B20-833B-B9D3898C5888,Vigente,,,
+E8208D0F-461C-5295-969A-567BFAD25E6C,Vigente,,,
+3B3397FE-E4ED-5FEE-87F8-D1E2785826DB,Vigente,,,
+53CF2F9E-880B-5B9B-9E5A-DE24508134FF,Vigente,,,
+3135AFEB-C70C-5737-A42B-345B70040B64,Vigente,,,
+B39E3F27-AA13-544B-AE27-6170DA322E3E,Vigente,,,
+EA98AC9E-7277-58D0-B08D-8D512C23BCF3,Vigente,,,
+3D8B507F-06C1-5BA4-A2E3-F8F0A0ED1D2F,Vigente,,,
+===== end of estatus_sat.csv =====
+
+===== indice.csv =====
+archivo,rol,tipo,uuid
+I1.xml,emitido,I,3872336E-6220-5A8E-B166-1DF669195238
+I2.xml,emitido,I,290B9298-A0E5-5893-89F2-D0A36307EA2F
+I2-pago.xml,emitido,P,FB427E09-DDEC-5A22-91B1-778DD706AD56
+I3.xml,emitido,I,69373491-3DAF-5635-8BE2-2BB6E9205B0C
+I4.xml,emitido,I,64F5A477-274C-5E45-8464-1C26014FAB5C
+I4-pago.xml,emitido,P,AEA4A202-19ED-59B2-84D8-9B7F0A086A56
+I5.xml,emitido,I,F167873A-0B46-58B8-8D93-EAAA73FBBBBA
+I6.xml,emitido,I,D9868596-2BA7-5B20-833B-B9D3898C5888
+E1.xml,emitido,E,E8208D0F-461C-5295-969A-567BFAD25E6C
+G1.xml,recibido,I,3B3397FE-E4ED-5FEE-87F8-D1E2785826DB
+G2.xml,recibido,I,53CF2F9E-880B-5B9B-9E5A-DE24508134FF
+G2-pago.xml,recibido,P,3135AFEB-C70C-5737-A42B-345B70040B64
+G3.xml,recibido,I,B39E3F27-AA13-544B-AE27-6170DA322E3E
+G4.xml,recibido,I,EA98AC9E-7277-58D0-B08D-8D512C23BCF3
+G5.xml,recibido,I,3D8B507F-06C1-5BA4-A2E3-F8F0A0ED1D2F
+===== end of indice.csv =====

@@ -166,6 +166,80 @@
           ]
         }
       ]
+    },
+    {
+      "id": 6,
+      "steps": [
+        {
+          "step": "6a",
+          "action": "issue",
+          "TipoDeComprobante": "I",
+          "TipoRelacion": "04",
+          "Relacionados": [
+            "E901468B-96BF-5504-A99A-B6DE179A3FA9"
+          ],
+          "MetodoPago": "PPD",
+          "FormaPago": "99",
+          "graded": [
+            "action",
+            "TipoDeComprobante",
+            "TipoRelacion",
+            "Relacionados",
+            "MetodoPago",
+            "FormaPago"
+          ]
+        },
+        {
+          "step": "6b",
+          "action": "cancel",
+          "UUID": "E901468B-96BF-5504-A99A-B6DE179A3FA9",
+          "Motivo": "01",
+          "FolioSustitucion": "6a",
+          "graded": [
+            "action",
+            "UUID",
+            "Motivo",
+            "FolioSustitucion"
+          ]
+        }
+      ]
+    },
+    {
+      "id": 7,
+      "steps": [
+        {
+          "step": "7a",
+          "action": "issue",
+          "TipoDeComprobante": "I",
+          "TipoRelacion": "04",
+          "Relacionados": [
+            "7846EA91-1389-58F3-BA0E-111EA93AAFF4"
+          ],
+          "MetodoPago": "PUE",
+          "FormaPago": "03",
+          "graded": [
+            "action",
+            "TipoDeComprobante",
+            "TipoRelacion",
+            "Relacionados",
+            "MetodoPago",
+            "FormaPago"
+          ]
+        },
+        {
+          "step": "7b",
+          "action": "cancel",
+          "UUID": "7846EA91-1389-58F3-BA0E-111EA93AAFF4",
+          "Motivo": "01",
+          "FolioSustitucion": "7a",
+          "graded": [
+            "action",
+            "UUID",
+            "Motivo",
+            "FolioSustitucion"
+          ]
+        }
+      ]
     }
   ]
 }

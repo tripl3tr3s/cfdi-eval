@@ -82,9 +82,9 @@ def solve_t1() -> dict:
 
 # --------------------------------------------------------------------------- T2
 def solve_t2() -> dict:
-    issue = S.T2_ISSUE_DATE
     out = []
     for draft in S.T2_DRAFTS:
+        issue = draft["issued"]
         paid = draft["paid_fraction_at_issue"]
         due = draft["expected_payment_date"]
         same_month = (due.year, due.month) == (issue.year, issue.month)
@@ -148,9 +148,47 @@ def _payment_answer(invoice: dict, payment: dict, equivalencia: Decimal, tipo_ca
     }
 
 
+def t4_allocation() -> list[dict]:
+    """Applies the T4 payment to its invoices (C4: follow the remittance). One dict per related invoice, in
+    remittance order: invoice, parcialidad, balance before, amount paid."""
+    invoices = {_folio(inv): inv for inv in S.T4_INVOICES}
+    balances = {f: invoice_amounts(inv["concepts"])["total"] for f, inv in invoices.items()}
+    parcialidad = {f: 0 for f in invoices}
+    for prior in S.T4_PRIOR_PAYMENTS:
+        balances[prior["folio"]] -= prior["monto"]
+        parcialidad[prior["folio"]] += 1
+    remaining = S.T4_PAYMENT["monto"]
+    out = []
+    for folio, how in S.T4_PAYMENT["allocation"]:
+        amount = balances[folio] if how == "full" else min(remaining, balances[folio])
+        out.append({"invoice": invoices[folio], "folio": folio, "parcialidad": parcialidad[folio] + 1,
+                    "saldo_ant": balances[folio], "pagado": amount})
+        remaining -= amount
+    if remaining != 0:
+        raise ValueError(f"T4 payment not fully applied: {remaining}")
+    return out
+
+
 def solve_t4() -> dict:
-    full = _payment_answer(S.T4_INVOICE, S.T4_PAYMENT, Decimal(1), Decimal(1))
-    return {k: full[k] for k in ("TrasladosDR", "TrasladosP", "Totales")}
+    """C7 per invoice: share of the invoice total, not of its balance. C8: P lines summed over invoices by rate."""
+    docs = []
+    p_all: dict[Decimal, dict[str, Decimal]] = {}
+    for alloc in t4_allocation():
+        dr = payment_taxes_dr(alloc["invoice"]["concepts"], alloc["pagado"])
+        docs.append({"folio": alloc["folio"],
+                     "TrasladosDR": [{"TasaOCuota": _rate_str(x["rate"]), "BaseDR": fmt(x["base"], 6),
+                                      "ImporteDR": fmt(x["importe"], 6)} for x in dr]})
+        for x in payment_taxes_p(dr, Decimal(1)):
+            line = p_all.setdefault(x["rate"], {"rate": x["rate"], "base": Decimal(0), "importe": Decimal(0)})
+            line["base"] += x["base"]
+            line["importe"] += x["importe"]
+    p_lines = [p_all[rate] for rate in sorted(p_all, reverse=True)]
+    return {
+        "documentos": docs,
+        "TrasladosP": [{"TasaOCuota": _rate_str(x["rate"]), "BaseP": fmt(x["base"], 6),
+                        "ImporteP": fmt(x["importe"], 6)} for x in p_lines],
+        "Totales": {k: fmt(v) for k, v in totales(p_lines, S.T4_PAYMENT["monto"], Decimal(1)).items()},
+    }
 
 
 def solve_t5() -> dict:
@@ -200,6 +238,11 @@ def solve_t6() -> dict:
             ]
         elif kind == "not_performed":  # D3
             steps = [_cancel(uuid_of[sit["target"]], "03", None)]
+        elif kind in ("same_month_unpaid", "same_month_other_form"):  # B3, replaced in the order of D4
+            metodo, forma = ("PPD", "99") if kind == "same_month_unpaid" else ("PUE", sit["paid_form"])
+            steps = [_issue("I", "04", [uuid_of[sit["target"]]], ["MetodoPago", "FormaPago"],
+                            MetodoPago=metodo, FormaPago=forma),
+                     _cancel(uuid_of[sit["target"]], "01", "@0")]
         else:
             raise ValueError(kind)
         situations.append({"id": sit["id"], "steps": _with_step_ids(sit["id"], steps)})

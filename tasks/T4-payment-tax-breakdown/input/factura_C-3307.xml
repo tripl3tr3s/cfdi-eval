@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<cfdi:Comprobante xmlns:cfdi="http://www.sat.gob.mx/cfd/4" xmlns:tfd="http://www.sat.gob.mx/TimbreFiscalDigital" Version="4.0" Serie="C" Folio="3307" Fecha="2026-09-30T10:00:00" FormaPago="99" SubTotal="60000.00" Moneda="MXN" Total="68000.00" TipoDeComprobante="I" Exportacion="01" MetodoPago="PPD" LugarExpedicion="64000">
+<cfdi:Comprobante xmlns:cfdi="http://www.sat.gob.mx/cfd/4" xmlns:tfd="http://www.sat.gob.mx/TimbreFiscalDigital" Version="4.0" Serie="C" Folio="3307" Fecha="2026-09-10T10:00:00" FormaPago="99" SubTotal="60000.00" Moneda="MXN" Total="68000.00" TipoDeComprobante="I" Exportacion="01" MetodoPago="PPD" LugarExpedicion="64000">
   <cfdi:Emisor Rfc="TIN090211JC9" Nombre="TECNOLOGIA INDUSTRIAL DEL NORTE" RegimenFiscal="601" />
   <cfdi:Receptor Rfc="GMB120507KQ3" Nombre="GRUPO MANUFACTURERO DEL BAJIO" DomicilioFiscalReceptor="37000" RegimenFiscalReceptor="601" UsoCFDI="G03" />
   <cfdi:Conceptos>
@@ -25,6 +25,6 @@
     </cfdi:Traslados>
   </cfdi:Impuestos>
   <cfdi:Complemento>
-    <tfd:TimbreFiscalDigital Version="1.1" UUID="F19ED41C-6724-5927-BB04-6B67C8A08A49" FechaTimbrado="2026-09-30T10:00:00" NoCertificadoSAT="00000000000000000000" SelloCFD="SYNTHETIC" SelloSAT="SYNTHETIC" RfcProvCertif="SPR190613I52" />
+    <tfd:TimbreFiscalDigital Version="1.1" UUID="F19ED41C-6724-5927-BB04-6B67C8A08A49" FechaTimbrado="2026-09-10T10:00:00" NoCertificadoSAT="00000000000000000000" SelloCFD="SYNTHETIC" SelloSAT="SYNTHETIC" RfcProvCertif="SPR190613I52" />
   </cfdi:Complemento>
 </cfdi:Comprobante>

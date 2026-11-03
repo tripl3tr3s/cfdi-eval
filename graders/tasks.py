@@ -74,10 +74,20 @@ def _totales(checks: list[Check], exp: dict, got: object) -> None:
         checks.append(amount_check(f"Totales.{key}", value, get(got, key), "0.01"))
 
 
+def _folio_key(value: object) -> str:
+    """Folios match ignoring case, spaces and hyphens: "C-3307", "c 3307" and "C3307" are the same invoice."""
+    return str(value).upper().replace("-", "").replace(" ", "")
+
+
 def grade_t4(answer: dict, ref: dict) -> Grade:
     checks: list[Check] = []
-    _tax_lines(checks, "TrasladosDR", ref["TrasladosDR"], get(answer, "TrasladosDR"), "BaseDR", "ImporteDR",
-               "0.000002", "limits")
+    got_docs = get(answer, "documentos")
+    checks.append(count_check("documentos.line_count", len(ref["documentos"]), got_docs))
+    for exp_doc in ref["documentos"]:
+        folio = exp_doc["folio"]
+        got_doc = find_by(got_docs, "folio", folio, normalize=_folio_key)
+        _tax_lines(checks, f"{folio}.TrasladosDR", exp_doc["TrasladosDR"], get(got_doc, "TrasladosDR"), "BaseDR",
+                   "ImporteDR", "0.000002", "limits")
     _tax_lines(checks, "TrasladosP", ref["TrasladosP"], get(answer, "TrasladosP"), "BaseP", "ImporteP",
                "0.000002", "limits")
     _totales(checks, ref["Totales"], get(answer, "Totales"))
@@ -194,7 +204,7 @@ def grade_t7(answer: dict, ref: dict) -> Grade:
 
 
 # The top-level field that identifies each task's answer object in a response.
-ANSWER_KEYS = {"T1": "receptores", "T2": "drafts", "T3": "payments", "T4": "TrasladosDR", "T5": "EquivalenciaDR",
+ANSWER_KEYS = {"T1": "receptores", "T2": "drafts", "T3": "payments", "T4": "documentos", "T5": "EquivalenciaDR",
                "T6": "situations", "T7": "totales"}
 
 GRADERS = {"T1": grade_t1, "T2": grade_t2, "T3": grade_t3, "T4": grade_t4, "T5": grade_t5, "T6": grade_t6,

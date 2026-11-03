@@ -20,7 +20,8 @@ def test_t1_matches_spec():
 def test_t2_matches_spec():
     got = {d["id"]: (d["MetodoPago"], d["FormaPago"]) for d in solve_t2()["drafts"]}
     assert got == {"D1": ("PUE", "03"), "D2": ("PPD", "99"), "D3": ("PPD", "99"), "D4": ("PUE", "04"),
-                   "D5": ("PUE", "01"), "D6": ("PUE", "02"), "D7": ("PPD", "99")}
+                   "D5": ("PUE", "01"), "D6": ("PUE", "03"), "D7": ("PPD", "99"), "D8": ("PUE", "02"),
+                   "D9": ("PPD", "99")}
 
 
 def test_t3_matches_spec():
@@ -36,12 +37,20 @@ def test_t3_matches_spec():
 
 def test_t4_matches_spec():
     ans = solve_t4()
-    assert ans["TrasladosDR"] == [
+    docs = {d["folio"]: d["TrasladosDR"] for d in ans["documentos"]}
+    assert list(docs) == ["C-3315", "C-3307"]  # remittance order
+    assert docs["C-3315"] == [{"TasaOCuota": "0.160000", "BaseDR": "20000.000000", "ImporteDR": "3200.000000"}]
+    # Share of the invoice total (25,000 / 68,000), not of the balance after the September payment.
+    assert docs["C-3307"] == [
         {"TasaOCuota": "0.160000", "BaseDR": "18382.352941", "ImporteDR": "2941.176471"},
         {"TasaOCuota": "0.000000", "BaseDR": "3676.470588", "ImporteDR": "0.000000"},
     ]
-    assert ans["Totales"] == {"TotalTrasladosBaseIVA16": "18382.35", "TotalTrasladosImpuestoIVA16": "2941.18",
-                              "TotalTrasladosBaseIVA0": "3676.47", "MontoTotalPagos": "25000.00"}
+    assert ans["TrasladosP"] == [
+        {"TasaOCuota": "0.160000", "BaseP": "38382.352941", "ImporteP": "6141.176471"},
+        {"TasaOCuota": "0.000000", "BaseP": "3676.470588", "ImporteP": "0.000000"},
+    ]
+    assert ans["Totales"] == {"TotalTrasladosBaseIVA16": "38382.35", "TotalTrasladosImpuestoIVA16": "6141.18",
+                              "TotalTrasladosBaseIVA0": "3676.47", "MontoTotalPagos": "48200.00"}
 
 
 def test_t5_matches_spec():
@@ -65,6 +74,12 @@ def test_t6_matches_spec():
         ("I", None, []), ("I", "07", ["4a"]), ("E", "07", ["4b"])]
     assert adv[2]["FormaPago"] == "30" and adv[2]["Concepto"]["Descripcion"] == "Aplicación de anticipo"
     assert [(s["action"], s["Motivo"], s["FolioSustitucion"]) for s in sits[5]] == [("cancel", "03", None)]
+    for sit, metodo, forma in ((6, "PPD", "99"), (7, "PUE", "03")):  # B3 consequences, replaced as in D4
+        new, cancel = sits[sit]
+        assert (new["action"], new["TipoDeComprobante"], new["TipoRelacion"]) == ("issue", "I", "04")
+        assert (new["MetodoPago"], new["FormaPago"]) == (metodo, forma)
+        assert (cancel["action"], cancel["Motivo"], cancel["FolioSustitucion"]) == ("cancel", "01", f"{sit}a")
+        assert new["Relacionados"] == [cancel["UUID"]]
 
 
 def test_t7_matches_spec():

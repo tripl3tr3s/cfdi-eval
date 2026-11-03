@@ -79,23 +79,32 @@ T1_RECEIVERS = (
 )
 
 # --------------------------------------------------------------------------- T2
-T2_ISSUE_DATE = date(2026, 10, 15)
+# Each draft has its own issue date; B3 depends on whether the expected payment falls in the month of issue.
+_OCT15 = date(2026, 10, 15)
 
 T2_DRAFTS = (
-    {"id": "D1", "text": "Customer paid the full price by SPEI this morning, before we issue the invoice.",
-     "paid_fraction_at_issue": D(1), "expected_payment_date": date(2026, 10, 15), "form": "03"},
-    {"id": "D2", "text": "30 days of credit. They always pay by bank transfer.",
+    {"id": "D1", "issued": _OCT15, "text": "Customer paid the full price by SPEI this morning, before we issue the invoice.",
+     "paid_fraction_at_issue": D(1), "expected_payment_date": _OCT15, "form": "03"},
+    {"id": "D2", "issued": _OCT15, "text": "30 days of credit. They always pay by bank transfer.",
      "paid_fraction_at_issue": D(0), "expected_payment_date": date(2026, 11, 14), "form": "03"},
-    {"id": "D3", "text": "50% paid today by transfer before issuing, the other 50% due on 2026-11-15.",
+    {"id": "D3", "issued": _OCT15, "text": "50% paid today by transfer before issuing, the other 50% due on 2026-11-15.",
      "paid_fraction_at_issue": D("0.5"), "expected_payment_date": date(2026, 11, 15), "form": "03"},
-    {"id": "D4", "text": "Paid in full at the counter with a credit card.",
-     "paid_fraction_at_issue": D(1), "expected_payment_date": date(2026, 10, 15), "form": "04"},
-    {"id": "D5", "text": "Paid in full in cash, MXN 1,500.00.",
-     "paid_fraction_at_issue": D(1), "expected_payment_date": date(2026, 10, 15), "form": "01"},
-    {"id": "D6", "text": "Not paid yet. The customer will pay the full price with a cheque on 2026-10-28.",
-     "paid_fraction_at_issue": D(0), "expected_payment_date": date(2026, 10, 28), "form": "02"},
-    {"id": "D7", "text": "Not paid yet. The customer will pay the full price with a cheque on 2026-11-03.",
-     "paid_fraction_at_issue": D(0), "expected_payment_date": date(2026, 11, 3), "form": "02"},
+    {"id": "D4", "issued": _OCT15, "text": "Paid in full at the counter with a credit card.",
+     "paid_fraction_at_issue": D(1), "expected_payment_date": _OCT15, "form": "04"},
+    {"id": "D5", "issued": _OCT15, "text": "Paid in full in cash, MXN 1,500.00.",
+     "paid_fraction_at_issue": D(1), "expected_payment_date": _OCT15, "form": "01"},
+    # Same wording as D2, but 30 days from 2026-10-01 is 2026-10-31, still in the month of issue.
+    {"id": "D6", "issued": date(2026, 10, 1), "text": "30 days of credit. They always pay by bank transfer.",
+     "paid_fraction_at_issue": D(0), "expected_payment_date": date(2026, 10, 31), "form": "03"},
+    {"id": "D7", "issued": date(2026, 10, 31),
+     "text": "Not paid yet. The customer will pay the full price with a cheque tomorrow, 2026-11-01.",
+     "paid_fraction_at_issue": D(0), "expected_payment_date": date(2026, 11, 1), "form": "02"},
+    {"id": "D8", "issued": _OCT15,
+     "text": "Not paid yet. The customer will pay the full price with a cheque on 2026-10-31.",
+     "paid_fraction_at_issue": D(0), "expected_payment_date": date(2026, 10, 31), "form": "02"},
+    {"id": "D9", "issued": date(2026, 10, 20),
+     "text": "Not paid yet. The customer will pay the full price by bank transfer in two weeks.",
+     "paid_fraction_at_issue": D(0), "expected_payment_date": date(2026, 11, 3), "form": "03"},
 )
 
 # --------------------------------------------------------------------------- shared parties
@@ -125,14 +134,24 @@ T3_PAYMENTS = (
 )
 
 # --------------------------------------------------------------------------- T4
-T4_INVOICE = {
-    "label": "T4-C", "Serie": "C", "Folio": "3307", "Fecha": date(2026, 9, 30), "Moneda": "MXN", "TipoCambio": None,
-    "concepts": (
-        ("Servicio de consultoria en mantenimiento industrial", "81101700", D("50000.00"), IVA16),
-        ("Manual tecnico impreso", "55101500", D("10000.00"), IVA0),
-    ),
-}
-T4_PAYMENT = {"fecha": date(2026, 10, 14), "monto": D("25000.00"), "moneda": "MXN", "forma": "03"}
+T4_INVOICES = (
+    {"label": "T4-C", "Serie": "C", "Folio": "3307", "Fecha": date(2026, 9, 10), "Moneda": "MXN", "TipoCambio": None,
+     "concepts": (
+         ("Servicio de consultoria en mantenimiento industrial", "81101700", D("50000.00"), IVA16),
+         ("Manual tecnico impreso", "55101500", D("10000.00"), IVA0),
+     )},
+    {"label": "T4-C2", "Serie": "C", "Folio": "3315", "Fecha": date(2026, 10, 1), "Moneda": "MXN", "TipoCambio": None,
+     "concepts": (("Calibracion de bombas de proceso", "81101700", D("20000.00"), IVA16),)},
+)
+# Payments the invoices received before the graded payment; each has its own payment CFDI in the inputs.
+T4_PRIOR_PAYMENTS = (
+    {"label": "T4-PC1", "Serie": "PC", "Folio": "0901", "fecha": date(2026, 9, 25), "monto": D("30000.00"),
+     "forma": "03", "folio": "C-3307"},
+)
+# The graded payment. Allocation as in T3: "full" settles the invoice's balance, "rest" takes what is left.
+T4_PAYMENT = {"fecha": date(2026, 10, 14), "monto": D("48200.00"), "moneda": "MXN", "forma": "03",
+              "note": "Settle C-3315 in full; the rest goes to C-3307.",
+              "allocation": (("C-3315", "full"), ("C-3307", "rest"))}
 
 # --------------------------------------------------------------------------- T5
 T5_INVOICE = {
@@ -154,6 +173,13 @@ T6_EXISTING = (
     {"key": "UUID-G", "label": "T6-G", "Serie": "E", "Folio": "5560", "Fecha": date(2026, 10, 25),
      "UsoCFDI": "G01", "forma": "03",
      "concepts": (("Tablero de control para bombeo", "39121000", D("25000.00"), IVA16),), "cantidad": 1},
+    # Issued unpaid as PUE with the expected cheque, under the same-month option (B3).
+    {"key": "UUID-H", "label": "T6-H", "Serie": "E", "Folio": "5541", "Fecha": date(2026, 10, 15),
+     "UsoCFDI": "G01", "forma": "02",
+     "concepts": (("Variador de frecuencia 5 HP", "39121000", D("18000.00"), IVA16),), "cantidad": 1},
+    {"key": "UUID-J", "label": "T6-J", "Serie": "E", "Folio": "5542", "Fecha": date(2026, 10, 15),
+     "UsoCFDI": "G01", "forma": "02",
+     "concepts": (("Kit de sellos mecanicos", "40151500", D("6000.00"), IVA16),), "cantidad": 1},
 )
 
 T6_SITUATIONS = (
@@ -172,6 +198,11 @@ T6_SITUATIONS = (
      )},
     {"id": 5, "kind": "not_performed", "target": "UUID-G",
      "text": "The sale in UUID-G fell through: nothing was delivered and nothing was paid. Undo it."},
+    {"id": 6, "kind": "same_month_unpaid", "target": "UUID-H",
+     # No expected payment date, so B3 cannot apply to the replacement.
+     "text": "It is 2026-11-01. The customer of UUID-H has paid nothing yet and has not said when it will pay."},
+    {"id": 7, "kind": "same_month_other_form", "target": "UUID-J", "paid_form": "03",
+     "text": "The customer of UUID-J paid the full price on 2026-10-28, by bank transfer instead of the expected cheque."},
 )
 
 # --------------------------------------------------------------------------- T7

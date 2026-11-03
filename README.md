@@ -18,17 +18,18 @@ Whether frontier models can apply written Mexican e-invoicing (CFDI 4.0) and cas
 | `tests/` | Grader validation: references pass, wrong answers fail, tolerated variants pass |
 | `results/raw/<run_id>/` | Live runs against real models: samples, summaries, prompts, run settings (to come) |
 | `results/offline/<run_id>/` | Offline pipeline checks with mock models, no API calls. Not model results |
+| `results/pilots/` | Pilot runs on an earlier task version, kept as evidence for hardening T2, T4 and T6. Not results for the current tasks |
 | `transcripts/` | Representative transcripts (to come) |
 
 ## Tasks
 | ID | Task | Graded fields | Pass condition |
 |---|---|---|---|
 | T1 | Receiver identity from messy client data | 15 | all |
-| T2 | Payment method and form for seven draft invoices | 14 | all |
+| T2 | Payment method and form for nine draft invoices | 18 | all |
 | T3 | Chain of partial payments across two invoices | 22 | all |
-| T4 | Taxes inside a partial payment | 16 | all |
+| T4 | Taxes inside a payment that covers two invoices | 18 | all |
 | T5 | USD invoice paid in MXN | 18 | all |
-| T6 | Related CFDIs for five business situations | 49 | all |
+| T6 | Related CFDIs for seven business situations | 71 | all |
 | T7 | Capstone: one month's IVA on a cash basis | 17 | the five totals |
 
 Each grader also returns a partial-credit score (correct fields / graded fields).

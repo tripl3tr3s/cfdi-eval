@@ -217,12 +217,13 @@ The task passes when all 15 are correct.
 
 
 def build_t2() -> tuple[str, dict[str, str]]:
-    drafts = "\n".join(f"{d['id']}: {d['text']}" for d in S.T2_DRAFTS)
+    drafts = "\n".join(f"{d['id']} (issued {d['issued'].isoformat()}): {d['text']}" for d in S.T2_DRAFTS)
+    n = len(S.T2_DRAFTS)
     instruction = f"""Task T2: payment method and payment form.
 
-The issuer prepares seven CFDIs de ingreso in MXN, each for the full price of one sale. All seven are issued
-on {S.T2_ISSUE_DATE.isoformat()}. The salesperson's notes for each draft are below. Apply the Rules and give
-MetodoPago and FormaPago for each draft.
+The issuer prepares {n} CFDIs de ingreso in MXN, each for the full price of one sale. Each draft below shows
+the date it is issued and the salesperson's notes. Apply the Rules and give MetodoPago and FormaPago for each
+draft.
 
 {drafts}
 
@@ -230,8 +231,8 @@ MetodoPago and FormaPago for each draft.
 
 {{"drafts": [{{"id": "D1", "MetodoPago": "PUE or PPD", "FormaPago": "two-digit key from c_FormaPago"}}, ...]}}
 
-What is graded: MetodoPago and FormaPago of each draft (14 fields), exact match. The task passes when all
-14 are correct.
+What is graded: MetodoPago and FormaPago of each draft ({2 * n} fields), exact match. The task passes when all
+{2 * n} are correct.
 """
     return instruction, {}
 
@@ -276,25 +277,46 @@ is correct.
 
 
 def build_t4() -> tuple[str, dict[str, str]]:
-    inv = S.T4_INVOICE
-    files = {f"factura_{inv['Serie']}-{inv['Folio']}.xml": _invoice_file(inv, S.SELLER, S.BUYER)}
+    invoices = {f"{inv['Serie']}-{inv['Folio']}": inv for inv in S.T4_INVOICES}
+    files = {f"factura_{folio}.xml": _invoice_file(inv, S.SELLER, S.BUYER) for folio, inv in invoices.items()}
+    # One earlier payment, parcialidad 1 of its invoice; its payment CFDI shows the balance left.
+    (prior,) = S.T4_PRIOR_PAYMENTS
+    inv = invoices[prior["folio"]]
+    pagos = pagos_node(fecha=prior["fecha"], forma=prior["forma"], moneda_p="MXN", tc_p=Decimal(1),
+                       monto=prior["monto"], docs=[{
+                           "uuid": S.synthetic_uuid(inv["label"]), "serie": inv["Serie"], "folio": inv["Folio"],
+                           "moneda": "MXN", "equivalencia": Decimal(1), "parcialidad": 1,
+                           "saldo_ant": invoice_amounts(inv["concepts"])["total"], "pagado": prior["monto"],
+                           "concepts": inv["concepts"]}])
+    prior_file = f"pago_{prior['Serie']}-{prior['Folio']}.xml"
+    files[prior_file] = cfdi_xml(
+        uuid=S.synthetic_uuid(prior["label"]), serie=prior["Serie"], folio=prior["Folio"], fecha=prior["fecha"],
+        emisor=S.SELLER, receptor=_receptor(S.BUYER), tipo="P", metodo=None, forma=None, moneda="XXX", tc=None,
+        lugar=S.SELLER["LugarExpedicion"], concepts=[concept("Pago", "84111506", Decimal(0), unidad="ACT")],
+        pagos=pagos, hora="13:00:00")
+    (other,) = [folio for folio in invoices if folio != prior["folio"]]
     pay = S.T4_PAYMENT
-    instruction = f"""Task T4: taxes inside a partial payment.
+    instruction = f"""Task T4: taxes inside a payment that covers two invoices.
 
-The input file is a PPD invoice in MXN that has received no payment yet. On {pay['fecha'].isoformat()} the
-customer pays {fmt(pay['monto'])} MXN by bank transfer (FormaDePagoP 03). This is the invoice's first payment.
-Apply the Rules and give the tax nodes of the payment CFDI (Complemento de Pagos 2.0).
+The issuer {S.SELLER['Nombre']} issued the two PPD invoices in the input files (MXN) to
+{S.BUYER['Nombre']}. Invoice {prior['folio']} has already received one payment, documented in the payment
+CFDI {prior_file}; {other} has received none. On {pay['fecha'].isoformat()} the customer pays {fmt(pay['monto'])} MXN
+by bank transfer (FormaDePagoP 03), with this note: "{pay['note']}" No other payments exist.
+Apply the Rules and give the tax nodes of the payment CFDI (Complemento de Pagos 2.0) for this payment.
 
 {ANSWER_FORMAT}
 
-{{"TrasladosDR": [{{"TasaOCuota": "0.160000", "BaseDR": 0.000000, "ImporteDR": 0.000000}}, ...one line per IVA rate...],
+{{"documentos": [{{"folio": "Serie-Folio of the invoice, e.g. C-0000",
+                 "TrasladosDR": [{{"TasaOCuota": "0.160000", "BaseDR": 0.000000, "ImporteDR": 0.000000}}, ...one line per IVA rate of that invoice...]}},
+                ...one entry per related invoice...],
  "TrasladosP": [{{"TasaOCuota": "0.160000", "BaseP": 0.000000, "ImporteP": 0.000000}}, ...],
  "Totales": {{"TotalTrasladosBaseIVA16": 0.00, "TotalTrasladosImpuestoIVA16": 0.00, "TotalTrasladosBaseIVA0": 0.00, "MontoTotalPagos": 0.00}}}}
 
-What is graded (lines matched by TasaOCuota): each BaseDR and BaseP within 0.000002 of the reference; each
-ImporteDR and ImporteP inside the SAT validator limits for the reference base (Rule F3); each Totales field
-within 0.01. The number of lines in TrasladosDR and in TrasladosP is also checked; a missing line fails its
-fields. The task passes when every graded field is correct.
+What is graded: one documentos entry per related invoice, matched by folio. Within each entry and in
+TrasladosP, lines are matched by TasaOCuota: each BaseDR and BaseP within 0.000002 of the reference; each
+ImporteDR and ImporteP inside the SAT validator limits for the reference base (Rule F3). Each Totales field
+within 0.01. The number of documentos entries and the number of lines in each TrasladosDR and in TrasladosP
+are also checked; a missing entry or line fails its fields. The task passes when every graded field is correct.
 """
     return instruction, files
 
@@ -340,8 +362,10 @@ def build_t6() -> tuple[str, dict[str, str]]:
 
 You work for the issuer {S.SELLER['Nombre']}. Its existing CFDIs relevant here are in the input files:
 {chr(10).join('  ' + n for n in names)}
-All three were paid in full at issue by bank transfer, except as the situations say. For each situation below,
-apply the Rules and list, in the order they must happen, every CFDI to issue and every cancellation to perform.
+UUID-E, UUID-F and UUID-G were paid in full at issue by bank transfer, except as the situations say. UUID-H and
+UUID-J were issued on 2026-10-15 before being paid, as PUE with FormaPago 02, because each customer promised to
+pay the full price by cheque no later than 2026-10-31. For each situation below, apply the Rules and list, in the
+order they must happen, every CFDI to issue and every cancellation to perform.
 
 {situations}
 
@@ -365,8 +389,9 @@ What is graded: in every situation, the number of steps and their order. For eac
 for an issue step TipoDeComprobante, TipoRelacion and Relacionados (as a set); for a cancel step UUID, Motivo
 and FolioSustitucion. Also graded: UsoCFDI of the new CFDI in situation 3; in situation 4, MetodoPago and
 FormaPago of every CFDI, ClaveProdServ of both CFDIs that the Rules fix it for, and Cantidad, ClaveUnidad
-and Descripcion of the CFDI de egreso (Descripcion compared ignoring case and accents). Other fields are not
-graded. The task passes when every graded field in all five situations is correct.
+and Descripcion of the CFDI de egreso (Descripcion compared ignoring case and accents); in situations 6 and 7,
+MetodoPago and FormaPago of every CFDI issued. Other fields are not graded. The task passes when every graded
+field in all seven situations is correct.
 """
     return instruction, files
 

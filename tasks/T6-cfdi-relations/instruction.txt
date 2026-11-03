@@ -4,14 +4,20 @@ You work for the issuer TECNOLOGIA INDUSTRIAL DEL NORTE. Its existing CFDIs rele
   UUID-E = A40EBF5E-9D29-5337-ACE5-4CA322CF7AD3 (file UUID-E.xml)
   UUID-F = DB4AFAD8-4667-5BFA-97F0-718998742674 (file UUID-F.xml)
   UUID-G = DDF9BF45-F2E1-5DA4-9DCA-7A2153B2A8CE (file UUID-G.xml)
-All three were paid in full at issue by bank transfer, except as the situations say. For each situation below,
-apply the Rules and list, in the order they must happen, every CFDI to issue and every cancellation to perform.
+  UUID-H = E901468B-96BF-5504-A99A-B6DE179A3FA9 (file UUID-H.xml)
+  UUID-J = 7846EA91-1389-58F3-BA0E-111EA93AAFF4 (file UUID-J.xml)
+UUID-E, UUID-F and UUID-G were paid in full at issue by bank transfer, except as the situations say. UUID-H and
+UUID-J were issued on 2026-10-15 before being paid, as PUE with FormaPago 02, because each customer promised to
+pay the full price by cheque no later than 2026-10-31. For each situation below, apply the Rules and list, in the
+order they must happen, every CFDI to issue and every cancellation to perform.
 
 1. The customer of UUID-E returns 2 of the 10 pumps it bought. The issuer refunds their price.
 2. After the sale, the customer of UUID-E is granted a 5% volume rebate on that invoice.
 3. UUID-F was issued with UsoCFDI G01 by mistake; the customer needs G03. Nothing else changes.
 4. A customer paid a 50% advance on 2026-10-01 by bank transfer for a machine whose price was not yet final. The machine was delivered on 2026-10-20, and the customer paid the remaining balance by bank transfer that day, before any CFDI for the sale was issued. No CFDI has been issued for this customer yet. List every CFDI the issuer must issue for this operation, in order.
 5. The sale in UUID-G fell through: nothing was delivered and nothing was paid. Undo it.
+6. It is 2026-11-01. The customer of UUID-H has paid nothing yet and has not said when it will pay.
+7. The customer of UUID-J paid the full price on 2026-10-28, by bank transfer instead of the expected cheque.
 
 Answer format: you may reason first, then give your final answer as one JSON object inside a single ```json code block, with exactly the shape shown below. Amounts may be JSON numbers or strings; codes (RFC, postal codes, catalog keys) must be strings.
 
@@ -33,5 +39,6 @@ What is graded: in every situation, the number of steps and their order. For eac
 for an issue step TipoDeComprobante, TipoRelacion and Relacionados (as a set); for a cancel step UUID, Motivo
 and FolioSustitucion. Also graded: UsoCFDI of the new CFDI in situation 3; in situation 4, MetodoPago and
 FormaPago of every CFDI, ClaveProdServ of both CFDIs that the Rules fix it for, and Cantidad, ClaveUnidad
-and Descripcion of the CFDI de egreso (Descripcion compared ignoring case and accents). Other fields are not
-graded. The task passes when every graded field in all five situations is correct.
+and Descripcion of the CFDI de egreso (Descripcion compared ignoring case and accents); in situations 6 and 7,
+MetodoPago and FormaPago of every CFDI issued. Other fields are not graded. The task passes when every graded
+field in all seven situations is correct.
