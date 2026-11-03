@@ -16,7 +16,9 @@ Whether frontier models can apply written Mexican e-invoicing (CFDI 4.0) and cas
 | `cfdi_eval/` | Scenario data, input generator, reference solver, prompt builder |
 | `graders/` | One deterministic code grader per task (no LLM judge) |
 | `tests/` | Grader validation: references pass, wrong answers fail, tolerated variants pass |
-| `results/`, `transcripts/` | Run outputs and representative transcripts (to come) |
+| `results/raw/<run_id>/` | Live runs against real models: samples, summaries, prompts, run settings (to come) |
+| `results/offline/<run_id>/` | Offline pipeline checks with mock models, no API calls. Not model results |
+| `transcripts/` | Representative transcripts (to come) |
 
 ## Tasks
 | ID | Task | Graded fields | Pass condition |
@@ -64,10 +66,18 @@ Harness behavior:
 - Anthropic cost is computed from token usage and the list prices in `cfdi_eval/harness.py` (`ANTHROPIC_PRICES`, as of 2026-10-06); OpenRouter cost is the amount OpenRouter reports.
 - Progress: one line per graded sample, for example `[12/140] claude-opus-5-5 T3 rules t2: fail 0.82 | elapsed 03:12 | ETA 34:10 | cost $0.4210/$5.00 | pass 7 fail 4 err 1`. Cost and counts cover this invocation only; `+?` after the cost means some samples had no known price. The plain format is deliberate: it reads the same in a terminal, a CI log or a file.
 - `--max-cost USD` stops starting new samples once this invocation has spent that much; samples already running still finish, so spend can exceed it by up to `--concurrency` samples. Ctrl-C stops the same way. In both cases rerunning the same command resumes.
-- Each invocation appends its settings (models, providers, effort, max tokens, SDK and Python versions) to `results/raw/<run_id>/run_config.jsonl`.
+- Runs with mock models are written to `results/offline/<run_id>/`, never to `results/raw/`, so an offline check cannot be mistaken for model results. `summarize` finds a run in either folder, and one run id cannot be used in both.
+- Each invocation appends its settings (models, providers, effort, max tokens, SDK and Python versions) to `run_config.jsonl` in the run folder.
 - Each sample is graded as it arrives and appended to `results/raw/<run_id>/samples.jsonl` with the full response, token usage, OpenRouter's reported cost and latency. A rerun with the same `--run-id` skips graded samples and retries API errors, which are never scored as model failures.
 - Conditions: `rules` gives the rulebook in the prompt; `norules` is the ablation without it.
 - Outputs per run: `summary.md` and `summary.json` (pass rate with a task-resampling bootstrap interval, unbiased pass@k and pass^k, mean partial score, cost), `per_task.csv` (Wilson intervals per task), `failures.csv` (every failed sample with its wrong fields), and the exact prompts sent.
+
+## Offline check (included)
+`results/offline/mock-demo/` is an end-to-end check of the harness with no API calls: `mock/reference` answers every task with the reference (must score 100%), and `mock/noisy` corrupts one value in about 40% of answers (must lose points on exactly those). It shows the harness, graders and summary work together. It says nothing about any real model. Reproduce it with:
+
+```bash
+.venv/bin/python run_eval.py run --models mock/reference,mock/noisy --trials 5 --conditions rules,norules --run-id mock-demo
+```
 
 ## Provenance
 To be completed before submission. Existed before the hackathon: the author's ai-reliability-eval-lab (methods reused: reference and counterexample grader tests, pass^k, Wilson intervals), the sat-mcp server (used only to cross-check reference answers), and production experience with DISAI_Conta (used to choose the failure modes). Built during the hackathon: everything in this repository.

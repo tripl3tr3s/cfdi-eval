@@ -15,7 +15,8 @@ import argparse
 import sys
 
 from cfdi_eval.harness import (ANTHROPIC_DEFAULT_EFFORT, CONDITIONS, AnthropicClient, MockClient, OpenRouterClient, RoutingClient,
-                               list_openrouter_models, load_api_key, plan, provider_of, read_key, run, run_dir)
+                               list_openrouter_models, load_api_key, plan, provider_of, read_key, run, run_dir,
+                               is_offline)
 from cfdi_eval.prompt import build_prompt
 from cfdi_eval.render import TASK_DIRS
 from cfdi_eval.summary import summarize
@@ -108,7 +109,7 @@ def _write_run_config(args) -> None:
         "sampling_parameters": "none sent (provider defaults)", "concurrency": args.concurrency,
         "python": platform.python_version(), "anthropic_sdk": version("anthropic"),
     }
-    out = run_dir(args.run_id)
+    out = run_dir(args.run_id, offline=is_offline(args.models))
     out.mkdir(parents=True, exist_ok=True)
     with (out / "run_config.jsonl").open("a", encoding="utf-8") as fh:
         fh.write(json.dumps(config) + "\n")

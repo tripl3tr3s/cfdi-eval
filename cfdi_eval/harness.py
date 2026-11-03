@@ -1,5 +1,6 @@
 """Model harness: sends each task prompt to each model several times, grades every response, and writes
-one JSON line per sample to results/raw/<run_id>/samples.jsonl. Runs resume: samples already graded are skipped.
+one JSON line per sample to results/raw/<run_id>/samples.jsonl (results/offline/<run_id> for mock-model runs).
+Runs resume: samples already graded are skipped.
 """
 
 from __future__ import annotations
@@ -319,8 +320,20 @@ def _corrupt(reference: dict, rng: random.Random) -> str:
 
 
 # --------------------------------------------------------------------------- runner
-def run_dir(run_id: str, root: Path = ROOT) -> Path:
-    return root / "results" / "raw" / run_id
+def is_offline(models) -> bool:
+    return all(m.startswith("mock/") for m in models)
+
+
+def run_dir(run_id: str, root: Path = ROOT, *, offline: bool | None = None) -> Path:
+    """results/raw/<run_id> for runs against real models, results/offline/<run_id> for mock-model pipeline checks,
+    so offline outputs can never be mistaken for model results. offline=None finds an existing run in either."""
+    live, mock = root / "results" / "raw" / run_id, root / "results" / "offline" / run_id
+    if offline is None:
+        return mock if mock.exists() and not live.exists() else live
+    other = live if offline else mock
+    if other.exists():
+        raise SystemExit(f"Run id {run_id!r} already exists in {other.parent}; use a different --run-id.")
+    return mock if offline else live
 
 
 def load_samples(path: Path) -> dict[str, dict]:
@@ -406,7 +419,7 @@ def run(samples: list[Sample], client: Client, run_id: str, *, concurrency: int 
         log=print, max_cost_usd: float | None = None, clock=time.monotonic) -> Path:
     """Runs and grades the samples not yet done. Stops starting new samples once the cost of this invocation
     reaches max_cost_usd, or on Ctrl-C; samples already written are kept, and rerunning the same command resumes."""
-    out_dir = run_dir(run_id, root)
+    out_dir = run_dir(run_id, root, offline=is_offline(s.model for s in samples))
     out_dir.mkdir(parents=True, exist_ok=True)
     samples_path = out_dir / "samples.jsonl"
     done = {k for k, r in load_samples(samples_path).items() if not r.get("error")}

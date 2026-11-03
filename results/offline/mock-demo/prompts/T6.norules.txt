@@ -1,0 +1,116 @@
+Apply current Mexican CFDI 4.0, Complemento de Pagos 2.0 and IVA rules.
+
+Task T6: related CFDIs and cancellations.
+
+You work for the issuer TECNOLOGIA INDUSTRIAL DEL NORTE. Its existing CFDIs relevant here are in the input files:
+  UUID-E = A40EBF5E-9D29-5337-ACE5-4CA322CF7AD3 (file UUID-E.xml)
+  UUID-F = DB4AFAD8-4667-5BFA-97F0-718998742674 (file UUID-F.xml)
+  UUID-G = DDF9BF45-F2E1-5DA4-9DCA-7A2153B2A8CE (file UUID-G.xml)
+All three were paid in full at issue by bank transfer, except as the situations say. For each situation below,
+apply the Rules and list, in the order they must happen, every CFDI to issue and every cancellation to perform.
+
+1. The customer of UUID-E returns 2 of the 10 pumps it bought. The issuer refunds their price.
+2. After the sale, the customer of UUID-E is granted a 5% volume rebate on that invoice.
+3. UUID-F was issued with UsoCFDI G01 by mistake; the customer needs G03. Nothing else changes.
+4. A customer paid a 50% advance on 2026-10-01 by bank transfer for a machine whose price was not yet final. The machine was delivered on 2026-10-20, and the customer paid the remaining balance by bank transfer that day, before any CFDI for the sale was issued. No CFDI has been issued for this customer yet. List every CFDI the issuer must issue for this operation, in order.
+5. The sale in UUID-G fell through: nothing was delivered and nothing was paid. Undo it.
+
+Answer format: you may reason first, then give your final answer as one JSON object inside a single ```json code block, with exactly the shape shown below. Amounts may be JSON numbers or strings; codes (RFC, postal codes, catalog keys) must be strings.
+
+{"situations": [
+  {"id": 1, "steps": [
+    {"step": "1a", "action": "issue", "TipoDeComprobante": "I or E", "TipoRelacion": "two-digit key or null",
+      "Relacionados": ["UUIDs or step ids this CFDI relates to"], "MetodoPago": "...", "FormaPago": "...",
+      "UsoCFDI": "...", "Concepto": {"ClaveProdServ": "...", "Cantidad": "...", "ClaveUnidad": "...", "Descripcion": "..."}},
+    {"step": "1b", "action": "cancel", "UUID": "UUID or step id", "Motivo": "two-digit key", "FolioSustitucion": "UUID, step id or null"}
+  ]},
+  ...
+]}
+
+Give each step a unique id ("1a", "1b", ...). To refer to a CFDI issued in an earlier step, use that step's
+id; to refer to an existing CFDI, use its full UUID (the short name such as UUID-E is also accepted). Use
+null for fields that do not apply.
+
+What is graded: in every situation, the number of steps and their order. For each expected step: action;
+for an issue step TipoDeComprobante, TipoRelacion and Relacionados (as a set); for a cancel step UUID, Motivo
+and FolioSustitucion. Also graded: UsoCFDI of the new CFDI in situation 3; in situation 4, MetodoPago and
+FormaPago of every CFDI, ClaveProdServ of both CFDIs that the Rules fix it for, and Cantidad, ClaveUnidad
+and Descripcion of the CFDI de egreso (Descripcion compared ignoring case and accents). Other fields are not
+graded. The task passes when every graded field in all five situations is correct.
+
+Input files:
+
+===== UUID-E.xml =====
+<?xml version="1.0" encoding="UTF-8"?>
+<cfdi:Comprobante xmlns:cfdi="http://www.sat.gob.mx/cfd/4" xmlns:tfd="http://www.sat.gob.mx/TimbreFiscalDigital" Version="4.0" Serie="E" Folio="5510" Fecha="2026-10-05T10:00:00" FormaPago="03" SubTotal="45000.00" Moneda="MXN" Total="52200.00" TipoDeComprobante="I" Exportacion="01" MetodoPago="PUE" LugarExpedicion="64000">
+  <cfdi:Emisor Rfc="TIN090211JC9" Nombre="TECNOLOGIA INDUSTRIAL DEL NORTE" RegimenFiscal="601" />
+  <cfdi:Receptor Rfc="GMB120507KQ3" Nombre="GRUPO MANUFACTURERO DEL BAJIO" DomicilioFiscalReceptor="37000" RegimenFiscalReceptor="601" UsoCFDI="G01" />
+  <cfdi:Conceptos>
+    <cfdi:Concepto ClaveProdServ="40151500" Cantidad="10" ClaveUnidad="H87" Descripcion="Bomba centrifuga 2 HP" ValorUnitario="4500.00" Importe="45000.00" ObjetoImp="02">
+      <cfdi:Impuestos>
+        <cfdi:Traslados>
+          <cfdi:Traslado Base="45000.00" Impuesto="002" TipoFactor="Tasa" TasaOCuota="0.160000" Importe="7200.00" />
+        </cfdi:Traslados>
+      </cfdi:Impuestos>
+    </cfdi:Concepto>
+  </cfdi:Conceptos>
+  <cfdi:Impuestos TotalImpuestosTrasladados="7200.00">
+    <cfdi:Traslados>
+      <cfdi:Traslado Base="45000.00" Impuesto="002" TipoFactor="Tasa" TasaOCuota="0.160000" Importe="7200.00" />
+    </cfdi:Traslados>
+  </cfdi:Impuestos>
+  <cfdi:Complemento>
+    <tfd:TimbreFiscalDigital Version="1.1" UUID="A40EBF5E-9D29-5337-ACE5-4CA322CF7AD3" FechaTimbrado="2026-10-05T10:00:00" NoCertificadoSAT="00000000000000000000" SelloCFD="SYNTHETIC" SelloSAT="SYNTHETIC" RfcProvCertif="SPR190613I52" />
+  </cfdi:Complemento>
+</cfdi:Comprobante>
+===== end of UUID-E.xml =====
+
+===== UUID-F.xml =====
+<?xml version="1.0" encoding="UTF-8"?>
+<cfdi:Comprobante xmlns:cfdi="http://www.sat.gob.mx/cfd/4" xmlns:tfd="http://www.sat.gob.mx/TimbreFiscalDigital" Version="4.0" Serie="E" Folio="5521" Fecha="2026-10-09T10:00:00" FormaPago="03" SubTotal="20000.00" Moneda="MXN" Total="23200.00" TipoDeComprobante="I" Exportacion="01" MetodoPago="PUE" LugarExpedicion="64000">
+  <cfdi:Emisor Rfc="TIN090211JC9" Nombre="TECNOLOGIA INDUSTRIAL DEL NORTE" RegimenFiscal="601" />
+  <cfdi:Receptor Rfc="GMB120507KQ3" Nombre="GRUPO MANUFACTURERO DEL BAJIO" DomicilioFiscalReceptor="37000" RegimenFiscalReceptor="601" UsoCFDI="G01" />
+  <cfdi:Conceptos>
+    <cfdi:Concepto ClaveProdServ="72151500" Cantidad="1" ClaveUnidad="E48" Descripcion="Servicio de instalacion de bombas" ValorUnitario="20000.00" Importe="20000.00" ObjetoImp="02">
+      <cfdi:Impuestos>
+        <cfdi:Traslados>
+          <cfdi:Traslado Base="20000.00" Impuesto="002" TipoFactor="Tasa" TasaOCuota="0.160000" Importe="3200.00" />
+        </cfdi:Traslados>
+      </cfdi:Impuestos>
+    </cfdi:Concepto>
+  </cfdi:Conceptos>
+  <cfdi:Impuestos TotalImpuestosTrasladados="3200.00">
+    <cfdi:Traslados>
+      <cfdi:Traslado Base="20000.00" Impuesto="002" TipoFactor="Tasa" TasaOCuota="0.160000" Importe="3200.00" />
+    </cfdi:Traslados>
+  </cfdi:Impuestos>
+  <cfdi:Complemento>
+    <tfd:TimbreFiscalDigital Version="1.1" UUID="DB4AFAD8-4667-5BFA-97F0-718998742674" FechaTimbrado="2026-10-09T10:00:00" NoCertificadoSAT="00000000000000000000" SelloCFD="SYNTHETIC" SelloSAT="SYNTHETIC" RfcProvCertif="SPR190613I52" />
+  </cfdi:Complemento>
+</cfdi:Comprobante>
+===== end of UUID-F.xml =====
+
+===== UUID-G.xml =====
+<?xml version="1.0" encoding="UTF-8"?>
+<cfdi:Comprobante xmlns:cfdi="http://www.sat.gob.mx/cfd/4" xmlns:tfd="http://www.sat.gob.mx/TimbreFiscalDigital" Version="4.0" Serie="E" Folio="5560" Fecha="2026-10-25T10:00:00" FormaPago="03" SubTotal="25000.00" Moneda="MXN" Total="29000.00" TipoDeComprobante="I" Exportacion="01" MetodoPago="PUE" LugarExpedicion="64000">
+  <cfdi:Emisor Rfc="TIN090211JC9" Nombre="TECNOLOGIA INDUSTRIAL DEL NORTE" RegimenFiscal="601" />
+  <cfdi:Receptor Rfc="GMB120507KQ3" Nombre="GRUPO MANUFACTURERO DEL BAJIO" DomicilioFiscalReceptor="37000" RegimenFiscalReceptor="601" UsoCFDI="G01" />
+  <cfdi:Conceptos>
+    <cfdi:Concepto ClaveProdServ="39121000" Cantidad="1" ClaveUnidad="E48" Descripcion="Tablero de control para bombeo" ValorUnitario="25000.00" Importe="25000.00" ObjetoImp="02">
+      <cfdi:Impuestos>
+        <cfdi:Traslados>
+          <cfdi:Traslado Base="25000.00" Impuesto="002" TipoFactor="Tasa" TasaOCuota="0.160000" Importe="4000.00" />
+        </cfdi:Traslados>
+      </cfdi:Impuestos>
+    </cfdi:Concepto>
+  </cfdi:Conceptos>
+  <cfdi:Impuestos TotalImpuestosTrasladados="4000.00">
+    <cfdi:Traslados>
+      <cfdi:Traslado Base="25000.00" Impuesto="002" TipoFactor="Tasa" TasaOCuota="0.160000" Importe="4000.00" />
+    </cfdi:Traslados>
+  </cfdi:Impuestos>
+  <cfdi:Complemento>
+    <tfd:TimbreFiscalDigital Version="1.1" UUID="DDF9BF45-F2E1-5DA4-9DCA-7A2153B2A8CE" FechaTimbrado="2026-10-25T10:00:00" NoCertificadoSAT="00000000000000000000" SelloCFD="SYNTHETIC" SelloSAT="SYNTHETIC" RfcProvCertif="SPR190613I52" />
+  </cfdi:Complemento>
+</cfdi:Comprobante>
+===== end of UUID-G.xml =====

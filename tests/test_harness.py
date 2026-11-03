@@ -336,7 +336,7 @@ def test_ctrl_c_keeps_finished_samples_and_exits_130(tmp_path):
         run(plan(["mock/reference"], ["T1"], ["rules"], 20), MockClient(), "intr", concurrency=1, root=tmp_path, log=log)
     assert exc.value.code == 130
     assert any(line.startswith("\nInterrupted after") for line in lines)
-    saved = load_samples(tmp_path / "results" / "raw" / "intr" / "samples.jsonl")
+    saved = load_samples(tmp_path / "results" / "offline" / "intr" / "samples.jsonl")
     assert 1 <= len(saved) < 20
 
 
@@ -377,3 +377,16 @@ def test_progress_reports_cache_share():
     p.add({"error": None, "cost_usd": 0.0, "grade": {"passed": True},
            "usage": {"prompt_tokens": 1000, "cache_read_input_tokens": 900}})
     assert (p.prompt_tokens, p.cache_read_tokens) == (2000, 900)
+
+
+def test_mock_runs_go_to_offline_dir_and_live_runs_to_raw(tmp_path):
+    from cfdi_eval.harness import run_dir
+    for sub in ("tasks", "rulebook", "reference"):
+        shutil.copytree(ROOT / sub, tmp_path / sub)
+    path = run(plan(["mock/reference"], ["T1"], ["rules"], 1), MockClient(), "chk", root=tmp_path, log=lambda _: None)
+    assert path == tmp_path / "results" / "offline" / "chk" / "samples.jsonl"
+    assert run_dir("chk", tmp_path) == path.parent  # summarize finds it without being told
+    assert summarize("chk", root=tmp_path)["overall"]
+    with pytest.raises(SystemExit):  # same id for a live run would mix the two
+        run_dir("chk", tmp_path, offline=False)
+    assert run_dir("new", tmp_path) == tmp_path / "results" / "raw" / "new"

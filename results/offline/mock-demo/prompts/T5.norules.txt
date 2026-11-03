@@ -1,0 +1,48 @@
+Apply current Mexican CFDI 4.0, Complemento de Pagos 2.0 and IVA rules.
+
+Task T5: invoice in USD paid in MXN.
+
+The input file is a PPD invoice in USD that has received no payment yet. On 2026-10-20 the
+customer transfers 54000.00 MXN (FormaDePagoP 03) to pay part of it. The exchange rate applicable
+to that payment (the Banxico rate published in the DOF the previous day) is 18.00 MXN per USD.
+Apply the Rules and give the key fields of the payment CFDI (Complemento de Pagos 2.0).
+
+Answer format: you may reason first, then give your final answer as one JSON object inside a single ```json code block, with exactly the shape shown below. Amounts may be JSON numbers or strings; codes (RFC, postal codes, catalog keys) must be strings.
+
+{"MonedaP": "...", "TipoCambioP": "...", "Monto": 0.00, "MonedaDR": "...", "EquivalenciaDR": "give 10 decimals",
+ "NumParcialidad": 1, "ImpSaldoAnt": 0.00, "ImpPagado": 0.00, "ImpSaldoInsoluto": 0.00,
+ "TrasladosDR": [{"TasaOCuota": "0.160000", "BaseDR": 0.000000, "ImporteDR": 0.000000}],
+ "TrasladosP": [{"TasaOCuota": "0.160000", "BaseP": 0.000000, "ImporteP": 0.000000}],
+ "Totales": {"TotalTrasladosBaseIVA16": 0.00, "TotalTrasladosImpuestoIVA16": 0.00, "MontoTotalPagos": 0.00}}
+
+What is graded: MonedaP, MonedaDR and NumParcialidad exact; TipoCambioP numerically exact; EquivalenciaDR within
+0.0000000001; Monto, ImpSaldoAnt, ImpPagado, ImpSaldoInsoluto and each Totales field within 0.01; BaseDR within
+0.000002; ImporteDR inside the SAT validator limits for the reference base (Rule F3); BaseP and ImporteP within
+0.0001; the number of lines in TrasladosDR and in TrasladosP. The task passes when every graded field is correct.
+
+Input files:
+
+===== factura_D-0412.xml =====
+<?xml version="1.0" encoding="UTF-8"?>
+<cfdi:Comprobante xmlns:cfdi="http://www.sat.gob.mx/cfd/4" xmlns:tfd="http://www.sat.gob.mx/TimbreFiscalDigital" Version="4.0" Serie="D" Folio="0412" Fecha="2026-09-15T10:00:00" FormaPago="99" SubTotal="5000.00" Moneda="USD" TipoCambio="18.50" Total="5800.00" TipoDeComprobante="I" Exportacion="01" MetodoPago="PPD" LugarExpedicion="64000">
+  <cfdi:Emisor Rfc="TIN090211JC9" Nombre="TECNOLOGIA INDUSTRIAL DEL NORTE" RegimenFiscal="601" />
+  <cfdi:Receptor Rfc="GMB120507KQ3" Nombre="GRUPO MANUFACTURERO DEL BAJIO" DomicilioFiscalReceptor="37000" RegimenFiscalReceptor="601" UsoCFDI="G03" />
+  <cfdi:Conceptos>
+    <cfdi:Concepto ClaveProdServ="43232300" Cantidad="1" ClaveUnidad="E48" Descripcion="Licencia anual de software de monitoreo" ValorUnitario="5000.00" Importe="5000.00" ObjetoImp="02">
+      <cfdi:Impuestos>
+        <cfdi:Traslados>
+          <cfdi:Traslado Base="5000.00" Impuesto="002" TipoFactor="Tasa" TasaOCuota="0.160000" Importe="800.00" />
+        </cfdi:Traslados>
+      </cfdi:Impuestos>
+    </cfdi:Concepto>
+  </cfdi:Conceptos>
+  <cfdi:Impuestos TotalImpuestosTrasladados="800.00">
+    <cfdi:Traslados>
+      <cfdi:Traslado Base="5000.00" Impuesto="002" TipoFactor="Tasa" TasaOCuota="0.160000" Importe="800.00" />
+    </cfdi:Traslados>
+  </cfdi:Impuestos>
+  <cfdi:Complemento>
+    <tfd:TimbreFiscalDigital Version="1.1" UUID="EB449043-CDC1-59B0-A346-CFB421F0E702" FechaTimbrado="2026-09-15T10:00:00" NoCertificadoSAT="00000000000000000000" SelloCFD="SYNTHETIC" SelloSAT="SYNTHETIC" RfcProvCertif="SPR190613I52" />
+  </cfdi:Complemento>
+</cfdi:Comprobante>
+===== end of factura_D-0412.xml =====
