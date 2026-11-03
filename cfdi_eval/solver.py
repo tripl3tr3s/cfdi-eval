@@ -88,13 +88,17 @@ def solve_t2() -> dict:
         paid = draft["paid_fraction_at_issue"]
         due = draft["expected_payment_date"]
         same_month = (due.year, due.month) == (issue.year, issue.month)
+        alternatives = []
         if paid == 1:  # B1
             metodo, forma = "PUE", draft["form"]
         elif paid == 0 and same_month:  # B3 and B4
             metodo, forma = "PUE", draft["form"]
+            # B3 is optional in law (B4 is the eval's choice), so declining it is also valid.
+            alternatives = [{"MetodoPago": "PPD", "FormaPago": "99"}]
         else:  # B2
             metodo, forma = "PPD", "99"
-        out.append({"id": draft["id"], "MetodoPago": metodo, "FormaPago": forma})
+        out.append({"id": draft["id"], "MetodoPago": metodo, "FormaPago": forma,
+                    **({"alternatives": alternatives} if alternatives else {})})
     return {"drafts": out}
 
 
@@ -245,7 +249,13 @@ def solve_t6() -> dict:
                      _cancel(uuid_of[sit["target"]], "01", "@0")]
         else:
             raise ValueError(kind)
-        situations.append({"id": sit["id"], "steps": _with_step_ids(sit["id"], steps)})
+        entry = {"id": sit["id"], "steps": _with_step_ids(sit["id"], steps)}
+        if kind == "advance":
+            # G Apendice 6 B (remanente), which Apendice 8 p.96 allows instead of D5's procedure A: the advance
+            # invoice, then one invoice for the remainder related 07 to it, and no egreso. Its graded fields are
+            # those of procedure A's first two steps (the remainder was paid at delivery: PUE, its form).
+            entry["alternatives"] = [_with_step_ids(sit["id"], steps[:2])]
+        situations.append(entry)
     return {"situations": situations}
 
 

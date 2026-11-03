@@ -1,7 +1,7 @@
 Task T2: payment method and payment form.
 
 The issuer prepares 9 CFDIs de ingreso in MXN, each for the full price of one sale. Each draft below shows
-the date it is issued and the salesperson's notes. Apply the Rules and give MetodoPago and FormaPago for each
+the date it is issued and the salesperson's notes. Apply the rules and give MetodoPago and FormaPago for each
 draft.
 
 D1 (issued 2026-10-15): Customer paid the full price by SPEI this morning, before we issue the invoice.
@@ -14,7 +14,7 @@ D7 (issued 2026-10-31): Not paid yet. The customer will pay the full price with 
 D8 (issued 2026-10-15): Not paid yet. The customer will pay the full price with a cheque on 2026-10-31.
 D9 (issued 2026-10-20): Not paid yet. The customer will pay the full price by bank transfer in two weeks.
 
-Answer format: you may reason first, then give your final answer as one JSON object inside a single ```json code block, with exactly the shape shown below. Amounts may be JSON numbers or strings; codes (RFC, postal codes, catalog keys) must be strings.
+Answer format: you may reason first, then give your final answer as one JSON object inside a single ```json code block, with exactly the shape shown below. Amounts may be JSON numbers or strings; codes (RFC, postal codes, catalog keys) must be strings. Where the law allows more than one valid answer, any valid one is accepted.
 
 {"drafts": [{"id": "D1", "MetodoPago": "PUE or PPD", "FormaPago": "two-digit key from c_FormaPago"}, ...]}
 

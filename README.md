@@ -3,12 +3,16 @@
 Status: work in progress for the micro1 Eval Hackathon (submission deadline 2026-11-08, 23:15 Mexico City). Tasks, reference solutions, graders and the model harness are built; model runs and results are next.
 
 ## What it tests
-Whether frontier models can apply written Mexican e-invoicing (CFDI 4.0) and cash-basis IVA rules precisely across several related documents, when the rules are given to them in the prompt.
+Whether frontier models know Mexican e-invoicing (CFDI 4.0, Complemento de Pagos 2.0) and cash-basis IVA rules well enough to apply them precisely across several related documents, the way an accountant uses them today: a general-purpose model, asked directly, with no rules in its context.
+
+Two conditions, the same tasks and inputs:
+- **Main score (`norules`):** the model gets the task and its input files only. Accountants who generate invoices or manage accounts with a chat model expect this knowledge to come from training; they rarely have the time or skills to add rulebooks to every conversation, and the author knows of no tool except their own DISAI_Conta platform that puts such rules into a model's context.
+- **Upper bound (`rules`):** the same task with a rulebook of the relevant rules in the prompt (`rulebook/`). The gap between the two conditions shows how much of each model's error is missing knowledge rather than reasoning. In the pilot runs every Claude model passed every task with the rulebook, so giving the rules closes the gap (`results/pilots/`).
 
 ## Layout
 | Path | Contents |
 |---|---|
-| `rulebook/` | The rules given to the model in every task, with sources and their verification status |
+| `rulebook/` | The rules given to the model in the upper-bound condition, with sources and their verification status |
 | `tasks/<task>/README.md` | Author spec: scenario, expected answer, why it is hard, evidence, grading |
 | `tasks/<task>/instruction.txt` | What the model is asked, including the answer format and what is graded |
 | `tasks/<task>/input/` | Synthetic CFDI XMLs, CSF excerpts, bank statement, SAT status, as the model sees them |
@@ -37,7 +41,8 @@ Each grader also returns a partial-credit score (correct fields / graded fields)
 ## How the reference answers and graders are checked
 - `cfdi_eval/scenarios.py` holds every number once. The generator renders it into the model's inputs; the solver applies the rulebook to it.
 - `tests/test_solver.py` compares the solver with values typed by hand from the task specs.
-- `tests/test_graders.py` runs every grader on: the reference (must pass with score 1.0); 32 wrong answers, at least three per task, most of them failures seen while building DISAI_Conta and sat-mcp (each must fail on the targeted field); 11 variants that SAT's own validators accept, such as truncated instead of rounded totals or a tax amount at the edge of SAT's tolerance (each must pass); unparsable and wrongly shaped answers; and regressions found in code review (NaN amounts, extra tax lines, unrelated JSON after the answer).
+- `tests/test_graders.py` runs every grader on: the reference (must pass with score 1.0); 45 wrong answers, at least three per task, most of them failures seen while building DISAI_Conta and sat-mcp (each must fail on the targeted field); 21 variants that SAT's own rules accept, such as truncated instead of rounded totals, a tax amount at the edge of SAT's tolerance, an optional total left out, or a different procedure SAT allows (each must pass); unparsable and wrongly shaped answers; and regressions found in code review (NaN amounts, extra tax lines, unrelated JSON after the answer).
+- Where the law allows more than one valid answer (the same-month option is voluntary, optional payment totals, two SAT procedures for advances), graders accept each of them in both conditions, so the main score never depends on guessing one of the eval's choices.
 - `tests/test_inputs.py` checks that the committed inputs and references are current, that the prompts do not contain answer values, that every synthetic CFDI's totals add up, and that the rulebook's author notes never reach the model.
 
 ## How to run
@@ -54,8 +59,8 @@ python -m venv .venv && .venv/bin/pip install -r requirements.txt
 cp .env.example .env                    # then set OPENROUTER_API_KEY
 .venv/bin/python -m pytest -q           # grader validation suite
 .venv/bin/python run_eval.py run --models mock/noisy --trials 3 --run-id offline-check   # no key needed
-.venv/bin/python run_eval.py run --models <openrouter-id>,<openrouter-id> --trials 5 --conditions rules,norules --run-id full-1
-.venv/bin/python run_eval.py run --models claude-opus-5-5,claude-sonnet-5-5,claude-haiku-5-5 --reasoning-effort high --trials 5 --run-id claude-1
+.venv/bin/python run_eval.py run --models <openrouter-id>,<openrouter-id> --trials 5 --max-tokens 32000 --run-id full-1
+.venv/bin/python run_eval.py run --models claude-opus-5-5,claude-sonnet-5-5,claude-haiku-5-5 --reasoning-effort high --trials 5 --max-tokens 32000 --run-id claude-1
 ```
 
 Other commands: `run_eval.py models <filter>` lists OpenRouter ids and prices; `run_eval.py prompt T4 [--no-rules]` prints the exact prompt; `run_eval.py summarize --run-id full-1` regrades a run with the current graders. `python -m cfdi_eval.build` regenerates inputs and references from `cfdi_eval/scenarios.py`.
@@ -70,7 +75,7 @@ Harness behavior:
 - Runs with mock models are written to `results/offline/<run_id>/`, never to `results/raw/`, so an offline check cannot be mistaken for model results. `summarize` finds a run in either folder, and one run id cannot be used in both.
 - Each invocation appends its settings (models, providers, effort, max tokens, SDK and Python versions) to `run_config.jsonl` in the run folder.
 - Each sample is graded as it arrives and appended to `results/raw/<run_id>/samples.jsonl` with the full response, token usage, OpenRouter's reported cost and latency. A rerun with the same `--run-id` skips graded samples and retries API errors, which are never scored as model failures.
-- Conditions: `rules` gives the rulebook in the prompt; `norules` is the ablation without it.
+- Conditions: `norules` (the main score) gives the task and inputs only; `rules` (the upper bound) adds the rulebook. Both run by default. Instructions say "apply the rules" without citing rule IDs, so they read the same in both conditions.
 - Outputs per run: `summary.md` and `summary.json` (pass rate with a task-resampling bootstrap interval, unbiased pass@k and pass^k, mean partial score, cost), `per_task.csv` (Wilson intervals per task), `failures.csv` (every failed sample with its wrong fields), and the exact prompts sent.
 
 ## Offline check (included)

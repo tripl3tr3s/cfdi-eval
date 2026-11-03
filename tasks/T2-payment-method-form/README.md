@@ -25,7 +25,7 @@ The known future payment form (D2, D7) tempts the model to write 03 or 02 instea
 - The sat-mcp facturación skill text itself says professional services use "PPD and FormaPago 03 or 99", contradicting the rule. Expert-written guidance got it wrong too.
 
 ## Grading
-Exact match on both fields per draft. 18 fields, partial credit each. Pass = all correct.
+Exact match on both fields per draft. 18 fields, partial credit each. Pass = all correct. B3 is optional in law (B4 is only the eval's choice), so for D6 and D8 the grader also accepts declining the option, PPD / 99; both fields must come from the same valid answer (PPD / 02 fails). Graders accept every legally valid answer in both conditions (decided 2026-11-03, once the no-rulebook condition became the main score).
 
 ## Headroom note
 The pilot runs (2026-11-03) showed 100% with the rulebook for Opus 5.5, Sonnet 5.5 and Haiku 5.5, so D6/D7 were replaced with less obvious dates and D8/D9 were added, as planned.

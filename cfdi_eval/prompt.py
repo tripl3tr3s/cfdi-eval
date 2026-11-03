@@ -1,6 +1,6 @@
 """Assembles the prompt a model receives for one task.
 
-Prompt = the "Rules" section of rulebook/README.md (omitted in the no-rules ablation) + the task's
+Prompt = the "Rules" section of rulebook/README.md (only in the upper-bound "rules" condition) + the task's
 instruction.txt + every input file, each under a header with its file name.
 """
 

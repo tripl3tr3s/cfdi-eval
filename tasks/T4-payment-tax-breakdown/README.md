@@ -51,7 +51,9 @@ The tax on a partial payment is a proportion of the whole invoice, applied per r
 - `BaseDR` / `BaseP` within 0.000002 of the reference.
 - `ImporteDR` / `ImporteP` accepted when inside SAT's limits for the reference base (PT/PM CRP20254, CRP20261: lower limit truncated, upper rounded up), for example 2,941.176470 to 2,941.176471 for C-3307 at 16%. For 0% lines the range is exactly 0.
 - `Totales` within 0.01 of the reference, inclusive, so both the rounded 6,141.18 and the truncated 6,141.17 pass (F3).
+- `TotalTrasladosBaseIVA16` and `TotalTrasladosBaseIVA0` are optional in the standard (PG pp.22-24: "se puede registrar") but at least one must be present when the payment carries IVA (PG p.52, BaseP). A total that is left out is not graded; one that is given must be correct; leaving out both fails.
 - Partial credit per field. Pass = all fields correct. A missing entry or line fails its fields.
+- Graders accept every legally valid answer in both conditions (decided 2026-11-03, once the no-rulebook condition became the main score).
 
 ## Verification
 - C7 is DERIVED: SAT publishes no formula, only a worked example (PG p.72) and validator limits. The rulebook labels it an eval convention, and a grader test checks that the reference values fall inside the limits.

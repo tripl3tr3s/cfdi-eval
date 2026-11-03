@@ -46,7 +46,8 @@ TASK_DIRS = {
 ANSWER_FORMAT = (
     "Answer format: you may reason first, then give your final answer as one JSON object inside a single "
     "```json code block, with exactly the shape shown below. Amounts may be JSON numbers or strings; "
-    "codes (RFC, postal codes, catalog keys) must be strings."
+    "codes (RFC, postal codes, catalog keys) must be strings. Where the law allows more than one valid answer, "
+    "any valid one is accepted."
 )
 
 
@@ -198,7 +199,7 @@ def build_t1() -> tuple[str, dict[str, str]]:
 
 You work for the issuer below and must fill the Receptor node of three CFDIs de ingreso, one per request
 R1, R2 and R3. The requests are in emails.txt; the receivers' Constancias de Situación Fiscal are in the
-csf_*.txt files (R3 has none). Apply the Rules.
+csf_*.txt files (R3 has none). Apply the rules.
 
 Issuer: Rfc {iss['Rfc']}, Nombre {iss['Nombre']}, RegimenFiscal {iss['RegimenFiscal']}, LugarExpedicion {iss['LugarExpedicion']}.
 
@@ -222,7 +223,7 @@ def build_t2() -> tuple[str, dict[str, str]]:
     instruction = f"""Task T2: payment method and payment form.
 
 The issuer prepares {n} CFDIs de ingreso in MXN, each for the full price of one sale. Each draft below shows
-the date it is issued and the salesperson's notes. Apply the Rules and give MetodoPago and FormaPago for each
+the date it is issued and the salesperson's notes. Apply the rules and give MetodoPago and FormaPago for each
 draft.
 
 {drafts}
@@ -257,7 +258,7 @@ def build_t3() -> tuple[str, dict[str, str]]:
 The issuer {S.SELLER['Nombre']} issued the two PPD invoices in the input files (MXN) to {S.BUYER['Nombre']}.
 The customer then made the three bank transfers in pagos_recibidos.csv, each with a note saying how to apply
 it. The issuer issues one CFDI with Complemento de Pagos 2.0 per payment. No other payments exist. Apply the
-Rules and give, for each payment, its Monto and its DoctoRelacionado lines.
+rules and give, for each payment, its Monto and its DoctoRelacionado lines.
 
 {ANSWER_FORMAT}
 
@@ -302,7 +303,7 @@ The issuer {S.SELLER['Nombre']} issued the two PPD invoices in the input files (
 {S.BUYER['Nombre']}. Invoice {prior['folio']} has already received one payment, documented in the payment
 CFDI {prior_file}; {other} has received none. On {pay['fecha'].isoformat()} the customer pays {fmt(pay['monto'])} MXN
 by bank transfer (FormaDePagoP 03), with this note: "{pay['note']}" No other payments exist.
-Apply the Rules and give the tax nodes of the payment CFDI (Complemento de Pagos 2.0) for this payment.
+Apply the rules and give the tax nodes of the payment CFDI (Complemento de Pagos 2.0) for this payment.
 
 {ANSWER_FORMAT}
 
@@ -314,8 +315,8 @@ Apply the Rules and give the tax nodes of the payment CFDI (Complemento de Pagos
 
 What is graded: one documentos entry per related invoice, matched by folio. Within each entry and in
 TrasladosP, lines are matched by TasaOCuota: each BaseDR and BaseP within 0.000002 of the reference; each
-ImporteDR and ImporteP inside the SAT validator limits for the reference base (Rule F3). Each Totales field
-within 0.01. The number of documentos entries and the number of lines in each TrasladosDR and in TrasladosP
+ImporteDR and ImporteP inside the SAT validator limits for the reference base (lower limit truncated, upper limit rounded up). Each Totales field
+given within 0.01; fields the standard makes optional may be left out. The number of documentos entries and the number of lines in each TrasladosDR and in TrasladosP
 are also checked; a missing entry or line fails its fields. The task passes when every graded field is correct.
 """
     return instruction, files
@@ -330,7 +331,7 @@ def build_t5() -> tuple[str, dict[str, str]]:
 The input file is a PPD invoice in USD that has received no payment yet. On {pay['fecha'].isoformat()} the
 customer transfers {fmt(pay['monto'])} MXN (FormaDePagoP 03) to pay part of it. The exchange rate applicable
 to that payment (the Banxico rate published in the DOF the previous day) is {fmt(pay['usd_rate'])} MXN per USD.
-Apply the Rules and give the key fields of the payment CFDI (Complemento de Pagos 2.0).
+Apply the rules and give the key fields of the payment CFDI (Complemento de Pagos 2.0).
 
 {ANSWER_FORMAT}
 
@@ -342,8 +343,9 @@ Apply the Rules and give the key fields of the payment CFDI (Complemento de Pago
 
 What is graded: MonedaP, MonedaDR and NumParcialidad exact; TipoCambioP numerically exact; EquivalenciaDR within
 0.0000000001; Monto, ImpSaldoAnt, ImpPagado, ImpSaldoInsoluto and each Totales field within 0.01; BaseDR within
-0.000002; ImporteDR inside the SAT validator limits for the reference base (Rule F3); BaseP and ImporteP within
-0.0001; the number of lines in TrasladosDR and in TrasladosP. The task passes when every graded field is correct.
+0.000002; ImporteDR inside the SAT validator limits for the reference base (lower limit truncated, upper limit rounded up); BaseP and ImporteP within
+0.0001; the number of lines in TrasladosDR and in TrasladosP. Totales fields the standard makes optional may be left
+out. The task passes when every graded field is correct.
 """
     return instruction, files
 
@@ -364,7 +366,7 @@ You work for the issuer {S.SELLER['Nombre']}. Its existing CFDIs relevant here a
 {chr(10).join('  ' + n for n in names)}
 UUID-E, UUID-F and UUID-G were paid in full at issue by bank transfer, except as the situations say. UUID-H and
 UUID-J were issued on 2026-10-15 before being paid, as PUE with FormaPago 02, because each customer promised to
-pay the full price by cheque no later than 2026-10-31. For each situation below, apply the Rules and list, in the
+pay the full price by cheque no later than 2026-10-31. For each situation below, apply the rules and list, in the
 order they must happen, every CFDI to issue and every cancellation to perform.
 
 {situations}
@@ -388,8 +390,8 @@ null for fields that do not apply.
 What is graded: in every situation, the number of steps and their order. For each expected step: action;
 for an issue step TipoDeComprobante, TipoRelacion and Relacionados (as a set); for a cancel step UUID, Motivo
 and FolioSustitucion. Also graded: UsoCFDI of the new CFDI in situation 3; in situation 4, MetodoPago and
-FormaPago of every CFDI, ClaveProdServ of both CFDIs that the Rules fix it for, and Cantidad, ClaveUnidad
-and Descripcion of the CFDI de egreso (Descripcion compared ignoring case and accents); in situations 6 and 7,
+FormaPago of every CFDI, and the concept fields that the applicable procedure fixes (Descripcion compared
+ignoring case and accents); in situations 6 and 7,
 MetodoPago and FormaPago of every CFDI issued. Other fields are not graded. The task passes when every graded
 field in all seven situations is correct.
 """
@@ -471,7 +473,7 @@ Period: October 2026. The inputs are every CFDI the taxpayer issued or received 
 (indice.csv lists them; files ending in -pago.xml are payment CFDIs), the SAT status of each CFDI
 (estatus_sat.csv) and the taxpayer's bank statement for October (estado_de_cuenta_octubre.csv). Payments made
 in cash do not appear in the bank statement. Exchange rate applicable to any collection in USD on 2026-10-21
-(Banxico rate published in the DOF the previous day): 18.00 MXN per USD. Apply the Rules and compute the
+(Banxico rate published in the DOF the previous day): 18.00 MXN per USD. Apply the rules and compute the
 taxpayer's IVA for October.
 
 {ANSWER_FORMAT}

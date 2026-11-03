@@ -28,7 +28,13 @@
     {
       "id": "D6",
       "MetodoPago": "PUE",
-      "FormaPago": "03"
+      "FormaPago": "03",
+      "alternatives": [
+        {
+          "MetodoPago": "PPD",
+          "FormaPago": "99"
+        }
+      ]
     },
     {
       "id": "D7",
@@ -38,7 +44,13 @@
     {
       "id": "D8",
       "MetodoPago": "PUE",
-      "FormaPago": "02"
+      "FormaPago": "02",
+      "alternatives": [
+        {
+          "MetodoPago": "PPD",
+          "FormaPago": "99"
+        }
+      ]
     },
     {
       "id": "D9",

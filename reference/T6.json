@@ -147,6 +147,50 @@
             "Concepto.Descripcion"
           ]
         }
+      ],
+      "alternatives": [
+        [
+          {
+            "step": "4a",
+            "action": "issue",
+            "TipoDeComprobante": "I",
+            "TipoRelacion": null,
+            "Relacionados": [],
+            "MetodoPago": "PUE",
+            "FormaPago": "03",
+            "Concepto": {
+              "ClaveProdServ": "84111506"
+            },
+            "graded": [
+              "action",
+              "TipoDeComprobante",
+              "TipoRelacion",
+              "Relacionados",
+              "MetodoPago",
+              "FormaPago",
+              "Concepto.ClaveProdServ"
+            ]
+          },
+          {
+            "step": "4b",
+            "action": "issue",
+            "TipoDeComprobante": "I",
+            "TipoRelacion": "07",
+            "Relacionados": [
+              "4a"
+            ],
+            "MetodoPago": "PUE",
+            "FormaPago": "03",
+            "graded": [
+              "action",
+              "TipoDeComprobante",
+              "TipoRelacion",
+              "Relacionados",
+              "MetodoPago",
+              "FormaPago"
+            ]
+          }
+        ]
       ]
     },
     {

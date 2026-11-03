@@ -25,12 +25,20 @@ def grade_t1(answer: dict, ref: dict) -> Grade:
     return Grade("T1", tuple(checks))
 
 
+def best_match(candidates: list[list[Check]]) -> list[Check]:
+    """Checks against the closest of several valid answers: all-correct first, then the most fields right, then the
+    first (the reference answer) on a tie. Used where the law allows more than one valid answer."""
+    return max(candidates, key=lambda cs: (all(c.ok for c in cs), sum(c.ok for c in cs) / max(len(cs), 1),
+                                           -candidates.index(cs)))
+
+
 def grade_t2(answer: dict, ref: dict) -> Grade:
     checks = []
     for exp in ref["drafts"]:
         got = find_by(get(answer, "drafts"), "id", exp["id"])
-        for key in ("MetodoPago", "FormaPago"):
-            checks.append(code_check(f"{exp['id']}.{key}", exp[key], get(got, key)))
+        candidates = [exp, *exp.get("alternatives", [])]  # both fields are matched against the same candidate
+        checks.extend(best_match([[code_check(f"{exp['id']}.{key}", cand[key], get(got, key))
+                                   for key in ("MetodoPago", "FormaPago")] for cand in candidates]))
     return Grade("T2", tuple(checks))
 
 
@@ -69,9 +77,22 @@ def _tax_lines(checks: list[Check], node: str, exp_lines: list[dict], got_lines:
             checks.append(amount_check(f"{label}.{importe_key}", exp[importe_key], get(got, importe_key), importe_mode))
 
 
+_OPTIONAL_TOTALES = ("TotalTrasladosBaseIVA16", "TotalTrasladosBaseIVA0")
+
+
 def _totales(checks: list[Check], exp: dict, got: object) -> None:
+    """The IVA base totals are optional in the standard (PG: "se puede registrar"), but when the payment carries
+    IVA at least one must be present (PG, BaseP). An optional total that is given must be correct."""
     for key, value in exp.items():
-        checks.append(amount_check(f"Totales.{key}", value, get(got, key), "0.01"))
+        given = get(got, key)
+        if key in _OPTIONAL_TOTALES and (given is MISSING or given is None):
+            continue
+        checks.append(amount_check(f"Totales.{key}", value, given, "0.01"))
+    expected_bases = [k for k in _OPTIONAL_TOTALES if k in exp]
+    if expected_bases:
+        present = [k for k in expected_bases if get(got, k) not in (MISSING, None)]
+        checks.append(Check("Totales.base_total_present", "at least one of " + ", ".join(expected_bases),
+                            show(present), bool(present)))
 
 
 def _folio_key(value: object) -> str:
@@ -164,31 +185,38 @@ def grade_t6(answer: dict, ref: dict) -> Grade:
     for sit in ref["situations"]:
         got_sit = find_by(get(answer, "situations"), "id", sit["id"], normalize=lambda v: int(v))
         got_steps = get(got_sit, "steps")
-        steps_list = got_steps if isinstance(got_steps, list) else []
-        step_ids = [str(s.get("step", "")) if isinstance(s, dict) else "" for s in steps_list]
-        ref_ids = [s["step"] for s in sit["steps"]]
-        checks.append(count_check(f"S{sit['id']}.step_count", len(sit["steps"]), got_steps))
-        for index, exp in enumerate(sit["steps"]):
-            got = steps_list[index] if index < len(steps_list) else MISSING
-            base = f"S{sit['id']}.step{index + 1}"
-            for key in exp["graded"]:
-                if key == "Relacionados":
-                    checks.append(_refs_check(f"{base}.Relacionados", exp["Relacionados"], get(got, key), step_ids, ref_ids))
-                elif key in ("UUID", "FolioSustitucion"):
-                    checks.append(_ref_check(f"{base}.{key}", exp[key], get(got, key), step_ids, ref_ids))
-                elif key.startswith("Concepto."):
-                    sub = key.split(".", 1)[1]
-                    value = get(get(got, "Concepto"), sub)
-                    expected = exp["Concepto"][sub]
-                    if sub == "Descripcion":
-                        checks.append(text_check(f"{base}.{key}", expected, value))
-                    elif sub == "Cantidad":
-                        checks.append(amount_check(f"{base}.{key}", expected, value, "0"))
-                    else:
-                        checks.append(code_check(f"{base}.{key}", expected, value))
-                else:
-                    checks.append(code_check(f"{base}.{key}", exp[key], get(got, key)))
+        candidates = [sit["steps"], *sit.get("alternatives", [])]  # alternative valid procedures, if any
+        checks.extend(best_match([_t6_steps(sit["id"], ref_steps, got_steps) for ref_steps in candidates]))
     return Grade("T6", tuple(checks))
+
+
+def _t6_steps(sit_id: int, ref_steps: list[dict], got_steps: object) -> list[Check]:
+    checks: list[Check] = []
+    steps_list = got_steps if isinstance(got_steps, list) else []
+    step_ids = [str(s.get("step", "")) if isinstance(s, dict) else "" for s in steps_list]
+    ref_ids = [s["step"] for s in ref_steps]
+    checks.append(count_check(f"S{sit_id}.step_count", len(ref_steps), got_steps))
+    for index, exp in enumerate(ref_steps):
+        got = steps_list[index] if index < len(steps_list) else MISSING
+        base = f"S{sit_id}.step{index + 1}"
+        for key in exp["graded"]:
+            if key == "Relacionados":
+                checks.append(_refs_check(f"{base}.Relacionados", exp["Relacionados"], get(got, key), step_ids, ref_ids))
+            elif key in ("UUID", "FolioSustitucion"):
+                checks.append(_ref_check(f"{base}.{key}", exp[key], get(got, key), step_ids, ref_ids))
+            elif key.startswith("Concepto."):
+                sub = key.split(".", 1)[1]
+                value = get(get(got, "Concepto"), sub)
+                expected = exp["Concepto"][sub]
+                if sub == "Descripcion":
+                    checks.append(text_check(f"{base}.{key}", expected, value))
+                elif sub == "Cantidad":
+                    checks.append(amount_check(f"{base}.{key}", expected, value, "0"))
+                else:
+                    checks.append(code_check(f"{base}.{key}", expected, value))
+            else:
+                checks.append(code_check(f"{base}.{key}", exp[key], get(got, key)))
+    return checks
 
 
 # --------------------------------------------------------------------------- T7

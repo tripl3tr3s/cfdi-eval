@@ -4,9 +4,9 @@ The issuer TECNOLOGIA INDUSTRIAL DEL NORTE issued the two PPD invoices in the in
 GRUPO MANUFACTURERO DEL BAJIO. Invoice C-3307 has already received one payment, documented in the payment
 CFDI pago_PC-0901.xml; C-3315 has received none. On 2026-10-14 the customer pays 48200.00 MXN
 by bank transfer (FormaDePagoP 03), with this note: "Settle C-3315 in full; the rest goes to C-3307." No other payments exist.
-Apply the Rules and give the tax nodes of the payment CFDI (Complemento de Pagos 2.0) for this payment.
+Apply the rules and give the tax nodes of the payment CFDI (Complemento de Pagos 2.0) for this payment.
 
-Answer format: you may reason first, then give your final answer as one JSON object inside a single ```json code block, with exactly the shape shown below. Amounts may be JSON numbers or strings; codes (RFC, postal codes, catalog keys) must be strings.
+Answer format: you may reason first, then give your final answer as one JSON object inside a single ```json code block, with exactly the shape shown below. Amounts may be JSON numbers or strings; codes (RFC, postal codes, catalog keys) must be strings. Where the law allows more than one valid answer, any valid one is accepted.
 
 {"documentos": [{"folio": "Serie-Folio of the invoice, e.g. C-0000",
                  "TrasladosDR": [{"TasaOCuota": "0.160000", "BaseDR": 0.000000, "ImporteDR": 0.000000}, ...one line per IVA rate of that invoice...]},
@@ -16,6 +16,6 @@ Answer format: you may reason first, then give your final answer as one JSON obj
 
 What is graded: one documentos entry per related invoice, matched by folio. Within each entry and in
 TrasladosP, lines are matched by TasaOCuota: each BaseDR and BaseP within 0.000002 of the reference; each
-ImporteDR and ImporteP inside the SAT validator limits for the reference base (Rule F3). Each Totales field
-within 0.01. The number of documentos entries and the number of lines in each TrasladosDR and in TrasladosP
+ImporteDR and ImporteP inside the SAT validator limits for the reference base (lower limit truncated, upper limit rounded up). Each Totales field
+given within 0.01; fields the standard makes optional may be left out. The number of documentos entries and the number of lines in each TrasladosDR and in TrasladosP
 are also checked; a missing entry or line fails its fields. The task passes when every graded field is correct.

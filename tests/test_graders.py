@@ -78,6 +78,8 @@ COUNTEREXAMPLES = [
      "D8.MetodoPago"),
     ("T2", "two weeks counted inside the month", _set(lambda a: (by_id(a["drafts"], "D9"), "MetodoPago"), "PUE"),
      "D9.MetodoPago"),
+    ("T2", "same-month option declined but known form kept",
+     lambda a: by_id(a["drafts"], "D8").update(MetodoPago="PPD", FormaPago="02"), "D8.MetodoPago"),
     # T3
     ("T3", "parcialidad counted per customer payment",
      _set(lambda a: (by_id(by_id(a["payments"], "P2")["documentos"], "A-1214", "folio"), "NumParcialidad"), 2),
@@ -95,8 +97,11 @@ COUNTEREXAMPLES = [
     ("T4", "2 decimals inside the DR node (sat-mcp 80030c1)",
      _set(lambda a: (_dr(a, "C-3307")[0], "BaseDR"), "18382.35"), "C-3307.TrasladosDR[0.160000].BaseDR"),
     ("T4", "0% line dropped", lambda a: _dr(a, "C-3307").pop(1), "C-3307.TrasladosDR[0.000000].BaseDR"),
-    ("T4", "0% base missing from Totales", lambda a: a["Totales"].pop("TotalTrasladosBaseIVA0"),
+    ("T4", "0% base total given but wrong", _set(lambda a: (a["Totales"], "TotalTrasladosBaseIVA0"), "8676.47"),
      "Totales.TotalTrasladosBaseIVA0"),
+    ("T4", "no IVA base total at all (PG: at least one is required)",
+     lambda a: [a["Totales"].pop(k) for k in ("TotalTrasladosBaseIVA16", "TotalTrasladosBaseIVA0")],
+     "Totales.base_total_present"),
     ("T4", "ImporteDR outside the SAT limits", _set(lambda a: (_dr(a, "C-3307")[0], "ImporteDR"), "2941.18"),
      "C-3307.TrasladosDR[0.160000].ImporteDR"),
     ("T4", "tax share of the balance instead of the invoice total",
@@ -124,6 +129,9 @@ COUNTEREXAMPLES = [
      _set(lambda a: (by_id(a["situations"], 4)["steps"][2], "FormaPago"), "03"), "S4.step3.FormaPago"),
     ("T6", "failed sale cancelled as an error", _set(lambda a: (by_id(a["situations"], 5)["steps"][0], "Motivo"), "02"),
      "S5.step1.Motivo"),
+    ("T6", "remanente procedure with the remainder as PPD",
+     lambda a: by_id(a["situations"], 4).update(steps=by_id(a["situations"], 4)["steps"][:2]) or
+     by_id(a["situations"], 4)["steps"][1].update(MetodoPago="PPD", FormaPago="99"), "S4.step2.MetodoPago"),
     ("T6", "unpaid same-month invoice left as is", lambda a: by_id(a["situations"], 6).update(steps=[]),
      "S6.step_count"),
     ("T6", "replacement of an unpaid invoice keeps PUE",
@@ -178,6 +186,14 @@ VALID_VARIANTS = [
     ("T4", "documents in a different order", lambda a: a["documentos"].reverse()),
     ("T6", "replacement related by short name", _set(lambda a: (by_id(a["situations"], 6)["steps"][0], "Relacionados"),
                                                      ["UUID-H"])),
+    ("T2", "same-month option declined (B3 is optional in law)",
+     lambda a: by_id(a["drafts"], "D6").update(MetodoPago="PPD", FormaPago="99")),
+    ("T2", "same-month option declined on the last day", lambda a: by_id(a["drafts"], "D8").update(MetodoPago="PPD",
+                                                                                                 FormaPago="99")),
+    ("T4", "optional 0% base total left out (PG: se puede registrar)", lambda a: a["Totales"].pop("TotalTrasladosBaseIVA0")),
+    ("T4", "optional 16% base total left out", lambda a: a["Totales"].pop("TotalTrasladosBaseIVA16")),
+    ("T6", "advance with the remanente procedure (G Apendice 6 B; Apendice 8 p.96)",
+     lambda a: by_id(a["situations"], 4).update(steps=by_id(a["situations"], 4)["steps"][:2])),
     ("T5", "Totales truncated", _set(lambda a: (a["Totales"], "TotalTrasladosImpuestoIVA16"), "7448.27")),
     ("T5", "BaseP converted by multiplying by 18", _set(lambda a: (a["TrasladosP"][0], "BaseP"), "46551.724146")),
     ("T5", "ImporteDR at the upper SAT limit", _set(lambda a: (a["TrasladosDR"][0], "ImporteDR"), "413.793104")),
@@ -276,3 +292,22 @@ def test_invalid_fenced_json_is_a_parse_error_not_a_nested_object():
 def test_t6_empty_relations_accept_null_forms(value):
     answer = mutate("T6", _set(lambda a: (by_id(a["situations"], 4)["steps"][0], "Relacionados"), value))
     assert grade("T6", as_response(answer), load_reference("T6")).passed
+
+
+def test_t5_without_any_base_total_fails():
+    answer = mutate("T5", lambda a: a["Totales"].pop("TotalTrasladosBaseIVA16"))
+    result = grade("T5", as_response(answer), load_reference("T5"))
+    assert not result.passed and "Totales.base_total_present" in {c.path for c in result.failures()}
+
+
+def test_t2_alternative_counts_both_fields_together():
+    # PPD needs 99: one field from each answer is not a valid combination.
+    answer = mutate("T2", lambda a: by_id(a["drafts"], "D6").update(MetodoPago="PUE", FormaPago="99"))
+    result = grade("T2", as_response(answer), load_reference("T2"))
+    assert not result.passed and result.score == pytest.approx(17 / 18)
+
+
+def test_t6_procedure_b_partial_credit_uses_best_match():
+    answer = mutate("T6", lambda a: by_id(a["situations"], 4).update(steps=by_id(a["situations"], 4)["steps"][:2]))
+    result = grade("T6", as_response(answer), load_reference("T6"))
+    assert result.passed and result.score == 1.0

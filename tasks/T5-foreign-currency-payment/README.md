@@ -42,7 +42,7 @@ The direction of `EquivalenciaDR` is counterintuitive: USD per one MXN (0.055555
 - `EquivalenciaDR` within 0.0000000001 of 1/18.
 - `BaseDR` within 0.000002. `ImporteDR` inside SAT's limits for the reference base: 413.793103 to 413.793104.
 - `BaseP` / `ImporteP`: SAT's method divides by `EquivalenciaDR` (46,551.724109 / 7,448.275848). Multiplying by 18 instead gives 46,551.724146; both get a tolerance of 0.0001.
-- `Totales` within 0.01 inclusive, so both the rounded 7,448.28 and the truncated 7,448.27 pass (F3).
+- `Totales` within 0.01 inclusive, so both the rounded 7,448.28 and the truncated 7,448.27 pass (F3). `TotalTrasladosBaseIVA16` is optional in the standard but it is the only IVA base total here, so leaving it out fails (at least one is required, PG p.52).
 - Pass = all fields correct.
 
 ## Verification

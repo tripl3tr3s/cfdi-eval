@@ -44,11 +44,12 @@ Returned goods (03) and discounts (01) are both credit notes but take different 
 - DISAI_Conta `f441851`: credit note scenarios were missing required fields.
 
 ## Grading
-Each situation is graded as a structured list: step count, order (steps are compared by position), and for each expected step the fields listed in the instruction. Relations may point to an earlier step by its id or to an existing CFDI by full UUID or short name (UUID-E). `Descripcion` is compared ignoring case and accents. Partial credit per field across the 7 situations. Pass = all 7 situations fully correct.
+Each situation is graded as a structured list: step count, order (steps are compared by position), and for each expected step the fields listed in the instruction. Relations may point to an earlier step by its id or to an existing CFDI by full UUID or short name (UUID-E). `Descripcion` is compared ignoring case and accents. Partial credit per field across the 7 situations. Pass = all 7 situations fully correct. Situation 4 also accepts SAT's procedure B (remanente, G Apéndice 6 B; Apéndice 8 p.96 says the issuer "puede optar" for it): (a) as in procedure A, then (b) an ingreso for the remainder, TipoRelacion 07 to (a), PUE / 03, and no egreso. Each answer is graded against the closer of the two procedures. Graders accept every legally valid answer in both conditions (decided 2026-11-03, once the no-rulebook condition became the main score).
 
 ## Verification
 - D5 verified against G Apéndice 6, pp.70-74.
 - Situations 6 and 7 follow B3 (RMF regla 2.7.1.39) and D4 as written.
+- Procedure B for situation 4 verified against G Apéndice 6 B (pp.74-76) and Apéndice 8 p.96 on 2026-11-03.
 
 ## Open questions for the author
 - Situation 4: the remaining 50% is paid at delivery, so the full-price invoice is expected as PUE / 03. Confirm.

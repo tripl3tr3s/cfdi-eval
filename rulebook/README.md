@@ -1,4 +1,4 @@
-# CFDI 4.0 Rulebook (given to the model in every task)
+# CFDI 4.0 Rulebook (given to the model in the upper-bound condition)
 
 Revised 2026-11-02 after the author's check against SAT primary documents. Every rule is a paraphrase written for this eval, not a copy of an official text. Each one cites its source. Where SAT publishes no rule and the eval needs one, the rule says "eval convention" and the graders accept every result SAT's validators accept.
 
@@ -75,10 +75,11 @@ Checked by the author on 2026-11-02 against SAT primary documents. VERIFIED = re
 | 2 | A6 | VERIFIED (GG; M) | Kept. T1 grades only the five Receptor fields. |
 | 3 | B2, C1 | VERIFIED (M CFDI40105; PM CRP20105, CRP20106) | Kept. |
 | 4 | B3 | VERIFIED (RMF 2.7.1.39 fr. I) | Rule number corrected from 2.7.1.32. The payment complement deadline (2.7.1.32) moved to C1. |
+| 4b | B4 | Eval convention | B3 is optional in law. Since 2026-11-03 the T2 grader also accepts declining it (PPD / 99). |
 | 5 | C5, C8 | VERIFIED (PG p.40, pp.31-32; PM) | Kept. T5 stands. |
 | 6 | C7 | DERIVED | SAT gives a worked example and validator limits, no formula. Labelled as eval convention. Graders check that each reference value lies inside the CRP20254 / CRP20261 limits. |
-| 7 | C9 | VERIFIED (PG pp.19-25; PM CRP20267) | IVA 0% base is optional in the standard; the rule now asks for it explicitly, so grading it is fair. |
-| 8 | D5 | VERIFIED (G Apéndice 6) | Rule now includes the egreso concept fields (84111506 / 1 / ACT / "Aplicación de anticipo") and "no relation" on the advance. T6 updated. |
+| 7 | C9 | VERIFIED (PG pp.19-25, p.52; PM CRP20267) | The IVA base totals are optional in the standard, with at least one required. The rule asks for all of them, but since 2026-11-03 graders accept leaving out any but one, so a model without the rulebook is not penalised for following the standard. |
+| 8 | D5 | VERIFIED (G Apéndice 6; Apéndice 8 p.96) | Rule now includes the egreso concept fields (84111506 / 1 / ACT / "Aplicación de anticipo") and "no relation" on the advance. T6 updated. SAT also allows procedure B (remanente, no egreso); since 2026-11-03 the T6 grader accepts either. |
 | 9a | E3 | VERIFIED (LISR 27-III) | Kept. T7 uses fuel paid in cash, which does not depend on 9b. |
 | 9b | E3 | PARTIAL | Whether the 2,000.00 includes IVA. No task depends on it. Open: SAT minute, Cuarta Reunión con Síndicos 2025, Planteamiento 11. |
 | 10 | E6 | DERIVED (LIVA 1-B; CFF art. 20) | Rule states the CFF rule; T5 and T7 give the applicable rate directly. Open: confirm the LIVA copy (DOF 12-11-2021) is current. |

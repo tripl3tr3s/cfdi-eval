@@ -307,6 +307,8 @@ def _corrupt(reference: dict, rng: random.Random) -> str:
     def walk(node: object) -> None:
         items = node.items() if isinstance(node, dict) else enumerate(node) if isinstance(node, list) else ()
         for key, value in items:
+            if key == "alternatives":  # other valid answers: corrupting only these would change nothing
+                continue
             if isinstance(value, (dict, list)):
                 walk(value)
             elif key not in ("id", "step", "graded"):

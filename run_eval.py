@@ -33,11 +33,12 @@ def main(argv: list[str] | None = None) -> int:
     p_run = sub.add_parser("run", help="run models on tasks, grade every response, write a summary")
     p_run.add_argument("--models", type=_csv, required=True, help="comma-separated model ids: OpenRouter ids (vendor/model), bare Anthropic ids (claude-opus-5-5, sent to the Anthropic API), or mock/reference, mock/noisy")
     p_run.add_argument("--tasks", type=_csv, default=list(TASK_DIRS))
-    p_run.add_argument("--conditions", type=_csv, default=["rules"], help="rules (rulebook in prompt), norules (ablation)")
+    p_run.add_argument("--conditions", type=_csv, default=["norules", "rules"],
+                       help="norules (main score, no rulebook), rules (upper bound, rulebook in the prompt)")
     p_run.add_argument("--trials", type=int, default=5)
     p_run.add_argument("--run-id", required=True)
     p_run.add_argument("--concurrency", type=int, default=4)
-    p_run.add_argument("--max-tokens", type=int, default=16000)
+    p_run.add_argument("--max-tokens", type=int, default=32000)
     p_run.add_argument("--reasoning-effort", choices=["low", "medium", "high", "xhigh", "max"], default=None,
                        help="OpenRouter: unified reasoning.effort; Anthropic: output_config.effort "
                             "(xhigh and max are Anthropic-only). Omitted by default")

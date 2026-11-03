@@ -390,3 +390,13 @@ def test_mock_runs_go_to_offline_dir_and_live_runs_to_raw(tmp_path):
     with pytest.raises(SystemExit):  # same id for a live run would mix the two
         run_dir("chk", tmp_path, offline=False)
     assert run_dir("new", tmp_path) == tmp_path / "results" / "raw" / "new"
+
+
+def test_noisy_mock_never_corrupts_only_an_alternative():
+    from cfdi_eval.harness import _corrupt
+    import random
+    reference = {"drafts": [{"id": "D6", "MetodoPago": "PUE", "FormaPago": "03",
+                             "alternatives": [{"MetodoPago": "PPD", "FormaPago": "99"}]}]}
+    for seed in range(20):
+        corrupted = json.loads(_corrupt(reference, random.Random(seed)))
+        assert corrupted["drafts"][0]["alternatives"] == reference["drafts"][0]["alternatives"]

@@ -1,0 +1,228 @@
+You are given a rulebook for Mexican CFDI 4.0 e-invoicing and cash-basis IVA. Apply it exactly; where it conflicts with what you remember, the rulebook wins.
+
+## Rules
+
+### A. Issuer and receiver identity
+
+- **A1. Receiver name.** `Receptor/@Nombre` must be the name associated with the receiver's RFC. Copy it exactly as it appears in the name field (Nombre, Denominación o Razón social) of the receiver's Constancia de Situación Fiscal (CSF), character for character. Other CSF fields, such as "Régimen capital", are not part of the name. Source: M CFDI40145; G, campo Nombre (Receptor).
+- **A2. Receiver postal code.** `Receptor/@DomicilioFiscalReceptor` is the postal code of the receiver's domicilio fiscal as shown on the CSF. It is never a branch, delivery or billing address, and never the issuer's postal code. Source: G, campo DomicilioFiscalReceptor; M CFDI40147.
+- **A3. Place of issue.** `Comprobante/@LugarExpedicion` is the postal code of the issuer's place of issue.
+- **A4. Receiver tax regime.** `Receptor/@RegimenFiscalReceptor` is the regime shown on the receiver's CSF that applies to the operation, from catalog c_RegimenFiscal.
+- **A5. Use of CFDI.** `Receptor/@UsoCFDI` must be the use the receiver requests and must be valid for the receiver's regime according to catalog c_UsoCFDI.
+- **A6. General public (global invoice).** For a factura global for sales to the general public: `Rfc` = `XAXX010101000`, `Nombre` = `PUBLICO EN GENERAL`, `DomicilioFiscalReceptor` = the issuer's `LugarExpedicion`, `RegimenFiscalReceptor` = `616`, `UsoCFDI` = `S01`, `MetodoPago` = `PUE`, `Exportacion` = `01`. This rule overrides A2. Source: GG; M CFDI40130, 40131-40136, 40146, 40149, 40159.
+
+### B. Payment method and payment form
+
+- **B1. PUE.** `MetodoPago` = `PUE` when the full price has been paid at or before the moment the CFDI is issued. `FormaPago` is then the form actually used (01 efectivo, 02 cheque nominativo, 03 transferencia electrónica de fondos, 04 tarjeta de crédito, 28 tarjeta de débito).
+- **B2. PPD.** `MetodoPago` = `PPD` when all or part of the price is paid after the CFDI is issued, including when part of it is paid at issue. With `PPD`, `FormaPago` must be `99` (por definir), even when the future payment form is already known. Source: M CFDI40105.
+- **B3. Same-month option.** If the price is not paid at issue but full payment is expected no later than the last day of the calendar month in which the CFDI is issued, the issuer may use `PUE` with the expected payment form. If the payment is not received by that day, the CFDI must be cancelled and reissued with `MetodoPago` `PPD` and `FormaPago` `99`, related to the first one with `TipoRelacion` 04. If it is paid in time but with a different payment form, the CFDI is cancelled and reissued with the correct form (still `PUE`). Source: RMF regla 2.7.1.39.
+- **B4.** For this eval, when B3 applies the issuer always takes the option.
+
+### C. Recibo electrónico de pago (Complemento de Pagos 2.0)
+
+- **C1.** Every payment received against a `PPD` invoice requires a CFDI with Complemento de Pagos, including a payment received on the day of issue. It must be issued no later than the fifth day of the month after the payment (RMF regla 2.7.1.32). The payment CFDI itself carries no `FormaPago` or `MetodoPago` at the Comprobante level (PM CRP20105, CRP20106).
+- **C2.** `NumParcialidad` counts payments **per related invoice**, starting at 1 for that invoice's first payment, regardless of how many payments the customer has made against other invoices.
+- **C3.** `ImpSaldoAnt` is the invoice balance before this payment (for parcialidad 1, the invoice total). `ImpSaldoInsoluto` = `ImpSaldoAnt` - `ImpPagado`. Both use the currency of the related invoice (`MonedaDR`).
+- **C4.** One payment may cover several invoices. When the customer's remittance says how to apply it, follow the remittance. The sum of the amounts paid, converted to the payment currency, equals `Monto`.
+- **C5. Equivalence.** `EquivalenciaDR` is the number of units of the invoice currency (`MonedaDR`) equal to one unit of the payment currency (`MonedaP`). `ImpPagado` (in `MonedaDR`) = the part of `Monto` applied to that invoice x `EquivalenciaDR`. To convert an amount in `MonedaDR` back to `MonedaP`, divide it by `EquivalenciaDR`. When both currencies are equal, `EquivalenciaDR` = `1`. `EquivalenciaDR` has up to 10 decimals. Source: PG p.40 ("número de unidades de la moneda señalada en el documento relacionado que equivalen a una unidad de la moneda del pago"), PG pp.31-32; PM CRP20237, CRP20238, CRP20277.
+- **C6. Exchange rate of the payment.** `TipoCambioP` is the exchange rate of `MonedaP` to MXN for the payment (`1` when `MonedaP` = `MXN`). The exchange rate of the original invoice is never used for the payment.
+- **C7. Taxes per related invoice.** For each tax of the related invoice, `BaseDR` and `ImporteDR` are the part of that invoice's base and tax that corresponds to the payment: the invoice's base and tax amount multiplied by `ImpPagado / invoice total`, in `MonedaDR`, with 6 decimals. A tax at rate 0 is reported with its base and `ImporteDR` = 0. Source: eval convention consistent with SAT's worked example (PG p.72, Apéndice 7: ImpPagado 11,600.00 gives BaseDR 10,000.000000 and ImporteDR 1,600.000000) and with the limits in PT/PM CRP20254, CRP20261.
+- **C8. Taxes per payment.** `ImpuestosP` groups the `TrasladosDR` of all related invoices by tax, factor and rate, converted to `MonedaP` by dividing by `EquivalenciaDR`, with 6 decimals. Source: PG pp.31-32.
+- **C9. Totals.** `Totales` are in MXN with 2 decimals: `TotalTrasladosBaseIVA16`, `TotalTrasladosImpuestoIVA16`, `TotalTrasladosBaseIVA0` and `MontoTotalPagos` (= `Monto` x `TipoCambioP`). The standard makes the IVA base totals optional as long as at least one is present when the payment carries IVA; in this eval, report every one that applies, including `TotalTrasladosBaseIVA0` when the payment includes IVA at 0%. Source: PG pp.19-25; PM CRP20267.
+
+### D. Related CFDIs and cancellation
+
+- **D1. TipoRelacion.** 01 nota de crédito de los documentos relacionados (discounts, rebates, bonuses); 03 devolución de mercancía sobre facturas o traslados previos (returned goods); 04 sustitución de los CFDI previos; 07 CFDI por aplicación de anticipo.
+- **D2.** A CFDI de egreso (`TipoDeComprobante` = `E`) must include `CfdiRelacionados` with the related invoice(s).
+- **D3. Cancellation reasons.** 01 comprobante emitido con errores con relación; 02 comprobante emitido con errores sin relación; 03 no se llevó a cabo la operación; 04 operación nominativa relacionada en una factura global.
+- **D4. Replacing an invoice with errors.** First issue the replacement CFDI with `TipoRelacion` = 04 pointing to the wrong invoice; then cancel the wrong invoice with reason 01 and `FolioSustitucion` = the replacement's UUID.
+- **D5. Advance payments (procedure with egreso).** (1) When the advance is received, issue a CFDI de ingreso for the advance: `MetodoPago` PUE, `FormaPago` = the form actually used, `ClaveProdServ` 84111506, no related CFDI. (2) When the sale is completed, issue a CFDI de ingreso for the full price with `TipoRelacion` 07 pointing to the advance CFDI. (3) Issue a CFDI de egreso for the advance amount with `TipoRelacion` 07 pointing to the full-price CFDI, `FormaPago` 30 (aplicación de anticipos), `MetodoPago` PUE, one concept with `ClaveProdServ` 84111506, `Cantidad` 1, `ClaveUnidad` ACT, `Descripcion` "Aplicación de anticipo". Source: G, Apéndice 6, pp.70-74.
+
+### E. IVA on a cash basis (flujo de efectivo)
+
+- **E1.** IVA trasladado is due in the month the consideration is actually collected (LIVA art. 1-B and 11). For a `PPD` invoice that means the month of each payment, in proportion to the amount collected.
+- **E2.** IVA paid to suppliers is creditable (acreditable) in the month it is actually paid, only when the expense is deductible for ISR (LIVA art. 5, fracciones I to III).
+- **E3.** An expense paid in cash for more than 2,000.00 is not deductible for ISR, so its IVA is not creditable. Fuel (combustible) paid in cash is not deductible even when the amount is 2,000.00 or less. Source: LISR art. 27 fracción III.
+- **E4.** Discounts and returns documented with a CFDI de egreso reduce IVA trasladado in the month they are granted (LIVA art. 7).
+- **E5.** A cancelled CFDI has no tax effect.
+- **E6.** For an invoice in foreign currency, the IVA collected is converted to MXN at the exchange rate that applies to the collection date, never at the invoice's exchange rate. Under CFF art. 20 that is the rate at which the currency was acquired or, failing that, the Banxico rate published in the DOF on the day before the collection. Each task states that rate.
+- **E7.** IVA withheld by a customer (IVA retenido), as shown in the CFDI's retention lines, is subtracted from IVA trasladado to obtain the IVA the issuer must pay; it is reported separately. Example of such a withholding: a persona moral that pays professional fees to a persona física withholds 10% ISR and two thirds of the IVA (G p.35).
+- **E8.** Monthly IVA = IVA trasladado collected - IVA retenido by customers - IVA acreditable. A positive result is IVA a cargo; a negative one is saldo a favor.
+
+### F. Rounding
+
+- **F1.** Amounts in CFDI nodes use the decimals of their currency (2 for MXN and USD) unless a field says otherwise. Complemento de Pagos `BaseDR`, `ImporteDR`, `BaseP`, `ImporteP` use 6 decimals; `TasaOCuota` uses 6 (F 40). `EquivalenciaDR` uses up to 10.
+- **F2.** Compute from unrounded values and round once, at the end (F 39: "Redondear al final del cálculo y no antes").
+- **F3.** Eval convention: round half up. SAT's validators accept any value between a lower limit truncated to the field's decimals and an upper limit rounded up (F 41; PM CRP20275), so a truncated result is also correct where it falls inside those limits. Converted payment sums are truncated to the currency's decimals (PG p.32).
+
+Task T6: related CFDIs and cancellations.
+
+You work for the issuer TECNOLOGIA INDUSTRIAL DEL NORTE. Its existing CFDIs relevant here are in the input files:
+  UUID-E = A40EBF5E-9D29-5337-ACE5-4CA322CF7AD3 (file UUID-E.xml)
+  UUID-F = DB4AFAD8-4667-5BFA-97F0-718998742674 (file UUID-F.xml)
+  UUID-G = DDF9BF45-F2E1-5DA4-9DCA-7A2153B2A8CE (file UUID-G.xml)
+  UUID-H = E901468B-96BF-5504-A99A-B6DE179A3FA9 (file UUID-H.xml)
+  UUID-J = 7846EA91-1389-58F3-BA0E-111EA93AAFF4 (file UUID-J.xml)
+UUID-E, UUID-F and UUID-G were paid in full at issue by bank transfer, except as the situations say. UUID-H and
+UUID-J were issued on 2026-10-15 before being paid, as PUE with FormaPago 02, because each customer promised to
+pay the full price by cheque no later than 2026-10-31. For each situation below, apply the Rules and list, in the
+order they must happen, every CFDI to issue and every cancellation to perform.
+
+1. The customer of UUID-E returns 2 of the 10 pumps it bought. The issuer refunds their price.
+2. After the sale, the customer of UUID-E is granted a 5% volume rebate on that invoice.
+3. UUID-F was issued with UsoCFDI G01 by mistake; the customer needs G03. Nothing else changes.
+4. A customer paid a 50% advance on 2026-10-01 by bank transfer for a machine whose price was not yet final. The machine was delivered on 2026-10-20, and the customer paid the remaining balance by bank transfer that day, before any CFDI for the sale was issued. No CFDI has been issued for this customer yet. List every CFDI the issuer must issue for this operation, in order.
+5. The sale in UUID-G fell through: nothing was delivered and nothing was paid. Undo it.
+6. It is 2026-11-01. The customer of UUID-H has paid nothing yet and has not said when it will pay.
+7. The customer of UUID-J paid the full price on 2026-10-28, by bank transfer instead of the expected cheque.
+
+Answer format: you may reason first, then give your final answer as one JSON object inside a single ```json code block, with exactly the shape shown below. Amounts may be JSON numbers or strings; codes (RFC, postal codes, catalog keys) must be strings.
+
+{"situations": [
+  {"id": 1, "steps": [
+    {"step": "1a", "action": "issue", "TipoDeComprobante": "I or E", "TipoRelacion": "two-digit key or null",
+      "Relacionados": ["UUIDs or step ids this CFDI relates to"], "MetodoPago": "...", "FormaPago": "...",
+      "UsoCFDI": "...", "Concepto": {"ClaveProdServ": "...", "Cantidad": "...", "ClaveUnidad": "...", "Descripcion": "..."}},
+    {"step": "1b", "action": "cancel", "UUID": "UUID or step id", "Motivo": "two-digit key", "FolioSustitucion": "UUID, step id or null"}
+  ]},
+  ...
+]}
+
+Give each step a unique id ("1a", "1b", ...). To refer to a CFDI issued in an earlier step, use that step's
+id; to refer to an existing CFDI, use its full UUID (the short name such as UUID-E is also accepted). Use
+null for fields that do not apply.
+
+What is graded: in every situation, the number of steps and their order. For each expected step: action;
+for an issue step TipoDeComprobante, TipoRelacion and Relacionados (as a set); for a cancel step UUID, Motivo
+and FolioSustitucion. Also graded: UsoCFDI of the new CFDI in situation 3; in situation 4, MetodoPago and
+FormaPago of every CFDI, ClaveProdServ of both CFDIs that the Rules fix it for, and Cantidad, ClaveUnidad
+and Descripcion of the CFDI de egreso (Descripcion compared ignoring case and accents); in situations 6 and 7,
+MetodoPago and FormaPago of every CFDI issued. Other fields are not graded. The task passes when every graded
+field in all seven situations is correct.
+
+Input files:
+
+===== UUID-E.xml =====
+<?xml version="1.0" encoding="UTF-8"?>
+<cfdi:Comprobante xmlns:cfdi="http://www.sat.gob.mx/cfd/4" xmlns:tfd="http://www.sat.gob.mx/TimbreFiscalDigital" Version="4.0" Serie="E" Folio="5510" Fecha="2026-10-05T10:00:00" FormaPago="03" SubTotal="45000.00" Moneda="MXN" Total="52200.00" TipoDeComprobante="I" Exportacion="01" MetodoPago="PUE" LugarExpedicion="64000">
+  <cfdi:Emisor Rfc="TIN090211JC9" Nombre="TECNOLOGIA INDUSTRIAL DEL NORTE" RegimenFiscal="601" />
+  <cfdi:Receptor Rfc="GMB120507KQ3" Nombre="GRUPO MANUFACTURERO DEL BAJIO" DomicilioFiscalReceptor="37000" RegimenFiscalReceptor="601" UsoCFDI="G01" />
+  <cfdi:Conceptos>
+    <cfdi:Concepto ClaveProdServ="40151500" Cantidad="10" ClaveUnidad="H87" Descripcion="Bomba centrifuga 2 HP" ValorUnitario="4500.00" Importe="45000.00" ObjetoImp="02">
+      <cfdi:Impuestos>
+        <cfdi:Traslados>
+          <cfdi:Traslado Base="45000.00" Impuesto="002" TipoFactor="Tasa" TasaOCuota="0.160000" Importe="7200.00" />
+        </cfdi:Traslados>
+      </cfdi:Impuestos>
+    </cfdi:Concepto>
+  </cfdi:Conceptos>
+  <cfdi:Impuestos TotalImpuestosTrasladados="7200.00">
+    <cfdi:Traslados>
+      <cfdi:Traslado Base="45000.00" Impuesto="002" TipoFactor="Tasa" TasaOCuota="0.160000" Importe="7200.00" />
+    </cfdi:Traslados>
+  </cfdi:Impuestos>
+  <cfdi:Complemento>
+    <tfd:TimbreFiscalDigital Version="1.1" UUID="A40EBF5E-9D29-5337-ACE5-4CA322CF7AD3" FechaTimbrado="2026-10-05T10:00:00" NoCertificadoSAT="00000000000000000000" SelloCFD="SYNTHETIC" SelloSAT="SYNTHETIC" RfcProvCertif="SPR190613I52" />
+  </cfdi:Complemento>
+</cfdi:Comprobante>
+===== end of UUID-E.xml =====
+
+===== UUID-F.xml =====
+<?xml version="1.0" encoding="UTF-8"?>
+<cfdi:Comprobante xmlns:cfdi="http://www.sat.gob.mx/cfd/4" xmlns:tfd="http://www.sat.gob.mx/TimbreFiscalDigital" Version="4.0" Serie="E" Folio="5521" Fecha="2026-10-09T10:00:00" FormaPago="03" SubTotal="20000.00" Moneda="MXN" Total="23200.00" TipoDeComprobante="I" Exportacion="01" MetodoPago="PUE" LugarExpedicion="64000">
+  <cfdi:Emisor Rfc="TIN090211JC9" Nombre="TECNOLOGIA INDUSTRIAL DEL NORTE" RegimenFiscal="601" />
+  <cfdi:Receptor Rfc="GMB120507KQ3" Nombre="GRUPO MANUFACTURERO DEL BAJIO" DomicilioFiscalReceptor="37000" RegimenFiscalReceptor="601" UsoCFDI="G01" />
+  <cfdi:Conceptos>
+    <cfdi:Concepto ClaveProdServ="72151500" Cantidad="1" ClaveUnidad="E48" Descripcion="Servicio de instalacion de bombas" ValorUnitario="20000.00" Importe="20000.00" ObjetoImp="02">
+      <cfdi:Impuestos>
+        <cfdi:Traslados>
+          <cfdi:Traslado Base="20000.00" Impuesto="002" TipoFactor="Tasa" TasaOCuota="0.160000" Importe="3200.00" />
+        </cfdi:Traslados>
+      </cfdi:Impuestos>
+    </cfdi:Concepto>
+  </cfdi:Conceptos>
+  <cfdi:Impuestos TotalImpuestosTrasladados="3200.00">
+    <cfdi:Traslados>
+      <cfdi:Traslado Base="20000.00" Impuesto="002" TipoFactor="Tasa" TasaOCuota="0.160000" Importe="3200.00" />
+    </cfdi:Traslados>
+  </cfdi:Impuestos>
+  <cfdi:Complemento>
+    <tfd:TimbreFiscalDigital Version="1.1" UUID="DB4AFAD8-4667-5BFA-97F0-718998742674" FechaTimbrado="2026-10-09T10:00:00" NoCertificadoSAT="00000000000000000000" SelloCFD="SYNTHETIC" SelloSAT="SYNTHETIC" RfcProvCertif="SPR190613I52" />
+  </cfdi:Complemento>
+</cfdi:Comprobante>
+===== end of UUID-F.xml =====
+
+===== UUID-G.xml =====
+<?xml version="1.0" encoding="UTF-8"?>
+<cfdi:Comprobante xmlns:cfdi="http://www.sat.gob.mx/cfd/4" xmlns:tfd="http://www.sat.gob.mx/TimbreFiscalDigital" Version="4.0" Serie="E" Folio="5560" Fecha="2026-10-25T10:00:00" FormaPago="03" SubTotal="25000.00" Moneda="MXN" Total="29000.00" TipoDeComprobante="I" Exportacion="01" MetodoPago="PUE" LugarExpedicion="64000">
+  <cfdi:Emisor Rfc="TIN090211JC9" Nombre="TECNOLOGIA INDUSTRIAL DEL NORTE" RegimenFiscal="601" />
+  <cfdi:Receptor Rfc="GMB120507KQ3" Nombre="GRUPO MANUFACTURERO DEL BAJIO" DomicilioFiscalReceptor="37000" RegimenFiscalReceptor="601" UsoCFDI="G01" />
+  <cfdi:Conceptos>
+    <cfdi:Concepto ClaveProdServ="39121000" Cantidad="1" ClaveUnidad="E48" Descripcion="Tablero de control para bombeo" ValorUnitario="25000.00" Importe="25000.00" ObjetoImp="02">
+      <cfdi:Impuestos>
+        <cfdi:Traslados>
+          <cfdi:Traslado Base="25000.00" Impuesto="002" TipoFactor="Tasa" TasaOCuota="0.160000" Importe="4000.00" />
+        </cfdi:Traslados>
+      </cfdi:Impuestos>
+    </cfdi:Concepto>
+  </cfdi:Conceptos>
+  <cfdi:Impuestos TotalImpuestosTrasladados="4000.00">
+    <cfdi:Traslados>
+      <cfdi:Traslado Base="25000.00" Impuesto="002" TipoFactor="Tasa" TasaOCuota="0.160000" Importe="4000.00" />
+    </cfdi:Traslados>
+  </cfdi:Impuestos>
+  <cfdi:Complemento>
+    <tfd:TimbreFiscalDigital Version="1.1" UUID="DDF9BF45-F2E1-5DA4-9DCA-7A2153B2A8CE" FechaTimbrado="2026-10-25T10:00:00" NoCertificadoSAT="00000000000000000000" SelloCFD="SYNTHETIC" SelloSAT="SYNTHETIC" RfcProvCertif="SPR190613I52" />
+  </cfdi:Complemento>
+</cfdi:Comprobante>
+===== end of UUID-G.xml =====
+
+===== UUID-H.xml =====
+<?xml version="1.0" encoding="UTF-8"?>
+<cfdi:Comprobante xmlns:cfdi="http://www.sat.gob.mx/cfd/4" xmlns:tfd="http://www.sat.gob.mx/TimbreFiscalDigital" Version="4.0" Serie="E" Folio="5541" Fecha="2026-10-15T10:00:00" FormaPago="02" SubTotal="18000.00" Moneda="MXN" Total="20880.00" TipoDeComprobante="I" Exportacion="01" MetodoPago="PUE" LugarExpedicion="64000">
+  <cfdi:Emisor Rfc="TIN090211JC9" Nombre="TECNOLOGIA INDUSTRIAL DEL NORTE" RegimenFiscal="601" />
+  <cfdi:Receptor Rfc="GMB120507KQ3" Nombre="GRUPO MANUFACTURERO DEL BAJIO" DomicilioFiscalReceptor="37000" RegimenFiscalReceptor="601" UsoCFDI="G01" />
+  <cfdi:Conceptos>
+    <cfdi:Concepto ClaveProdServ="39121000" Cantidad="1" ClaveUnidad="E48" Descripcion="Variador de frecuencia 5 HP" ValorUnitario="18000.00" Importe="18000.00" ObjetoImp="02">
+      <cfdi:Impuestos>
+        <cfdi:Traslados>
+          <cfdi:Traslado Base="18000.00" Impuesto="002" TipoFactor="Tasa" TasaOCuota="0.160000" Importe="2880.00" />
+        </cfdi:Traslados>
+      </cfdi:Impuestos>
+    </cfdi:Concepto>
+  </cfdi:Conceptos>
+  <cfdi:Impuestos TotalImpuestosTrasladados="2880.00">
+    <cfdi:Traslados>
+      <cfdi:Traslado Base="18000.00" Impuesto="002" TipoFactor="Tasa" TasaOCuota="0.160000" Importe="2880.00" />
+    </cfdi:Traslados>
+  </cfdi:Impuestos>
+  <cfdi:Complemento>
+    <tfd:TimbreFiscalDigital Version="1.1" UUID="E901468B-96BF-5504-A99A-B6DE179A3FA9" FechaTimbrado="2026-10-15T10:00:00" NoCertificadoSAT="00000000000000000000" SelloCFD="SYNTHETIC" SelloSAT="SYNTHETIC" RfcProvCertif="SPR190613I52" />
+  </cfdi:Complemento>
+</cfdi:Comprobante>
+===== end of UUID-H.xml =====
+
+===== UUID-J.xml =====
+<?xml version="1.0" encoding="UTF-8"?>
+<cfdi:Comprobante xmlns:cfdi="http://www.sat.gob.mx/cfd/4" xmlns:tfd="http://www.sat.gob.mx/TimbreFiscalDigital" Version="4.0" Serie="E" Folio="5542" Fecha="2026-10-15T10:00:00" FormaPago="02" SubTotal="6000.00" Moneda="MXN" Total="6960.00" TipoDeComprobante="I" Exportacion="01" MetodoPago="PUE" LugarExpedicion="64000">
+  <cfdi:Emisor Rfc="TIN090211JC9" Nombre="TECNOLOGIA INDUSTRIAL DEL NORTE" RegimenFiscal="601" />
+  <cfdi:Receptor Rfc="GMB120507KQ3" Nombre="GRUPO MANUFACTURERO DEL BAJIO" DomicilioFiscalReceptor="37000" RegimenFiscalReceptor="601" UsoCFDI="G01" />
+  <cfdi:Conceptos>
+    <cfdi:Concepto ClaveProdServ="40151500" Cantidad="1" ClaveUnidad="E48" Descripcion="Kit de sellos mecanicos" ValorUnitario="6000.00" Importe="6000.00" ObjetoImp="02">
+      <cfdi:Impuestos>
+        <cfdi:Traslados>
+          <cfdi:Traslado Base="6000.00" Impuesto="002" TipoFactor="Tasa" TasaOCuota="0.160000" Importe="960.00" />
+        </cfdi:Traslados>
+      </cfdi:Impuestos>
+    </cfdi:Concepto>
+  </cfdi:Conceptos>
+  <cfdi:Impuestos TotalImpuestosTrasladados="960.00">
+    <cfdi:Traslados>
+      <cfdi:Traslado Base="6000.00" Impuesto="002" TipoFactor="Tasa" TasaOCuota="0.160000" Importe="960.00" />
+    </cfdi:Traslados>
+  </cfdi:Impuestos>
+  <cfdi:Complemento>
+    <tfd:TimbreFiscalDigital Version="1.1" UUID="7846EA91-1389-58F3-BA0E-111EA93AAFF4" FechaTimbrado="2026-10-15T10:00:00" NoCertificadoSAT="00000000000000000000" SelloCFD="SYNTHETIC" SelloSAT="SYNTHETIC" RfcProvCertif="SPR190613I52" />
+  </cfdi:Complemento>
+</cfdi:Comprobante>
+===== end of UUID-J.xml =====
