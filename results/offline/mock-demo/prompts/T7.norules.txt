@@ -7,10 +7,10 @@ Period: October 2026. The inputs are every CFDI the taxpayer issued or received 
 (indice.csv lists them; files ending in -pago.xml are payment CFDIs), the SAT status of each CFDI
 (estatus_sat.csv) and the taxpayer's bank statement for October (estado_de_cuenta_octubre.csv). Payments made
 in cash do not appear in the bank statement. Exchange rate applicable to any collection in USD on 2026-10-21
-(Banxico rate published in the DOF the previous day): 18.00 MXN per USD. Apply the Rules and compute the
+(Banxico rate published in the DOF the previous day): 18.00 MXN per USD. Apply the rules and compute the
 taxpayer's IVA for October.
 
-Answer format: you may reason first, then give your final answer as one JSON object inside a single ```json code block, with exactly the shape shown below. Amounts may be JSON numbers or strings; codes (RFC, postal codes, catalog keys) must be strings.
+Answer format: you may reason first, then give your final answer as one JSON object inside a single ```json code block, with exactly the shape shown below. Amounts may be JSON numbers or strings; codes (RFC, postal codes, catalog keys) must be strings. Where the law allows more than one valid answer, any valid one is accepted.
 
 {"totales": {"iva_trasladado_cobrado": 0.00, "iva_retenido_por_clientes": 0.00, "iva_acreditable": 0.00,
              "iva_a_cargo": 0.00, "iva_a_favor": 0.00},

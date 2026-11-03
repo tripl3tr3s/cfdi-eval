@@ -20,9 +20,9 @@ Two conditions, the same tasks and inputs:
 | `cfdi_eval/` | Scenario data, input generator, reference solver, prompt builder |
 | `graders/` | One deterministic code grader per task (no LLM judge) |
 | `tests/` | Grader validation: references pass, wrong answers fail, tolerated variants pass |
-| `results/raw/<run_id>/` | Live runs against real models: samples, summaries, prompts, run settings (to come) |
+| `results/raw/<run_id>/` | The submission's model runs: samples, summaries, prompts, run settings (to come) |
 | `results/offline/<run_id>/` | Offline pipeline checks with mock models, no API calls. Not model results |
-| `results/pilots/` | Pilot runs on an earlier task version, kept as evidence for hardening T2, T4 and T6. Not results for the current tasks |
+| `results/pilots/` | Exploratory runs (cost, caching, harness and task checks), several on earlier task versions, each with its commit. Not the submission's results |
 | `transcripts/` | Representative transcripts (to come) |
 
 ## Tasks
@@ -73,7 +73,8 @@ Harness behavior:
 - Progress: one line per graded sample, for example `[12/140] claude-opus-5-5 T3 rules t2: fail 0.82 | elapsed 03:12 | ETA 34:10 | cost $0.4210/$5.00 | pass 7 fail 4 err 1`. Cost and counts cover this invocation only; `+?` after the cost means some samples had no known price. The plain format is deliberate: it reads the same in a terminal, a CI log or a file.
 - `--max-cost USD` stops starting new samples once this invocation has spent that much; samples already running still finish, so spend can exceed it by up to `--concurrency` samples. Ctrl-C stops the same way. In both cases rerunning the same command resumes.
 - Runs with mock models are written to `results/offline/<run_id>/`, never to `results/raw/`, so an offline check cannot be mistaken for model results. `summarize` finds a run in either folder, and one run id cannot be used in both.
-- Each invocation appends its settings (models, providers, effort, max tokens, SDK and Python versions) to `run_config.jsonl` in the run folder.
+- Each invocation appends its settings (models, providers, effort, max tokens, SDK and Python versions, git commit and whether the working tree had uncommitted changes outside `results/`) to `run_config.jsonl` in the run folder.
+- A rerun with the same `--run-id` refuses to start if any task's prompt differs from the one its stored samples were made with, so one run never mixes task versions. Live runs are written to `results/raw/`; pilots are moved to `results/pilots/` by hand afterwards.
 - Each sample is graded as it arrives and appended to `results/raw/<run_id>/samples.jsonl` with the full response, token usage, OpenRouter's reported cost and latency. A rerun with the same `--run-id` skips graded samples and retries API errors, which are never scored as model failures.
 - Conditions: `norules` (the main score) gives the task and inputs only; `rules` (the upper bound) adds the rulebook. Both run by default. Instructions say "apply the rules" without citing rule IDs, so they read the same in both conditions.
 - Outputs per run: `summary.md` and `summary.json` (pass rate with a task-resampling bootstrap interval, unbiased pass@k and pass^k, mean partial score, cost), `per_task.csv` (Wilson intervals per task), `failures.csv` (every failed sample with its wrong fields), and the exact prompts sent.

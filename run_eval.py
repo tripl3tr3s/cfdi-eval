@@ -13,8 +13,9 @@ from __future__ import annotations
 
 import argparse
 import sys
+from pathlib import Path
 
-from cfdi_eval.harness import (ANTHROPIC_DEFAULT_EFFORT, CONDITIONS, AnthropicClient, MockClient, OpenRouterClient, RoutingClient,
+from cfdi_eval.harness import (ANTHROPIC_DEFAULT_EFFORT, CONDITIONS, check_resumable, AnthropicClient, MockClient, OpenRouterClient, RoutingClient,
                                list_openrouter_models, load_api_key, plan, provider_of, read_key, run, run_dir,
                                is_offline)
 from cfdi_eval.prompt import build_prompt
@@ -79,6 +80,11 @@ def main(argv: list[str] | None = None) -> int:
         parser.error("do not mix mock and real models in one run")
     client = MockClient() if mock else _real_client(args)
     samples = plan(args.models, args.tasks, args.conditions, args.trials)
+    try:
+        check_resumable(samples, args.run_id)
+    except ValueError as exc:
+        print(f"error: {exc}", file=sys.stderr)
+        return 2
     _write_run_config(args)
     path = run(samples, client, args.run_id, concurrency=args.concurrency, max_cost_usd=args.max_cost)
     summary = summarize(args.run_id, k=args.k or args.trials)
@@ -108,12 +114,30 @@ def _write_run_config(args) -> None:
         "effective_effort": {m: args.reasoning_effort or ANTHROPIC_DEFAULT_EFFORT.get(m, "provider default")
                              for m in args.models if provider_of(m) == "anthropic"},
         "sampling_parameters": "none sent (provider defaults)", "concurrency": args.concurrency,
-        "python": platform.python_version(), "anthropic_sdk": version("anthropic"),
+        "python": platform.python_version(), "anthropic_sdk": version("anthropic"), **git_state(),
     }
     out = run_dir(args.run_id, offline=is_offline(args.models))
     out.mkdir(parents=True, exist_ok=True)
     with (out / "run_config.jsonl").open("a", encoding="utf-8") as fh:
         fh.write(json.dumps(config) + "\n")
+
+
+def git_state() -> dict:
+    """The commit the run used, and whether code or tasks had uncommitted changes (results/ is ignored)."""
+    import subprocess
+
+    def git(*cmd: str) -> str | None:
+        try:
+            done = subprocess.run(["git", *cmd], cwd=Path(__file__).resolve().parent, capture_output=True,
+                                  text=True, timeout=10, check=True)
+        except (OSError, subprocess.SubprocessError):
+            return None
+        return done.stdout
+
+    commit = git("rev-parse", "HEAD")
+    status = git("status", "--porcelain", "--", ".", ":(exclude)results")
+    return {"git_commit": commit.strip() if commit else None,
+            "git_dirty": None if status is None else bool(status.strip())}
 
 
 def _real_client(args) -> RoutingClient:

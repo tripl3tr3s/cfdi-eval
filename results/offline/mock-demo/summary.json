@@ -12,7 +12,7 @@
       "k": 5,
       "mean_pass_at_k": 1.0,
       "mean_pass_hat_k": 0.14285714285714285,
-      "mean_score": 0.9751685714285714,
+      "mean_score": 0.9792742857142857,
       "samples": 35,
       "errors": 0,
       "parse_errors": 0,
@@ -25,13 +25,13 @@
       "condition": "rules",
       "tasks": 7,
       "trials_per_task": 5,
-      "mean_pass_rate": 0.5428571428571428,
+      "mean_pass_rate": 0.5142857142857143,
       "task_bootstrap_lo": 0.31428571428571433,
-      "task_bootstrap_hi": 0.7999999999999999,
+      "task_bootstrap_hi": 0.7428571428571429,
       "k": 5,
       "mean_pass_at_k": 1.0,
-      "mean_pass_hat_k": 0.2857142857142857,
-      "mean_score": 0.9677485714285714,
+      "mean_pass_hat_k": 0.14285714285714285,
+      "mean_score": 0.9696857142857143,
       "samples": 35,
       "errors": 0,
       "parse_errors": 0,
@@ -112,11 +112,11 @@
       "k": 5,
       "pass_at_k": 1.0,
       "pass_hat_k": 0.0,
-      "mean_score": 0.95716,
+      "mean_score": 0.9666399999999999,
       "parse_errors": 0,
       "truncated": 0,
       "cost_usd": 0.0,
-      "mean_completion_tokens": 106.6,
+      "mean_completion_tokens": 163.6,
       "mean_latency_s": 0.0
     },
     {
@@ -152,11 +152,11 @@
       "k": 5,
       "pass_at_k": 1.0,
       "pass_hat_k": 0.0,
-      "mean_score": 0.97142,
+      "mean_score": 0.98948,
       "parse_errors": 0,
       "truncated": 0,
       "cost_usd": 0.0,
-      "mean_completion_tokens": 136.8,
+      "mean_completion_tokens": 175.6,
       "mean_latency_s": 0.0
     },
     {
@@ -172,7 +172,7 @@
       "k": 5,
       "pass_at_k": 1.0,
       "pass_hat_k": 0.0,
-      "mean_score": 0.97776,
+      "mean_score": 0.97896,
       "parse_errors": 0,
       "truncated": 0,
       "cost_usd": 0.0,
@@ -196,7 +196,7 @@
       "parse_errors": 0,
       "truncated": 0,
       "cost_usd": 0.0,
-      "mean_completion_tokens": 560.0,
+      "mean_completion_tokens": 951.0,
       "mean_latency_s": 0.0
     },
     {
@@ -252,11 +252,11 @@
       "k": 5,
       "pass_at_k": 1.0,
       "pass_hat_k": 0.0,
-      "mean_score": 0.97144,
+      "mean_score": 0.97776,
       "parse_errors": 0,
       "truncated": 0,
       "cost_usd": 0.0,
-      "mean_completion_tokens": 106.4,
+      "mean_completion_tokens": 163.4,
       "mean_latency_s": 0.0
     },
     {
@@ -292,11 +292,11 @@
       "k": 5,
       "pass_at_k": 1.0,
       "pass_hat_k": 0.0,
-      "mean_score": 0.92858,
+      "mean_score": 0.9368400000000001,
       "parse_errors": 0,
       "truncated": 0,
       "cost_usd": 0.0,
-      "mean_completion_tokens": 136.0,
+      "mean_completion_tokens": 174.8,
       "mean_latency_s": 0.0
     },
     {
@@ -312,7 +312,7 @@
       "k": 5,
       "pass_at_k": 1.0,
       "pass_hat_k": 0.0,
-      "mean_score": 0.9666399999999999,
+      "mean_score": 0.96844,
       "parse_errors": 0,
       "truncated": 0,
       "cost_usd": 0.0,
@@ -324,19 +324,19 @@
       "condition": "rules",
       "task": "T6",
       "n": 5,
-      "passed": 5,
+      "passed": 4,
       "errors": 0,
-      "pass_rate": 1.0,
-      "wilson_lo": 0.5655175352168251,
-      "wilson_hi": 1.0,
+      "pass_rate": 0.8,
+      "wilson_lo": 0.37553462976252533,
+      "wilson_hi": 0.9637758913675698,
       "k": 5,
       "pass_at_k": 1.0,
-      "pass_hat_k": 1.0,
-      "mean_score": 1.0,
+      "pass_hat_k": 0.0,
+      "mean_score": 0.99718,
       "parse_errors": 0,
       "truncated": 0,
       "cost_usd": 0.0,
-      "mean_completion_tokens": 559.2,
+      "mean_completion_tokens": 949.0,
       "mean_latency_s": 0.0
     },
     {
@@ -396,7 +396,7 @@
       "parse_errors": 0,
       "truncated": 0,
       "cost_usd": 0.0,
-      "mean_completion_tokens": 106.0,
+      "mean_completion_tokens": 163.0,
       "mean_latency_s": 0.0
     },
     {
@@ -436,7 +436,7 @@
       "parse_errors": 0,
       "truncated": 0,
       "cost_usd": 0.0,
-      "mean_completion_tokens": 137.0,
+      "mean_completion_tokens": 176.0,
       "mean_latency_s": 0.0
     },
     {
@@ -476,7 +476,7 @@
       "parse_errors": 0,
       "truncated": 0,
       "cost_usd": 0.0,
-      "mean_completion_tokens": 560.0,
+      "mean_completion_tokens": 951.0,
       "mean_latency_s": 0.0
     },
     {
@@ -536,7 +536,7 @@
       "parse_errors": 0,
       "truncated": 0,
       "cost_usd": 0.0,
-      "mean_completion_tokens": 106.0,
+      "mean_completion_tokens": 163.0,
       "mean_latency_s": 0.0
     },
     {
@@ -576,7 +576,7 @@
       "parse_errors": 0,
       "truncated": 0,
       "cost_usd": 0.0,
-      "mean_completion_tokens": 137.0,
+      "mean_completion_tokens": 176.0,
       "mean_latency_s": 0.0
     },
     {
@@ -616,7 +616,7 @@
       "parse_errors": 0,
       "truncated": 0,
       "cost_usd": 0.0,
-      "mean_completion_tokens": 560.0,
+      "mean_completion_tokens": 951.0,
       "mean_latency_s": 0.0
     },
     {
@@ -651,8 +651,106 @@
     {
       "model": "mock/noisy",
       "condition": "rules",
+      "task": "T3",
+      "field": "P2.A-1214.ImpPagado",
+      "count": 1
+    },
+    {
+      "model": "mock/noisy",
+      "condition": "rules",
+      "task": "T5",
+      "field": "TrasladosP[0.160000].BaseP",
+      "count": 1
+    },
+    {
+      "model": "mock/noisy",
+      "condition": "rules",
+      "task": "T4",
+      "field": "C-3307.TrasladosDR[0.000000].BaseDR",
+      "count": 1
+    },
+    {
+      "model": "mock/noisy",
+      "condition": "norules",
+      "task": "T2",
+      "field": "D9.MetodoPago",
+      "count": 1
+    },
+    {
+      "model": "mock/noisy",
+      "condition": "norules",
+      "task": "T7",
+      "field": "por_cfdi.I4",
+      "count": 1
+    },
+    {
+      "model": "mock/noisy",
+      "condition": "norules",
+      "task": "T2",
+      "field": "D6.FormaPago",
+      "count": 1
+    },
+    {
+      "model": "mock/noisy",
+      "condition": "norules",
+      "task": "T4",
+      "field": "C-3315.TrasladosDR[0.160000].ImporteDR",
+      "count": 1
+    },
+    {
+      "model": "mock/noisy",
+      "condition": "norules",
+      "task": "T5",
+      "field": "TrasladosP[0.160000].BaseP",
+      "count": 1
+    },
+    {
+      "model": "mock/noisy",
+      "condition": "norules",
+      "task": "T7",
+      "field": "por_cfdi.E1",
+      "count": 1
+    },
+    {
+      "model": "mock/noisy",
+      "condition": "rules",
       "task": "T1",
       "field": "R1.DomicilioFiscalReceptor",
+      "count": 1
+    },
+    {
+      "model": "mock/noisy",
+      "condition": "rules",
+      "task": "T3",
+      "field": "P2.A-1201.ImpSaldoInsoluto",
+      "count": 1
+    },
+    {
+      "model": "mock/noisy",
+      "condition": "rules",
+      "task": "T4",
+      "field": "TrasladosP[0.160000].BaseP",
+      "count": 1
+    },
+    {
+      "model": "mock/noisy",
+      "condition": "norules",
+      "task": "T2",
+      "field": "D2.FormaPago",
+      "count": 1
+    },
+    {
+      "model": "mock/noisy",
+      "condition": "norules",
+      "task": "T3",
+      "field": "P2.A-1201.ImpSaldoAnt",
+      "count": 1
+    },
+    {
+      "model": "mock/noisy",
+      "condition": "norules",
+      "task": "T7",
+      "field": "totales.iva_retenido_por_clientes",
       "count": 1
     },
     {
@@ -665,8 +763,64 @@
     {
       "model": "mock/noisy",
       "condition": "rules",
+      "task": "T2",
+      "field": "D8.FormaPago",
+      "count": 1
+    },
+    {
+      "model": "mock/noisy",
+      "condition": "rules",
+      "task": "T3",
+      "field": "P3.Monto",
+      "count": 1
+    },
+    {
+      "model": "mock/noisy",
+      "condition": "rules",
+      "task": "T4",
+      "field": "C-3315.TrasladosDR[0.160000].BaseDR",
+      "count": 1
+    },
+    {
+      "model": "mock/noisy",
+      "condition": "rules",
+      "task": "T4",
+      "field": "C-3315.TrasladosDR[0.160000].ImporteDR",
+      "count": 1
+    },
+    {
+      "model": "mock/noisy",
+      "condition": "rules",
+      "task": "T5",
+      "field": "MonedaP",
+      "count": 1
+    },
+    {
+      "model": "mock/noisy",
+      "condition": "rules",
       "task": "T1",
       "field": "R3.Nombre",
+      "count": 1
+    },
+    {
+      "model": "mock/noisy",
+      "condition": "rules",
+      "task": "T6",
+      "field": "S7.step2.UUID",
+      "count": 1
+    },
+    {
+      "model": "mock/noisy",
+      "condition": "norules",
+      "task": "T3",
+      "field": "P3.A-1201.ImpPagado",
+      "count": 1
+    },
+    {
+      "model": "mock/noisy",
+      "condition": "norules",
+      "task": "T5",
+      "field": "Totales.TotalTrasladosBaseIVA16",
       "count": 1
     },
     {
@@ -680,35 +834,7 @@
       "model": "mock/noisy",
       "condition": "rules",
       "task": "T2",
-      "field": "D4.FormaPago",
-      "count": 1
-    },
-    {
-      "model": "mock/noisy",
-      "condition": "rules",
-      "task": "T2",
-      "field": "D1.FormaPago",
-      "count": 1
-    },
-    {
-      "model": "mock/noisy",
-      "condition": "rules",
-      "task": "T3",
-      "field": "P2.A-1214.ImpPagado",
-      "count": 1
-    },
-    {
-      "model": "mock/noisy",
-      "condition": "rules",
-      "task": "T3",
-      "field": "P2.A-1201.ImpSaldoInsoluto",
-      "count": 1
-    },
-    {
-      "model": "mock/noisy",
-      "condition": "rules",
-      "task": "T3",
-      "field": "P3.Monto",
+      "field": "D2.FormaPago",
       "count": 1
     },
     {
@@ -728,41 +854,6 @@
     {
       "model": "mock/noisy",
       "condition": "rules",
-      "task": "T4",
-      "field": "Totales.TotalTrasladosBaseIVA16",
-      "count": 1
-    },
-    {
-      "model": "mock/noisy",
-      "condition": "rules",
-      "task": "T4",
-      "field": "TrasladosDR[0.160000].BaseDR",
-      "count": 1
-    },
-    {
-      "model": "mock/noisy",
-      "condition": "rules",
-      "task": "T4",
-      "field": "Totales.TotalTrasladosBaseIVA0",
-      "count": 1
-    },
-    {
-      "model": "mock/noisy",
-      "condition": "rules",
-      "task": "T5",
-      "field": "TrasladosP[0.160000].BaseP",
-      "count": 1
-    },
-    {
-      "model": "mock/noisy",
-      "condition": "rules",
-      "task": "T5",
-      "field": "MonedaP",
-      "count": 1
-    },
-    {
-      "model": "mock/noisy",
-      "condition": "rules",
       "task": "T5",
       "field": "EquivalenciaDR",
       "count": 1
@@ -772,90 +863,6 @@
       "condition": "rules",
       "task": "T7",
       "field": "por_cfdi.G1",
-      "count": 1
-    },
-    {
-      "model": "mock/noisy",
-      "condition": "norules",
-      "task": "T2",
-      "field": "D5.MetodoPago",
-      "count": 1
-    },
-    {
-      "model": "mock/noisy",
-      "condition": "norules",
-      "task": "T2",
-      "field": "D6.FormaPago",
-      "count": 1
-    },
-    {
-      "model": "mock/noisy",
-      "condition": "norules",
-      "task": "T2",
-      "field": "D1.FormaPago",
-      "count": 1
-    },
-    {
-      "model": "mock/noisy",
-      "condition": "norules",
-      "task": "T3",
-      "field": "P2.A-1201.ImpSaldoAnt",
-      "count": 1
-    },
-    {
-      "model": "mock/noisy",
-      "condition": "norules",
-      "task": "T3",
-      "field": "P3.A-1201.ImpPagado",
-      "count": 1
-    },
-    {
-      "model": "mock/noisy",
-      "condition": "norules",
-      "task": "T4",
-      "field": "TrasladosDR[0.000000].BaseDR",
-      "count": 1
-    },
-    {
-      "model": "mock/noisy",
-      "condition": "norules",
-      "task": "T4",
-      "field": "TrasladosDR[0.000000].ImporteDR",
-      "count": 1
-    },
-    {
-      "model": "mock/noisy",
-      "condition": "norules",
-      "task": "T5",
-      "field": "TrasladosP[0.160000].BaseP",
-      "count": 1
-    },
-    {
-      "model": "mock/noisy",
-      "condition": "norules",
-      "task": "T5",
-      "field": "Totales.TotalTrasladosBaseIVA16",
-      "count": 1
-    },
-    {
-      "model": "mock/noisy",
-      "condition": "norules",
-      "task": "T7",
-      "field": "por_cfdi.I4",
-      "count": 1
-    },
-    {
-      "model": "mock/noisy",
-      "condition": "norules",
-      "task": "T7",
-      "field": "por_cfdi.E1",
-      "count": 1
-    },
-    {
-      "model": "mock/noisy",
-      "condition": "norules",
-      "task": "T7",
-      "field": "totales.iva_retenido_por_clientes",
       "count": 1
     }
   ]

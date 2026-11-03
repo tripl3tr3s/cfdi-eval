@@ -1,0 +1,2 @@
+model,task,condition,trial,kind,detail
+deepseek/deepseek-v4-pro-0813,T1,norules,0,wrong,"R3.DomicilioFiscalReceptor expected ""06700"" got ""00000"""

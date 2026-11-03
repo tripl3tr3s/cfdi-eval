@@ -1,14 +1,20 @@
-# Pilot runs (earlier task versions)
+# Pilot runs
 
-`pilot-1` and `pilot-2` used the task version at commit `0691e94`, before T2, T4 and T6 were hardened. `recheck-1` used the hardened tasks at commit `5fa5f84`, before the instructions stopped citing rule IDs and before the graders accepted every legally valid answer. They are kept as the evidence for those changes. They are not results for the current tasks: do not regrade them with the current graders. T4's answer shape changed, so every T4 sample would fail.
+Every exploratory run lives here: small runs used to check cost, caching, the harness, and whether the tasks
+separate models. They are not the submission's results, which are in `results/raw/`. Several were made on earlier
+task versions (see the Commit column); do not regrade those with the current graders, since T4's answer shape changed
+and every T4 sample would fail. A resumed run refuses to mix prompt versions. Runs made after the commit that follows `139bde0`
+record their commit in `run_config.jsonl` (`git_commit`, `git_dirty`); for the runs below the commit was read from
+the git history at each run's timestamp.
 
 Each run folder keeps the exact prompts that were sent (`prompts/`) and the run settings (`run_config.jsonl`).
 
-| Run | Models | Conditions | Trials | Pass rate with the rulebook | Pass rate without | Cost |
-|---|---|---|---|---|---|---|
-| `pilot-1` | Opus 5.5, effort high | rules | 2 | 100% | not run | $0.90 |
-| `pilot-2` | Sonnet 5.5 and Haiku 5.5, effort high | rules, norules | 2 | 100% and 100% | 86% and 64% | $0.91 |
-| `recheck-1` | Opus 5.5, Sonnet 5.5, Haiku 5.5 on T2, T4, T6 only, effort high, 32,000 max tokens | rules, norules | 2 | 100%, 100%, 100% | 100%, 67%, 33% | $1.44 |
+| Run | Commit | Task version | Models | Conditions | Trials | Pass rate with the rulebook | Pass rate without | Cost |
+|---|---|---|---|---|---|---|---|---|
+| `pilot-1` | `0691e94` | original | Opus 5.5, effort high | rules | 2 | 100% | not run | $0.90 |
+| `pilot-2` | `0691e94` | original | Sonnet 5.5 and Haiku 5.5, effort high | rules, norules | 2 | 100% and 100% | 86% and 64% | $0.91 |
+| `recheck-1` | `5fa5f84` | hardened T2, T4, T6; old instructions and graders | Opus 5.5, Sonnet 5.5, Haiku 5.5 on T2, T4, T6 only, effort high, 32,000 max tokens | rules, norules | 2 | 100%, 100%, 100% | 100%, 67%, 33% | $1.44 |
+| `openrouter-smoke` | `139bde0` | current | GPT-6.1 Sol, Gemini 4 Argon, Grok 4.7, DeepSeek V4 Pro 0813 on T1 only, effort high | norules | 1 | not run | 100%, 100%, 100%, 0% | $0.12 |
 
 What they showed:
 
@@ -17,3 +23,4 @@ What they showed:
 - With the rulebook every model passed every task, so the tasks could not rank models. T2, T4 and T6 were made harder in response (see each task's README).
 - Failures without the rulebook were first all judged model errors against the task specs. One was not: Haiku's T2 answer of PPD / 99 for a cheque due in the month of issue (`pilot-2`, and again in `recheck-1`) declines the same-month option, which the law allows. It was a grader false fail, found once the no-rulebook condition became the main score.
 - `recheck-1`: the hardened T2, T4 and T6 still gave 100% for every model with the rulebook. This led to making the no-rulebook condition the main score. Regraded with the current graders, Haiku's two T2 failures without the rulebook pass: both declined the same-month option, which is legal. That is why graders now accept every legally valid answer.
+- `openrouter-smoke`: one request per OpenRouter model to check the harness end to end before spending more. All four answered without API errors or cut-off answers; DeepSeek's one wrong field (postal code 00000 for the global invoice receiver) is a model error.

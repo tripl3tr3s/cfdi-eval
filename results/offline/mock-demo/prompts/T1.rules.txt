@@ -59,11 +59,11 @@ Task T1: receiver identity.
 
 You work for the issuer below and must fill the Receptor node of three CFDIs de ingreso, one per request
 R1, R2 and R3. The requests are in emails.txt; the receivers' Constancias de Situación Fiscal are in the
-csf_*.txt files (R3 has none). Apply the Rules.
+csf_*.txt files (R3 has none). Apply the rules.
 
 Issuer: Rfc DCA150311AB1, Nombre DESPACHO CONTABLE AURORA, RegimenFiscal 601, LugarExpedicion 06700.
 
-Answer format: you may reason first, then give your final answer as one JSON object inside a single ```json code block, with exactly the shape shown below. Amounts may be JSON numbers or strings; codes (RFC, postal codes, catalog keys) must be strings.
+Answer format: you may reason first, then give your final answer as one JSON object inside a single ```json code block, with exactly the shape shown below. Amounts may be JSON numbers or strings; codes (RFC, postal codes, catalog keys) must be strings. Where the law allows more than one valid answer, any valid one is accepted.
 
 {"receptores": [
   {"id": "R1", "Rfc": "...", "Nombre": "...", "DomicilioFiscalReceptor": "...", "RegimenFiscalReceptor": "...", "UsoCFDI": "..."},

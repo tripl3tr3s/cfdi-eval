@@ -1,0 +1,5 @@
+model,condition,task,n,passed,errors,pass_rate,wilson_lo,wilson_hi,k,pass_at_k,pass_hat_k,mean_score,parse_errors,truncated,cost_usd,mean_completion_tokens,mean_latency_s
+deepseek/deepseek-v4-pro-0813,norules,T1,1,0,0,0.0,0.0,0.7934506856227626,1,0.0,0.0,0.9333,0,0,0.066182155,15334.0,232.99
+google/gemini-4-argon,norules,T1,1,1,0,1.0,0.20654931437723745,1.0,1,1.0,1.0,1.0,0,0,0.027658,2565.0,32.85
+openai/gpt-6.1-sol,norules,T1,1,1,0,1.0,0.20654931437723745,1.0,1,1.0,1.0,1.0,0,0,0.004786,319.0,4.64
+x-ai/grok-4.7,norules,T1,1,1,0,1.0,0.20654931437723745,1.0,1,1.0,1.0,1.0,0,0,0.023196,3472.0,42.71

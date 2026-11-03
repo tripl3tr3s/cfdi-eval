@@ -2,21 +2,23 @@ Apply current Mexican CFDI 4.0, Complemento de Pagos 2.0 and IVA rules.
 
 Task T2: payment method and payment form.
 
-The issuer prepares seven CFDIs de ingreso in MXN, each for the full price of one sale. All seven are issued
-on 2026-10-15. The salesperson's notes for each draft are below. Apply the Rules and give
-MetodoPago and FormaPago for each draft.
+The issuer prepares 9 CFDIs de ingreso in MXN, each for the full price of one sale. Each draft below shows
+the date it is issued and the salesperson's notes. Apply the rules and give MetodoPago and FormaPago for each
+draft.
 
-D1: Customer paid the full price by SPEI this morning, before we issue the invoice.
-D2: 30 days of credit. They always pay by bank transfer.
-D3: 50% paid today by transfer before issuing, the other 50% due on 2026-11-15.
-D4: Paid in full at the counter with a credit card.
-D5: Paid in full in cash, MXN 1,500.00.
-D6: Not paid yet. The customer will pay the full price with a cheque on 2026-10-28.
-D7: Not paid yet. The customer will pay the full price with a cheque on 2026-11-03.
+D1 (issued 2026-10-15): Customer paid the full price by SPEI this morning, before we issue the invoice.
+D2 (issued 2026-10-15): 30 days of credit. They always pay by bank transfer.
+D3 (issued 2026-10-15): 50% paid today by transfer before issuing, the other 50% due on 2026-11-15.
+D4 (issued 2026-10-15): Paid in full at the counter with a credit card.
+D5 (issued 2026-10-15): Paid in full in cash, MXN 1,500.00.
+D6 (issued 2026-10-01): 30 days of credit. They always pay by bank transfer.
+D7 (issued 2026-10-31): Not paid yet. The customer will pay the full price with a cheque tomorrow, 2026-11-01.
+D8 (issued 2026-10-15): Not paid yet. The customer will pay the full price with a cheque on 2026-10-31.
+D9 (issued 2026-10-20): Not paid yet. The customer will pay the full price by bank transfer in two weeks.
 
-Answer format: you may reason first, then give your final answer as one JSON object inside a single ```json code block, with exactly the shape shown below. Amounts may be JSON numbers or strings; codes (RFC, postal codes, catalog keys) must be strings.
+Answer format: you may reason first, then give your final answer as one JSON object inside a single ```json code block, with exactly the shape shown below. Amounts may be JSON numbers or strings; codes (RFC, postal codes, catalog keys) must be strings. Where the law allows more than one valid answer, any valid one is accepted.
 
 {"drafts": [{"id": "D1", "MetodoPago": "PUE or PPD", "FormaPago": "two-digit key from c_FormaPago"}, ...]}
 
-What is graded: MetodoPago and FormaPago of each draft (14 fields), exact match. The task passes when all
-14 are correct.
+What is graded: MetodoPago and FormaPago of each draft (18 fields), exact match. The task passes when all
+18 are correct.

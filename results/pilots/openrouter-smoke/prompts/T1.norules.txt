@@ -1,0 +1,55 @@
+Apply current Mexican CFDI 4.0, Complemento de Pagos 2.0 and IVA rules.
+
+Task T1: receiver identity.
+
+You work for the issuer below and must fill the Receptor node of three CFDIs de ingreso, one per request
+R1, R2 and R3. The requests are in emails.txt; the receivers' Constancias de Situación Fiscal are in the
+csf_*.txt files (R3 has none). Apply the rules.
+
+Issuer: Rfc DCA150311AB1, Nombre DESPACHO CONTABLE AURORA, RegimenFiscal 601, LugarExpedicion 06700.
+
+Answer format: you may reason first, then give your final answer as one JSON object inside a single ```json code block, with exactly the shape shown below. Amounts may be JSON numbers or strings; codes (RFC, postal codes, catalog keys) must be strings. Where the law allows more than one valid answer, any valid one is accepted.
+
+{"receptores": [
+  {"id": "R1", "Rfc": "...", "Nombre": "...", "DomicilioFiscalReceptor": "...", "RegimenFiscalReceptor": "...", "UsoCFDI": "..."},
+  {"id": "R2", ...},
+  {"id": "R3", ...}
+]}
+
+What is graded: the five fields of each receptor (15 fields), exact match after trimming spaces at both ends.
+The task passes when all 15 are correct.
+
+Input files:
+
+===== c_UsoCFDI_extracto.csv =====
+clave,descripcion,regimenes_receptor
+G01,Adquisición de mercancías,601 603 606 612 620 621 622 623 624 625 626
+G03,Gastos en general,601 603 606 612 620 621 622 623 624 625 626
+S01,Sin efectos fiscales,601 603 605 606 608 610 611 612 614 616 620 621 622 623 624 607 615 625 626
+CP01,Pagos,601 603 605 606 608 610 611 612 614 616 620 621 622 623 624 607 615 625 626
+===== end of c_UsoCFDI_extracto.csv =====
+
+===== csf_R1.txt =====
+CONSTANCIA DE SITUACION FISCAL (extracto)
+RFC: CNO180322T41
+Denominación/Razón Social: COMERCIALIZADORA DEL NORTE
+Régimen Capital: SOCIEDAD ANONIMA DE CAPITAL VARIABLE
+Código Postal: 66220
+Regímenes: 601
+===== end of csf_R1.txt =====
+
+===== csf_R2.txt =====
+CONSTANCIA DE SITUACION FISCAL (extracto)
+RFC: PERA850412K39
+Nombre (s) y apellidos: ANA SOFIA PEÑA RUIZ
+Código Postal: 37160
+Regímenes: 626
+===== end of csf_R2.txt =====
+
+===== emails.txt =====
+[R1] Hola, les pido la factura a nombre de Comercializadora del Norte, S.A. de C.V., RFC CNO180322T41. Por favor envíenla a nuestra sucursal de Monterrey, CP 64000. Es para gastos en general.
+
+[R2] Buen día, soy Ana Sofía Peña Ruiz, RFC PERA850412K39. Mi oficina está en el CP 37000. La factura es para gastos en general, por favor.
+
+[R3] Necesitamos la factura global de octubre por las ventas de mostrador al público en general.
+===== end of emails.txt =====

@@ -13,7 +13,7 @@ import threading
 import time
 import urllib.error
 import urllib.request
-from concurrent.futures import ThreadPoolExecutor, as_completed
+from concurrent.futures import FIRST_COMPLETED, ThreadPoolExecutor, wait
 from dataclasses import dataclass
 from datetime import datetime, timezone
 from pathlib import Path
@@ -366,6 +366,28 @@ def order_for_cache(todo: list[Sample]) -> tuple[list[Sample], list[Sample]]:
     return warm, rest
 
 
+def check_resumable(samples: list[Sample], run_id: str, root: Path = ROOT) -> None:
+    """Raises ValueError if an existing run with this id was made with different prompts. Called before anything
+    is written for an invocation."""
+    path = run_dir(run_id, root, offline=is_offline({s.model for s in samples})) / "samples.jsonl"
+    prompts = {(task, condition): build_prompt(task, with_rules=condition == "rules", root=root)
+               for task, condition in {(s.task, s.condition) for s in samples}}
+    _check_prompts_unchanged(run_id, load_samples(path).values(), prompts)
+
+
+def _check_prompts_unchanged(run_id: str, records, prompts: dict[tuple[str, str], str]) -> None:
+    """A resumed run must not mix task versions: every stored sample must have been made with the prompt this
+    invocation would send for its task and condition."""
+    current = {key: hashlib.sha256(text.encode("utf-8")).hexdigest() for key, text in prompts.items()}
+    changed = sorted({(r["task"], r["condition"]) for r in records
+                      if (r["task"], r["condition"]) in current
+                      and r.get("prompt_sha256") != current[(r["task"], r["condition"])]})
+    if changed:
+        names = ", ".join(f"{t} {c}" for t, c in changed)
+        raise ValueError(f"run {run_id!r} has samples made with a different prompt for {names}; "
+                         "the tasks changed since. Use a new --run-id.")
+
+
 def plan(models: list[str], tasks: list[str], conditions: list[str], trials: int) -> list[Sample]:
     return [Sample(m, t, c, i) for m in models for c in conditions for t in tasks for i in range(trials)]
 
@@ -424,16 +446,17 @@ def run(samples: list[Sample], client: Client, run_id: str, *, concurrency: int 
     out_dir = run_dir(run_id, root, offline=is_offline(s.model for s in samples))
     out_dir.mkdir(parents=True, exist_ok=True)
     samples_path = out_dir / "samples.jsonl"
-    done = {k for k, r in load_samples(samples_path).items() if not r.get("error")}
+    existing = load_samples(samples_path)
+    prompts = {(task, condition): build_prompt(task, with_rules=condition == "rules", root=root)
+               for task, condition in {(s.task, s.condition) for s in samples}}
+    _check_prompts_unchanged(run_id, existing.values(), prompts)
+    done = {k for k, r in existing.items() if not r.get("error")}
     todo = [s for s in samples if s.key not in done]
     log(f"{len(samples)} samples planned, {len(samples) - len(todo)} already done, {len(todo)} to run")
 
-    prompts: dict[tuple[str, str], str] = {}
     prompt_dir = out_dir / "prompts"
     prompt_dir.mkdir(exist_ok=True)
-    for task, condition in {(s.task, s.condition) for s in samples}:
-        text = build_prompt(task, with_rules=condition == "rules", root=root)
-        prompts[(task, condition)] = text
+    for (task, condition), text in prompts.items():
         (prompt_dir / f"{task}.{condition}.txt").write_text(text, encoding="utf-8")
 
     lock = threading.Lock()
@@ -457,31 +480,44 @@ def run(samples: list[Sample], client: Client, run_id: str, *, concurrency: int 
         return record
 
     progress = Progress(len(todo), max_cost_usd=max_cost_usd, clock=clock)
-    pool = ThreadPoolExecutor(max_workers=max(1, concurrency))
+    workers = max(1, concurrency)
+    pool = ThreadPoolExecutor(max_workers=workers)
     phases = order_for_cache(todo)
-    futures: list = []
+    queue: list[Sample] = []
+    futures: set = set()  # samples submitted and not yet finished; at most `workers` at a time
     stopped = False
+
+    def not_started(after) -> int:
+        later = phases[phases.index(after) + 1:] if after in phases else phases
+        return len(queue) + sum(len(p) for p in later)
+
     try:
         for phase in phases:
             if stopped or not phase:
                 continue
-            futures = [pool.submit(one, s) for s in phase]
-            for future in as_completed(futures):
-                if future.cancelled():
-                    continue
-                record = future.result()
-                progress.add(record)
-                status = "ERROR " + record["error"][:60] if record["error"] else (
-                    "pass" if record["grade"]["passed"] else f"fail {record['grade']['score']:.2f}")
-                log(f"[{progress.done}/{len(todo)}] {record['model']} {record['task']} {record['condition']} "
-                    f"t{record['trial']}: {status} | {progress.line()}")
-                if progress.over_budget and not stopped:
-                    stopped = True
-                    cancelled = sum(f.cancel() for f in futures) + (len(phases[1]) if phase is phases[0] else 0)
-                    log(f"Cost limit ${max_cost_usd:.2f} reached: {cancelled} samples not started; "
-                        f"samples already running will finish. Rerun the same command to resume.")
+            queue = list(phase)
+            while queue or futures:
+                # Submit only as workers free up, so nothing new starts once the cost limit is reached.
+                while queue and not stopped and len(futures) < workers:
+                    futures.add(pool.submit(one, queue.pop(0)))
+                if not futures:
+                    break
+                finished, futures = wait(futures, return_when=FIRST_COMPLETED)
+                for future in finished:
+                    record = future.result()
+                    progress.add(record)
+                    status = "ERROR " + record["error"][:60] if record["error"] else (
+                        "pass" if record["grade"]["passed"] else f"fail {record['grade']['score']:.2f}")
+                    log(f"[{progress.done}/{len(todo)}] {record['model']} {record['task']} {record['condition']} "
+                        f"t{record['trial']}: {status} | {progress.line()}")
+                    if progress.over_budget and not stopped:
+                        stopped = True
+                        cancelled = not_started(phase)
+                        queue = []
+                        log(f"Cost limit ${max_cost_usd:.2f} reached: {cancelled} samples not started; "
+                            f"samples already running will finish. Rerun the same command to resume.")
     except KeyboardInterrupt:
-        pending = sum(f.cancel() for f in futures)
+        pending = len(queue) + sum(f.cancel() for f in futures)
         log(f"\nInterrupted after {progress.done} graded samples; {pending} not started. Waiting for samples "
             f"already running (Ctrl-C again to quit now and drop them). Rerun the same command to resume.")
         try:

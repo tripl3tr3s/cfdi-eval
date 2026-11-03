@@ -314,8 +314,8 @@ def test_cost_limit_stops_new_samples_and_resume_finishes(tmp_path):
     lines = []
     run(samples, _PricedClient(), "budget", concurrency=1, root=tmp_path, log=lines.append, max_cost_usd=0.50)
     done = load_samples(tmp_path / "results" / "raw" / "budget" / "samples.jsonl")
-    # 0.30 + 0.30 crosses 0.50; at most `concurrency` samples already running may still finish
-    assert 2 <= len(done) <= 3
+    # 0.30 + 0.30 crosses 0.50; with one worker nothing else has started, so exactly two samples ran
+    assert len(done) == 2
     assert any(line.startswith("Cost limit $0.50 reached") for line in lines)
     run(samples, _PricedClient(), "budget", concurrency=1, root=tmp_path, log=lines.append)
     assert len(load_samples(tmp_path / "results" / "raw" / "budget" / "samples.jsonl")) == 5
@@ -400,3 +400,47 @@ def test_noisy_mock_never_corrupts_only_an_alternative():
     for seed in range(20):
         corrupted = json.loads(_corrupt(reference, random.Random(seed)))
         assert corrupted["drafts"][0]["alternatives"] == reference["drafts"][0]["alternatives"]
+
+
+def test_resume_refuses_samples_made_with_a_different_prompt(sandbox):
+    samples = plan(["mock/reference"], ["T1", "T2"], ["norules"], 1)
+    path = run(samples, MockClient(), "v", root=sandbox, log=lambda *_: None)
+    lines_before = path.read_text()
+    instruction = sandbox / "tasks" / "T2-payment-method-form" / "instruction.txt"
+    instruction.write_text(instruction.read_text() + "\nChanged.\n")
+    with pytest.raises(ValueError, match="T2 norules"):
+        run(plan(["mock/reference"], ["T1", "T2"], ["norules"], 2), MockClient(), "v", root=sandbox, log=lambda *_: None)
+    assert path.read_text() == lines_before  # nothing written, prompts folder untouched
+    assert "Changed." not in (path.parent / "prompts" / "T2.norules.txt").read_text()
+
+
+def test_git_state_is_recorded():
+    from run_eval import git_state
+    state = git_state()
+    assert set(state) == {"git_commit", "git_dirty"}
+    assert state["git_commit"] is None or len(state["git_commit"]) == 40
+
+
+def test_cli_refuses_changed_prompts_without_writing_settings(sandbox, monkeypatch, capsys):
+    import run_eval
+    from cfdi_eval import harness as h
+    monkeypatch.setattr(h, "ROOT", sandbox)
+    run(plan(["mock/reference"], ["T1"], ["norules"], 1), MockClient(), "cli", root=sandbox, log=lambda *_: None)
+    instruction = sandbox / "tasks" / "T1-receptor-identity" / "instruction.txt"
+    instruction.write_text(instruction.read_text() + "\nChanged.\n")
+    monkeypatch.setattr(run_eval, "check_resumable", lambda samples, run_id: h.check_resumable(samples, run_id, sandbox))
+    monkeypatch.setattr(run_eval, "_write_run_config", lambda args: pytest.fail("settings written"))
+    code = run_eval.main(["run", "--models", "mock/reference", "--tasks", "T1", "--conditions", "norules",
+                          "--trials", "1", "--run-id", "cli"])
+    assert code == 2 and "different prompt for T1 norules" in capsys.readouterr().err
+
+
+
+def test_cost_limit_overshoot_is_bounded_by_concurrency(tmp_path):
+    for sub in ("tasks", "rulebook", "reference"):
+        shutil.copytree(ROOT / sub, tmp_path / sub)
+    samples = plan(["fake/model"], ["T1", "T2", "T3"], ["rules"], 10)
+    run(samples, _PricedClient(), "bound", concurrency=3, root=tmp_path, log=lambda _: None, max_cost_usd=0.50)
+    done = load_samples(tmp_path / "results" / "raw" / "bound" / "samples.jsonl")
+    # The limit is crossed by the second finished sample; at most the other two workers' samples were running.
+    assert 2 <= len(done) <= 4
