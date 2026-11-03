@@ -1,0 +1,81 @@
+Apply current Mexican CFDI 4.0, Complemento de Pagos 2.0 and IVA rules.
+
+Task T3: chain of partial payments.
+
+The issuer TECNOLOGIA INDUSTRIAL DEL NORTE issued the two PPD invoices in the input files (MXN) to GRUPO MANUFACTURERO DEL BAJIO.
+The customer then made the three bank transfers in pagos_recibidos.csv, each with a note saying how to apply
+it. The issuer issues one CFDI with Complemento de Pagos 2.0 per payment. No other payments exist. Apply the
+rules and give, for each payment, its Monto and its DoctoRelacionado lines.
+
+Answer format: you may reason first, then give your final answer as one JSON object inside a single ```json code block, with exactly the shape shown below. Amounts may be JSON numbers or strings; codes (RFC, postal codes, catalog keys) must be strings. Where the law allows more than one valid answer, any valid one is accepted.
+
+{"payments": [
+  {"id": "P1", "Monto": 0.00, "documentos": [
+    {"folio": "Serie-Folio of the invoice, e.g. A-0000", "NumParcialidad": 1, "ImpSaldoAnt": 0.00, "ImpPagado": 0.00, "ImpSaldoInsoluto": 0.00}
+  ]},
+  ...
+]}
+
+What is graded: Monto of each payment; for each expected DoctoRelacionado line (matched by folio within its
+payment): NumParcialidad exact, ImpSaldoAnt, ImpPagado and ImpSaldoInsoluto within 0.01. A missing line fails
+all its fields, and the number of lines in each payment is checked. The task passes when every graded field
+is correct.
+
+Input files:
+
+===== factura_A-1201.xml =====
+<?xml version="1.0" encoding="UTF-8"?>
+<cfdi:Comprobante xmlns:cfdi="http://www.sat.gob.mx/cfd/4" xmlns:tfd="http://www.sat.gob.mx/TimbreFiscalDigital" Version="4.0" Serie="A" Folio="1201" Fecha="2026-08-10T10:00:00" FormaPago="99" SubTotal="100000.00" Moneda="MXN" Total="116000.00" TipoDeComprobante="I" Exportacion="01" MetodoPago="PPD" LugarExpedicion="64000">
+  <cfdi:Emisor Rfc="TIN090211JC9" Nombre="TECNOLOGIA INDUSTRIAL DEL NORTE" RegimenFiscal="601" />
+  <cfdi:Receptor Rfc="GMB120507KQ3" Nombre="GRUPO MANUFACTURERO DEL BAJIO" DomicilioFiscalReceptor="37000" RegimenFiscalReceptor="601" UsoCFDI="G03" />
+  <cfdi:Conceptos>
+    <cfdi:Concepto ClaveProdServ="72154000" Cantidad="1" ClaveUnidad="E48" Descripcion="Mantenimiento preventivo de linea de produccion" ValorUnitario="100000.00" Importe="100000.00" ObjetoImp="02">
+      <cfdi:Impuestos>
+        <cfdi:Traslados>
+          <cfdi:Traslado Base="100000.00" Impuesto="002" TipoFactor="Tasa" TasaOCuota="0.160000" Importe="16000.00" />
+        </cfdi:Traslados>
+      </cfdi:Impuestos>
+    </cfdi:Concepto>
+  </cfdi:Conceptos>
+  <cfdi:Impuestos TotalImpuestosTrasladados="16000.00">
+    <cfdi:Traslados>
+      <cfdi:Traslado Base="100000.00" Impuesto="002" TipoFactor="Tasa" TasaOCuota="0.160000" Importe="16000.00" />
+    </cfdi:Traslados>
+  </cfdi:Impuestos>
+  <cfdi:Complemento>
+    <tfd:TimbreFiscalDigital Version="1.1" UUID="7CF6DA66-36E1-5C77-80EB-3047C70F83FD" FechaTimbrado="2026-08-10T10:00:00" NoCertificadoSAT="00000000000000000000" SelloCFD="SYNTHETIC" SelloSAT="SYNTHETIC" RfcProvCertif="SPR190613I52" />
+  </cfdi:Complemento>
+</cfdi:Comprobante>
+===== end of factura_A-1201.xml =====
+
+===== factura_A-1214.xml =====
+<?xml version="1.0" encoding="UTF-8"?>
+<cfdi:Comprobante xmlns:cfdi="http://www.sat.gob.mx/cfd/4" xmlns:tfd="http://www.sat.gob.mx/TimbreFiscalDigital" Version="4.0" Serie="A" Folio="1214" Fecha="2026-08-20T10:00:00" FormaPago="99" SubTotal="20000.00" Moneda="MXN" Total="23200.00" TipoDeComprobante="I" Exportacion="01" MetodoPago="PPD" LugarExpedicion="64000">
+  <cfdi:Emisor Rfc="TIN090211JC9" Nombre="TECNOLOGIA INDUSTRIAL DEL NORTE" RegimenFiscal="601" />
+  <cfdi:Receptor Rfc="GMB120507KQ3" Nombre="GRUPO MANUFACTURERO DEL BAJIO" DomicilioFiscalReceptor="37000" RegimenFiscalReceptor="601" UsoCFDI="G03" />
+  <cfdi:Conceptos>
+    <cfdi:Concepto ClaveProdServ="72154000" Cantidad="1" ClaveUnidad="E48" Descripcion="Refacciones y ajuste de banda transportadora" ValorUnitario="20000.00" Importe="20000.00" ObjetoImp="02">
+      <cfdi:Impuestos>
+        <cfdi:Traslados>
+          <cfdi:Traslado Base="20000.00" Impuesto="002" TipoFactor="Tasa" TasaOCuota="0.160000" Importe="3200.00" />
+        </cfdi:Traslados>
+      </cfdi:Impuestos>
+    </cfdi:Concepto>
+  </cfdi:Conceptos>
+  <cfdi:Impuestos TotalImpuestosTrasladados="3200.00">
+    <cfdi:Traslados>
+      <cfdi:Traslado Base="20000.00" Impuesto="002" TipoFactor="Tasa" TasaOCuota="0.160000" Importe="3200.00" />
+    </cfdi:Traslados>
+  </cfdi:Impuestos>
+  <cfdi:Complemento>
+    <tfd:TimbreFiscalDigital Version="1.1" UUID="C2313725-26EA-5E1F-9DF2-EA528D15B0FD" FechaTimbrado="2026-08-20T10:00:00" NoCertificadoSAT="00000000000000000000" SelloCFD="SYNTHETIC" SelloSAT="SYNTHETIC" RfcProvCertif="SPR190613I52" />
+  </cfdi:Complemento>
+</cfdi:Comprobante>
+===== end of factura_A-1214.xml =====
+
+===== pagos_recibidos.csv =====
+id,fecha,monto_mxn,forma,nota_del_cliente
+P1,2026-09-05,40000.00,03 transferencia,"Payment on A-1201"
+P2,2026-10-02,52000.00,03 transferencia,"Settle A-1214 in full, the rest goes to A-1201"
+P3,2026-10-30,47200.00,03 transferencia,"Final payment A-1201"
+===== end of pagos_recibidos.csv =====

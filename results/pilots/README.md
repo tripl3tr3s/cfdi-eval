@@ -15,6 +15,7 @@ Each run folder keeps the exact prompts that were sent (`prompts/`) and the run 
 | `pilot-2` | `0691e94` | original | Sonnet 5.5 and Haiku 5.5, effort high | rules, norules | 2 | 100% and 100% | 86% and 64% | $0.91 |
 | `recheck-1` | `5fa5f84` | hardened T2, T4, T6; old instructions and graders | Opus 5.5, Sonnet 5.5, Haiku 5.5 on T2, T4, T6 only, effort high, 32,000 max tokens | rules, norules | 2 | 100%, 100%, 100% | 100%, 67%, 33% | $1.44 |
 | `openrouter-smoke` | `139bde0` | current | GPT-6.1 Sol, Gemini 4 Argon, Grok 4.7, DeepSeek V4 Pro 0813 on T1 only, effort high | norules | 1 | not run | 100%, 100%, 100%, 0% | $0.12 |
+| `frontier-pilot-1` | `139bde0` | current | Opus 5.5, GPT-6.1 Sol, Gemini 4 Argon, Grok 4.7, DeepSeek V4 Pro 0813, effort high, 32,000 max tokens | norules | 1 | not run | 100%, 100%, 86%, 100%, 57% | $2.93 |
 
 What they showed:
 
@@ -24,3 +25,4 @@ What they showed:
 - Failures without the rulebook were first all judged model errors against the task specs. One was not: Haiku's T2 answer of PPD / 99 for a cheque due in the month of issue (`pilot-2`, and again in `recheck-1`) declines the same-month option, which the law allows. It was a grader false fail, found once the no-rulebook condition became the main score.
 - `recheck-1`: the hardened T2, T4 and T6 still gave 100% for every model with the rulebook. This led to making the no-rulebook condition the main score. Regraded with the current graders, Haiku's two T2 failures without the rulebook pass: both declined the same-month option, which is legal. That is why graders now accept every legally valid answer.
 - `openrouter-smoke`: one request per OpenRouter model to check the harness end to end before spending more. All four answered without API errors or cut-off answers; DeepSeek's one wrong field (postal code 00000 for the global invoice receiver) is a model error.
+- `frontier-pilot-1`: one try per task, so a screen, not a ranking. Opus, GPT-6.1 Sol and Grok 4.7 passed all seven tasks without the rulebook. Two answers were cut off at the 32,000-token limit with no answer written (Gemini T2, DeepSeek T6: all tokens spent reasoning); they score as fails but are not wrong answers. DeepSeek's two wrong answers are model errors: the global invoice postal code (T1) and EquivalenciaDR inverted to 18 (T5), the trap the task was built for. GPT-6.1 Sol used about a tenth of the output tokens of the others (cost $0.13 for seven tasks against $0.59 to $0.83).

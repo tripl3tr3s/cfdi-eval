@@ -1,0 +1,5 @@
+model,task,condition,trial,kind,detail
+google/gemini-4-argon,T2,norules,0,parse_error,no JSON answer object with key 'drafts' found
+deepseek/deepseek-v4-pro-0813,T1,norules,0,wrong,"R3.DomicilioFiscalReceptor expected ""06700"" got ""00000"""
+deepseek/deepseek-v4-pro-0813,T5,norules,0,wrong,"EquivalenciaDR expected 0.0555555556 (+/- 0.0000000001) got ""18.0000000000"""
+deepseek/deepseek-v4-pro-0813,T6,norules,0,parse_error,no JSON answer object with key 'situations' found
