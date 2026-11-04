@@ -246,11 +246,25 @@ def test_anthropic_request_sends_no_sampling_params_and_effort_only_when_set():
     params = fake.calls[0]
     assert params["messages"] == [{"role": "user", "content": "PROMPT"}]
     assert params["cache_control"] == {"type": "ephemeral", "ttl": "1h"}
-    for absent in ("temperature", "top_p", "top_k", "thinking", "output_config", "fallbacks", "betas"):
+    for absent in ("temperature", "top_p", "top_k", "output_config", "fallbacks", "betas"):
         assert absent not in params
+    # thinking stays adaptive (as by default); only its summary is made visible for the transcripts
+    assert params["thinking"] == {"type": "adaptive", "display": "summarized"}
     client, fake = _anthropic_client(_message([]), reasoning_effort="xhigh")
     client.complete(Sample("claude-opus-5-5", "T1", "rules", 0), "PROMPT")
     assert fake.calls[0]["output_config"] == {"effort": "xhigh"}
+
+
+def test_reasoning_is_kept_for_transcripts():
+    blocks = [SimpleNamespace(type="thinking", thinking="Check the rate."), SimpleNamespace(type="text", text="{}")]
+    assert parse_anthropic(_message(blocks), "claude-opus-5-5", 0.0).reasoning == "Check the rate."
+    assert parse_anthropic(_message([SimpleNamespace(type="thinking", thinking="")]), "claude-opus-5-5", 0.0).reasoning is None
+    from cfdi_eval import harness
+    payload = {"choices": [{"message": {"content": "{}", "reasoning": "Step 1."}, "finish_reason": "stop"}], "usage": {}}
+    assert harness._parse_openrouter(payload, 0.0).reasoning == "Step 1."
+    payload["choices"][0]["message"] = {"content": "{}", "reasoning_details": [
+        {"type": "reasoning.summary", "summary": "Summary."}, {"type": "reasoning.encrypted", "data": "xx"}]}
+    assert harness._parse_openrouter(payload, 0.0).reasoning == "Summary."
 
 
 def test_anthropic_refusal_is_graded_not_an_error():
@@ -459,3 +473,33 @@ def test_cost_limit_overshoot_is_bounded_by_concurrency(tmp_path):
     done = load_samples(tmp_path / "results" / "raw" / "bound" / "samples.jsonl")
     # The limit is crossed by the second finished sample; at most the other two workers' samples were running.
     assert 2 <= len(done) <= 4
+
+
+def test_summary_reports_each_tier(sandbox):
+    samples = plan(["mock/reference"], ["T1", "T2", "T8", "T10"], ["norules"], 1)
+    path = run(samples, MockClient(), "tiers", root=sandbox, log=lambda *_: None)
+    summary = summarize("tiers", root=sandbox)
+    tiers = {(t["tier"], t["tasks"], t["mean_pass_rate"]) for t in summary["by_tier"]}
+    assert tiers == {("baseline", 2, 1.0), ("frontier", 2, 1.0)}
+    assert {c["task"]: c["tier"] for c in summary["per_task"]} == {"T1": "baseline", "T2": "baseline",
+                                                                  "T8": "frontier", "T10": "frontier"}
+    assert "## By tier" in (path.parent / "summary.md").read_text()
+
+
+def test_report_writes_transcripts_charts_and_selection(sandbox):
+    from cfdi_eval.report import select_transcripts
+    samples = plan(["mock/noisy"], ["T1", "T8"], ["norules"], 3)
+    path = run(samples, MockClient(), "rep", root=sandbox, log=lambda *_: None)
+    summarize("rep", root=sandbox)  # the CLI does this after every run, resumed or not
+    out = path.parent
+    assert (out / "pass_rate.svg").read_text().startswith("<svg") and (out / "per_task.svg").exists()
+    files = sorted(p.name for p in (out / "transcripts" / "mock_noisy").iterdir())
+    assert files == [f"{t}.norules.t{i}.md" for t in ("T1", "T8") for i in range(3)]
+    text = (out / "transcripts" / "mock_noisy" / "T1.norules.t0.md").read_text()
+    assert "Mock reasoning summary for T1." in text and "## Response (verbatim)" in text
+    assert "![Pass rate" in (out / "summary.md").read_text()
+    picked = select_transcripts("rep", sandbox)
+    index = (picked / "README.md").read_text()
+    assert index.count("| mock/noisy | norules |") == 2
+    copied = next((picked / "mock_noisy").iterdir()).read_text()
+    assert "results/offline/rep/prompts/" in copied  # prompt link points back to the run folder

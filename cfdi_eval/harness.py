@@ -51,6 +51,7 @@ class Completion:
     finish_reason: str | None
     provider: str | None
     error: str | None = None
+    reasoning: str | None = None  # the model's reasoning as the provider returns it (a summary for Claude)
 
 
 class Client(Protocol):
@@ -151,6 +152,9 @@ class AnthropicClient:
         }
         if self.reasoning_effort:
             params["output_config"] = {"effort": self.reasoning_effort}
+        # Adaptive thinking is always on for current Claude models; "summarized" only makes its summary visible
+        # (the default "omitted" returns empty thinking text). It does not change how the model thinks.
+        params["thinking"] = {"type": "adaptive", "display": "summarized"}
         return params
 
     def complete(self, sample: Sample, prompt: str) -> Completion:
@@ -171,6 +175,8 @@ class AnthropicClient:
 
 def parse_anthropic(message, requested_model: str, latency_s: float) -> Completion:
     text = "".join(block.text for block in message.content if getattr(block, "type", None) == "text")
+    thinking = "\n\n".join(getattr(block, "thinking", "") or "" for block in message.content
+                             if getattr(block, "type", None) == "thinking").strip()
     raw = message.usage
     usage = {k: getattr(raw, k, None) or 0 for k in
              ("input_tokens", "output_tokens", "cache_read_input_tokens", "cache_creation_input_tokens")}
@@ -185,7 +191,7 @@ def parse_anthropic(message, requested_model: str, latency_s: float) -> Completi
     usage["cache_write_5m_tokens"], usage["cache_write_1h_tokens"] = write_5m, write_1h
     usage["resolved_model"] = getattr(message, "model", None) or requested_model
     return Completion(text=text, usage=usage, cost_usd=anthropic_cost(requested_model, usage), latency_s=latency_s,
-                      finish_reason=message.stop_reason, provider="anthropic")
+                      finish_reason=message.stop_reason, provider="anthropic", reasoning=thinking or None)
 
 
 def provider_of(model: str) -> str:
@@ -264,12 +270,28 @@ def _parse_openrouter(payload: dict, latency_s: float) -> Completion:
         text=message.get("content") or "",
         usage={k: usage.get(k) for k in ("prompt_tokens", "completion_tokens", "total_tokens") if k in usage}
         | ({"reasoning_tokens": usage["completion_tokens_details"].get("reasoning_tokens")}
-           if isinstance(usage.get("completion_tokens_details"), dict) else {}),
+           if isinstance(usage.get("completion_tokens_details"), dict) else {})
+        | ({"resolved_model": payload["model"]} if isinstance(payload.get("model"), str) else {}),
         cost_usd=float(cost) if isinstance(cost, (int, float)) else None,
         latency_s=latency_s,
         finish_reason=choices[0].get("finish_reason"),
         provider=payload.get("provider"),
+        reasoning=_openrouter_reasoning(message),
     )
+
+
+def _openrouter_reasoning(message: dict) -> str | None:
+    """OpenRouter returns reasoning as `reasoning` (text) and/or `reasoning_details` (text or summary entries);
+    encrypted entries have no readable text and are skipped."""
+    if isinstance(message.get("reasoning"), str) and message["reasoning"].strip():
+        return message["reasoning"].strip()
+    parts = []
+    for detail in message.get("reasoning_details") or []:
+        if isinstance(detail, dict):
+            piece = detail.get("text") or detail.get("summary")
+            if isinstance(piece, str) and piece.strip():
+                parts.append(piece.strip())
+    return "\n\n".join(parts) or None
 
 
 def list_openrouter_models(filter_text: str = "") -> list[dict]:
@@ -298,7 +320,7 @@ class MockClient:
         response = f"Mock reasoning for {sample.task}.\n\n```json\n{text}\n```\n"
         tokens = len(prompt) // 4
         return Completion(response, {"prompt_tokens": tokens, "completion_tokens": len(response) // 4}, 0.0, 0.0,
-                          "stop", "mock")
+                          "stop", "mock", reasoning=f"Mock reasoning summary for {sample.task}.")
 
 
 def _corrupt(reference: dict, rng: random.Random) -> str:
@@ -483,7 +505,7 @@ def run(samples: list[Sample], client: Client, run_id: str, *, concurrency: int 
             "condition": sample.condition, "trial": sample.trial,
             "timestamp": datetime.now(timezone.utc).isoformat(timespec="seconds"),
             "prompt_sha256": hashlib.sha256(prompt.encode("utf-8")).hexdigest(),
-            "response": completion.text, "usage": completion.usage, "cost_usd": completion.cost_usd,
+            "response": completion.text, "reasoning": completion.reasoning, "usage": completion.usage, "cost_usd": completion.cost_usd,
             "latency_s": round(completion.latency_s, 2), "finish_reason": completion.finish_reason,
             "provider": completion.provider, "error": completion.error,
             **({"settings": settings} if settings is not None else {}),

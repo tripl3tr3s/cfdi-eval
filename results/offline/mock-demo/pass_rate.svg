@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="730" height="290" viewBox="0 0 730 290" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="12" role="img" aria-label="Run mock-demo: pass rate, mean over tasks, 95% interval">
+<style>.s{fill:#fcfcfb}.t{fill:#0b0b0b}.m{fill:#52514e}.g{stroke:#e4e3df}.b{fill:#2a78d6}.w{stroke:#52514e}@media (prefers-color-scheme: dark){.s{fill:#1a1a19}.t{fill:#f0efec}.m{fill:#c3c2b7}.g{stroke:#3a3a37}.b{fill:#3987e5}.w{stroke:#c3c2b7}}</style>
+<rect class="s" width="730" height="290"/>
+<text class="t" x="16" y="22" font-size="14" font-weight="600">Run mock-demo: pass rate, mean over tasks, 95% interval</text>
+<line class="g" x1="300.0" y1="42" x2="300.0" y2="256"/>
+<text class="m" x="300.0" y="272" text-anchor="middle">0%</text>
+<line class="g" x1="390.0" y1="42" x2="390.0" y2="256"/>
+<text class="m" x="390.0" y="272" text-anchor="middle">25%</text>
+<line class="g" x1="480.0" y1="42" x2="480.0" y2="256"/>
+<text class="m" x="480.0" y="272" text-anchor="middle">50%</text>
+<line class="g" x1="570.0" y1="42" x2="570.0" y2="256"/>
+<text class="m" x="570.0" y="272" text-anchor="middle">75%</text>
+<line class="g" x1="660.0" y1="42" x2="660.0" y2="256"/>
+<text class="m" x="660.0" y="272" text-anchor="middle">100%</text>
+<text class="t" x="290" y="65.0" text-anchor="end">mock/noisy · norules · baseline</text>
+<g><title>mock/noisy · norules · baseline: 69% (95% CI 54% to 83%)</title><rect x="300" y="55.0" width="246.9" height="12" rx="2" class="b"/><rect x="300" y="48" width="360" height="26" fill="transparent"/></g>
+<line class="w" stroke-width="2" x1="495.4" y1="61.0" x2="598.3" y2="61.0"/>
+<line class="w" stroke-width="2" x1="495.4" y1="56.0" x2="495.4" y2="66.0"/>
+<line class="w" stroke-width="2" x1="598.3" y1="56.0" x2="598.3" y2="66.0"/>
+<text class="t" x="670.0" y="65.0">69%</text>
+<text class="t" x="290" y="91.0" text-anchor="end">mock/noisy · norules · frontier</text>
+<g><title>mock/noisy · norules · frontier: 60% (95% CI 48% to 72%)</title><rect x="300" y="81.0" width="216.0" height="12" rx="2" class="b"/><rect x="300" y="74" width="360" height="26" fill="transparent"/></g>
+<line class="w" stroke-width="2" x1="472.8" y1="87.0" x2="559.2" y2="87.0"/>
+<line class="w" stroke-width="2" x1="472.8" y1="82.0" x2="472.8" y2="92.0"/>
+<line class="w" stroke-width="2" x1="559.2" y1="82.0" x2="559.2" y2="92.0"/>
+<text class="t" x="670.0" y="91.0">60%</text>
+<text class="t" x="290" y="117.0" text-anchor="end">mock/noisy · rules · baseline</text>
+<g><title>mock/noisy · rules · baseline: 51% (95% CI 31% to 74%)</title><rect x="300" y="107.0" width="185.1" height="12" rx="2" class="b"/><rect x="300" y="100" width="360" height="26" fill="transparent"/></g>
+<line class="w" stroke-width="2" x1="413.1" y1="113.0" x2="567.4" y2="113.0"/>
+<line class="w" stroke-width="2" x1="413.1" y1="108.0" x2="413.1" y2="118.0"/>
+<line class="w" stroke-width="2" x1="567.4" y1="108.0" x2="567.4" y2="118.0"/>
+<text class="t" x="670.0" y="117.0">51%</text>
+<text class="t" x="290" y="143.0" text-anchor="end">mock/noisy · rules · frontier</text>
+<g><title>mock/noisy · rules · frontier: 76% (95% CI 56% to 96%)</title><rect x="300" y="133.0" width="273.6" height="12" rx="2" class="b"/><rect x="300" y="126" width="360" height="26" fill="transparent"/></g>
+<line class="w" stroke-width="2" x1="501.6" y1="139.0" x2="645.6" y2="139.0"/>
+<line class="w" stroke-width="2" x1="501.6" y1="134.0" x2="501.6" y2="144.0"/>
+<line class="w" stroke-width="2" x1="645.6" y1="134.0" x2="645.6" y2="144.0"/>
+<text class="t" x="670.0" y="143.0">76%</text>
+<text class="t" x="290" y="169.0" text-anchor="end">mock/reference · norules · baseline</text>
+<g><title>mock/reference · norules · baseline: 100% (95% CI 100% to 100%)</title><rect x="300" y="159.0" width="360.0" height="12" rx="2" class="b"/><rect x="300" y="152" width="360" height="26" fill="transparent"/></g>
+<line class="w" stroke-width="2" x1="660.0" y1="165.0" x2="660.0" y2="165.0"/>
+<line class="w" stroke-width="2" x1="660.0" y1="160.0" x2="660.0" y2="170.0"/>
+<line class="w" stroke-width="2" x1="660.0" y1="160.0" x2="660.0" y2="170.0"/>
+<text class="t" x="670.0" y="169.0">100%</text>
+<text class="t" x="290" y="195.0" text-anchor="end">mock/reference · norules · frontier</text>
+<g><title>mock/reference · norules · frontier: 100% (95% CI 100% to 100%)</title><rect x="300" y="185.0" width="360.0" height="12" rx="2" class="b"/><rect x="300" y="178" width="360" height="26" fill="transparent"/></g>
+<line class="w" stroke-width="2" x1="660.0" y1="191.0" x2="660.0" y2="191.0"/>
+<line class="w" stroke-width="2" x1="660.0" y1="186.0" x2="660.0" y2="196.0"/>
+<line class="w" stroke-width="2" x1="660.0" y1="186.0" x2="660.0" y2="196.0"/>
+<text class="t" x="670.0" y="195.0">100%</text>
+<text class="t" x="290" y="221.0" text-anchor="end">mock/reference · rules · baseline</text>
+<g><title>mock/reference · rules · baseline: 100% (95% CI 100% to 100%)</title><rect x="300" y="211.0" width="360.0" height="12" rx="2" class="b"/><rect x="300" y="204" width="360" height="26" fill="transparent"/></g>
+<line class="w" stroke-width="2" x1="660.0" y1="217.0" x2="660.0" y2="217.0"/>
+<line class="w" stroke-width="2" x1="660.0" y1="212.0" x2="660.0" y2="222.0"/>
+<line class="w" stroke-width="2" x1="660.0" y1="212.0" x2="660.0" y2="222.0"/>
+<text class="t" x="670.0" y="221.0">100%</text>
+<text class="t" x="290" y="247.0" text-anchor="end">mock/reference · rules · frontier</text>
+<g><title>mock/reference · rules · frontier: 100% (95% CI 100% to 100%)</title><rect x="300" y="237.0" width="360.0" height="12" rx="2" class="b"/><rect x="300" y="230" width="360" height="26" fill="transparent"/></g>
+<line class="w" stroke-width="2" x1="660.0" y1="243.0" x2="660.0" y2="243.0"/>
+<line class="w" stroke-width="2" x1="660.0" y1="238.0" x2="660.0" y2="248.0"/>
+<line class="w" stroke-width="2" x1="660.0" y1="238.0" x2="660.0" y2="248.0"/>
+<text class="t" x="670.0" y="247.0">100%</text>
+</svg>

@@ -1,0 +1,78 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="968" height="236" viewBox="0 0 968 236" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="12" role="img" aria-label="Run mock-demo: trials passed per task">
+<style>.s{fill:#fcfcfb}.t{fill:#0b0b0b}.m{fill:#52514e}.g{stroke:#e4e3df}.b{fill:#2a78d6}.w{stroke:#52514e}@media (prefers-color-scheme: dark){.s{fill:#1a1a19}.t{fill:#f0efec}.m{fill:#c3c2b7}.g{stroke:#3a3a37}.b{fill:#3987e5}.w{stroke:#c3c2b7}}</style>
+<rect class="s" width="968" height="236"/>
+<text class="t" x="16" y="22" font-size="14" font-weight="600">Run mock-demo: trials passed per task</text>
+<text class="m" x="327.0" y="54" text-anchor="middle">T1</text>
+<text class="m" x="381.0" y="54" text-anchor="middle">T2</text>
+<text class="m" x="435.0" y="54" text-anchor="middle">T3</text>
+<text class="m" x="489.0" y="54" text-anchor="middle">T4</text>
+<text class="m" x="543.0" y="54" text-anchor="middle">T5</text>
+<text class="m" x="597.0" y="54" text-anchor="middle">T6</text>
+<text class="m" x="651.0" y="54" text-anchor="middle">T7</text>
+<text class="m" x="705.0" y="54" text-anchor="middle">T8</text>
+<text class="m" x="759.0" y="54" text-anchor="middle">T9</text>
+<text class="m" x="813.0" y="54" text-anchor="middle">T10</text>
+<text class="m" x="867.0" y="54" text-anchor="middle">T11</text>
+<text class="m" x="921.0" y="54" text-anchor="middle">T12</text>
+<text class="t" x="290" y="83.0" text-anchor="end">mock/noisy · norules</text>
+<g><title>mock/noisy · norules · T1: 3 of 5 passed (60%)</title><rect x="301" y="65" width="52" height="28" rx="2" fill="#256abf"/><text x="327.0" y="83.0" text-anchor="middle" fill="#ffffff">3/5</text></g>
+<g><title>mock/noisy · norules · T2: 2 of 5 passed (40%)</title><rect x="355" y="65" width="52" height="28" rx="2" fill="#6da7ec"/><text x="381.0" y="83.0" text-anchor="middle" fill="#0b0b0b">2/5</text></g>
+<g><title>mock/noisy · norules · T3: 3 of 5 passed (60%)</title><rect x="409" y="65" width="52" height="28" rx="2" fill="#256abf"/><text x="435.0" y="83.0" text-anchor="middle" fill="#ffffff">3/5</text></g>
+<g><title>mock/noisy · norules · T4: 4 of 5 passed (80%)</title><rect x="463" y="65" width="52" height="28" rx="2" fill="#184f95"/><text x="489.0" y="83.0" text-anchor="middle" fill="#ffffff">4/5</text></g>
+<g><title>mock/noisy · norules · T5: 3 of 5 passed (60%)</title><rect x="517" y="65" width="52" height="28" rx="2" fill="#256abf"/><text x="543.0" y="83.0" text-anchor="middle" fill="#ffffff">3/5</text></g>
+<g><title>mock/noisy · norules · T6: 5 of 5 passed (100%)</title><rect x="571" y="65" width="52" height="28" rx="2" fill="#0d366b"/><text x="597.0" y="83.0" text-anchor="middle" fill="#ffffff">5/5</text></g>
+<g><title>mock/noisy · norules · T7: 4 of 5 passed (80%)</title><rect x="625" y="65" width="52" height="28" rx="2" fill="#184f95"/><text x="651.0" y="83.0" text-anchor="middle" fill="#ffffff">4/5</text></g>
+<g><title>mock/noisy · norules · T8: 2 of 5 passed (40%)</title><rect x="679" y="65" width="52" height="28" rx="2" fill="#6da7ec"/><text x="705.0" y="83.0" text-anchor="middle" fill="#0b0b0b">2/5</text></g>
+<g><title>mock/noisy · norules · T9: 3 of 5 passed (60%)</title><rect x="733" y="65" width="52" height="28" rx="2" fill="#256abf"/><text x="759.0" y="83.0" text-anchor="middle" fill="#ffffff">3/5</text></g>
+<g><title>mock/noisy · norules · T10: 3 of 5 passed (60%)</title><rect x="787" y="65" width="52" height="28" rx="2" fill="#256abf"/><text x="813.0" y="83.0" text-anchor="middle" fill="#ffffff">3/5</text></g>
+<g><title>mock/noisy · norules · T11: 3 of 5 passed (60%)</title><rect x="841" y="65" width="52" height="28" rx="2" fill="#256abf"/><text x="867.0" y="83.0" text-anchor="middle" fill="#ffffff">3/5</text></g>
+<g><title>mock/noisy · norules · T12: 4 of 5 passed (80%)</title><rect x="895" y="65" width="52" height="28" rx="2" fill="#184f95"/><text x="921.0" y="83.0" text-anchor="middle" fill="#ffffff">4/5</text></g>
+<text class="t" x="290" y="113.0" text-anchor="end">mock/noisy · rules</text>
+<g><title>mock/noisy · rules · T1: 1 of 5 passed (20%)</title><rect x="301" y="95" width="52" height="28" rx="2" fill="#9ec5f4"/><text x="327.0" y="113.0" text-anchor="middle" fill="#0b0b0b">1/5</text></g>
+<g><title>mock/noisy · rules · T2: 3 of 5 passed (60%)</title><rect x="355" y="95" width="52" height="28" rx="2" fill="#256abf"/><text x="381.0" y="113.0" text-anchor="middle" fill="#ffffff">3/5</text></g>
+<g><title>mock/noisy · rules · T3: 2 of 5 passed (40%)</title><rect x="409" y="95" width="52" height="28" rx="2" fill="#6da7ec"/><text x="435.0" y="113.0" text-anchor="middle" fill="#0b0b0b">2/5</text></g>
+<g><title>mock/noisy · rules · T4: 1 of 5 passed (20%)</title><rect x="463" y="95" width="52" height="28" rx="2" fill="#9ec5f4"/><text x="489.0" y="113.0" text-anchor="middle" fill="#0b0b0b">1/5</text></g>
+<g><title>mock/noisy · rules · T5: 2 of 5 passed (40%)</title><rect x="517" y="95" width="52" height="28" rx="2" fill="#6da7ec"/><text x="543.0" y="113.0" text-anchor="middle" fill="#0b0b0b">2/5</text></g>
+<g><title>mock/noisy · rules · T6: 4 of 5 passed (80%)</title><rect x="571" y="95" width="52" height="28" rx="2" fill="#184f95"/><text x="597.0" y="113.0" text-anchor="middle" fill="#ffffff">4/5</text></g>
+<g><title>mock/noisy · rules · T7: 5 of 5 passed (100%)</title><rect x="625" y="95" width="52" height="28" rx="2" fill="#0d366b"/><text x="651.0" y="113.0" text-anchor="middle" fill="#ffffff">5/5</text></g>
+<g><title>mock/noisy · rules · T8: 3 of 5 passed (60%)</title><rect x="679" y="95" width="52" height="28" rx="2" fill="#256abf"/><text x="705.0" y="113.0" text-anchor="middle" fill="#ffffff">3/5</text></g>
+<g><title>mock/noisy · rules · T9: 2 of 5 passed (40%)</title><rect x="733" y="95" width="52" height="28" rx="2" fill="#6da7ec"/><text x="759.0" y="113.0" text-anchor="middle" fill="#0b0b0b">2/5</text></g>
+<g><title>mock/noisy · rules · T10: 5 of 5 passed (100%)</title><rect x="787" y="95" width="52" height="28" rx="2" fill="#0d366b"/><text x="813.0" y="113.0" text-anchor="middle" fill="#ffffff">5/5</text></g>
+<g><title>mock/noisy · rules · T11: 4 of 5 passed (80%)</title><rect x="841" y="95" width="52" height="28" rx="2" fill="#184f95"/><text x="867.0" y="113.0" text-anchor="middle" fill="#ffffff">4/5</text></g>
+<g><title>mock/noisy · rules · T12: 5 of 5 passed (100%)</title><rect x="895" y="95" width="52" height="28" rx="2" fill="#0d366b"/><text x="921.0" y="113.0" text-anchor="middle" fill="#ffffff">5/5</text></g>
+<text class="t" x="290" y="143.0" text-anchor="end">mock/reference · norules</text>
+<g><title>mock/reference · norules · T1: 5 of 5 passed (100%)</title><rect x="301" y="125" width="52" height="28" rx="2" fill="#0d366b"/><text x="327.0" y="143.0" text-anchor="middle" fill="#ffffff">5/5</text></g>
+<g><title>mock/reference · norules · T2: 5 of 5 passed (100%)</title><rect x="355" y="125" width="52" height="28" rx="2" fill="#0d366b"/><text x="381.0" y="143.0" text-anchor="middle" fill="#ffffff">5/5</text></g>
+<g><title>mock/reference · norules · T3: 5 of 5 passed (100%)</title><rect x="409" y="125" width="52" height="28" rx="2" fill="#0d366b"/><text x="435.0" y="143.0" text-anchor="middle" fill="#ffffff">5/5</text></g>
+<g><title>mock/reference · norules · T4: 5 of 5 passed (100%)</title><rect x="463" y="125" width="52" height="28" rx="2" fill="#0d366b"/><text x="489.0" y="143.0" text-anchor="middle" fill="#ffffff">5/5</text></g>
+<g><title>mock/reference · norules · T5: 5 of 5 passed (100%)</title><rect x="517" y="125" width="52" height="28" rx="2" fill="#0d366b"/><text x="543.0" y="143.0" text-anchor="middle" fill="#ffffff">5/5</text></g>
+<g><title>mock/reference · norules · T6: 5 of 5 passed (100%)</title><rect x="571" y="125" width="52" height="28" rx="2" fill="#0d366b"/><text x="597.0" y="143.0" text-anchor="middle" fill="#ffffff">5/5</text></g>
+<g><title>mock/reference · norules · T7: 5 of 5 passed (100%)</title><rect x="625" y="125" width="52" height="28" rx="2" fill="#0d366b"/><text x="651.0" y="143.0" text-anchor="middle" fill="#ffffff">5/5</text></g>
+<g><title>mock/reference · norules · T8: 5 of 5 passed (100%)</title><rect x="679" y="125" width="52" height="28" rx="2" fill="#0d366b"/><text x="705.0" y="143.0" text-anchor="middle" fill="#ffffff">5/5</text></g>
+<g><title>mock/reference · norules · T9: 5 of 5 passed (100%)</title><rect x="733" y="125" width="52" height="28" rx="2" fill="#0d366b"/><text x="759.0" y="143.0" text-anchor="middle" fill="#ffffff">5/5</text></g>
+<g><title>mock/reference · norules · T10: 5 of 5 passed (100%)</title><rect x="787" y="125" width="52" height="28" rx="2" fill="#0d366b"/><text x="813.0" y="143.0" text-anchor="middle" fill="#ffffff">5/5</text></g>
+<g><title>mock/reference · norules · T11: 5 of 5 passed (100%)</title><rect x="841" y="125" width="52" height="28" rx="2" fill="#0d366b"/><text x="867.0" y="143.0" text-anchor="middle" fill="#ffffff">5/5</text></g>
+<g><title>mock/reference · norules · T12: 5 of 5 passed (100%)</title><rect x="895" y="125" width="52" height="28" rx="2" fill="#0d366b"/><text x="921.0" y="143.0" text-anchor="middle" fill="#ffffff">5/5</text></g>
+<text class="t" x="290" y="173.0" text-anchor="end">mock/reference · rules</text>
+<g><title>mock/reference · rules · T1: 5 of 5 passed (100%)</title><rect x="301" y="155" width="52" height="28" rx="2" fill="#0d366b"/><text x="327.0" y="173.0" text-anchor="middle" fill="#ffffff">5/5</text></g>
+<g><title>mock/reference · rules · T2: 5 of 5 passed (100%)</title><rect x="355" y="155" width="52" height="28" rx="2" fill="#0d366b"/><text x="381.0" y="173.0" text-anchor="middle" fill="#ffffff">5/5</text></g>
+<g><title>mock/reference · rules · T3: 5 of 5 passed (100%)</title><rect x="409" y="155" width="52" height="28" rx="2" fill="#0d366b"/><text x="435.0" y="173.0" text-anchor="middle" fill="#ffffff">5/5</text></g>
+<g><title>mock/reference · rules · T4: 5 of 5 passed (100%)</title><rect x="463" y="155" width="52" height="28" rx="2" fill="#0d366b"/><text x="489.0" y="173.0" text-anchor="middle" fill="#ffffff">5/5</text></g>
+<g><title>mock/reference · rules · T5: 5 of 5 passed (100%)</title><rect x="517" y="155" width="52" height="28" rx="2" fill="#0d366b"/><text x="543.0" y="173.0" text-anchor="middle" fill="#ffffff">5/5</text></g>
+<g><title>mock/reference · rules · T6: 5 of 5 passed (100%)</title><rect x="571" y="155" width="52" height="28" rx="2" fill="#0d366b"/><text x="597.0" y="173.0" text-anchor="middle" fill="#ffffff">5/5</text></g>
+<g><title>mock/reference · rules · T7: 5 of 5 passed (100%)</title><rect x="625" y="155" width="52" height="28" rx="2" fill="#0d366b"/><text x="651.0" y="173.0" text-anchor="middle" fill="#ffffff">5/5</text></g>
+<g><title>mock/reference · rules · T8: 5 of 5 passed (100%)</title><rect x="679" y="155" width="52" height="28" rx="2" fill="#0d366b"/><text x="705.0" y="173.0" text-anchor="middle" fill="#ffffff">5/5</text></g>
+<g><title>mock/reference · rules · T9: 5 of 5 passed (100%)</title><rect x="733" y="155" width="52" height="28" rx="2" fill="#0d366b"/><text x="759.0" y="173.0" text-anchor="middle" fill="#ffffff">5/5</text></g>
+<g><title>mock/reference · rules · T10: 5 of 5 passed (100%)</title><rect x="787" y="155" width="52" height="28" rx="2" fill="#0d366b"/><text x="813.0" y="173.0" text-anchor="middle" fill="#ffffff">5/5</text></g>
+<g><title>mock/reference · rules · T11: 5 of 5 passed (100%)</title><rect x="841" y="155" width="52" height="28" rx="2" fill="#0d366b"/><text x="867.0" y="173.0" text-anchor="middle" fill="#ffffff">5/5</text></g>
+<g><title>mock/reference · rules · T12: 5 of 5 passed (100%)</title><rect x="895" y="155" width="52" height="28" rx="2" fill="#0d366b"/><text x="921.0" y="173.0" text-anchor="middle" fill="#ffffff">5/5</text></g>
+<text class="m" x="300" y="212">0%</text>
+<rect x="324" y="202" width="20" height="12" rx="2" fill="#cde2fb"/>
+<rect x="346" y="202" width="20" height="12" rx="2" fill="#9ec5f4"/>
+<rect x="368" y="202" width="20" height="12" rx="2" fill="#6da7ec"/>
+<rect x="390" y="202" width="20" height="12" rx="2" fill="#3987e5"/>
+<rect x="412" y="202" width="20" height="12" rx="2" fill="#256abf"/>
+<rect x="434" y="202" width="20" height="12" rx="2" fill="#184f95"/>
+<rect x="456" y="202" width="20" height="12" rx="2" fill="#0d366b"/>
+<text class="m" x="482" y="212">100% of trials passed</text>
+</svg>

@@ -6,7 +6,8 @@ Examples:
   python run_eval.py run --models mock/noisy --run-id demo # offline end-to-end test, no API key needed
   python run_eval.py run --models <id>,<id> --trials 5 --conditions rules,norules --run-id full-1
   python run_eval.py run --models claude-opus-5-5,openai/gpt-5 --run-id mixed  # bare claude-* ids use the Anthropic API
-  python run_eval.py summarize --run-id full-1             # regrade and rewrite the summary files
+  python run_eval.py summarize --run-id full-1             # regrade; rewrite summary, charts and transcripts
+  python run_eval.py transcripts --run-id full-1           # copy representative transcripts to transcripts/full-1/
 """
 
 from __future__ import annotations
@@ -55,6 +56,9 @@ def main(argv: list[str] | None = None) -> int:
     p_models = sub.add_parser("models", help="list OpenRouter model ids (public endpoint, no key needed)")
     p_models.add_argument("filter", nargs="?", default="")
 
+    p_tr = sub.add_parser("transcripts", help="copy representative transcripts of a run into transcripts/<run_id>/")
+    p_tr.add_argument("--run-id", required=True)
+
     p_prompt = sub.add_parser("prompt", help="print the prompt a model receives")
     p_prompt.add_argument("task", choices=list(TASK_DIRS))
     p_prompt.add_argument("--no-rules", action="store_true")
@@ -67,6 +71,11 @@ def main(argv: list[str] | None = None) -> int:
         return 0
     if args.command == "prompt":
         print(build_prompt(args.task, with_rules=not args.no_rules))
+        return 0
+    if args.command == "transcripts":
+        from cfdi_eval.report import select_transcripts
+        from cfdi_eval.prompt import ROOT
+        print(f"Wrote {select_transcripts(args.run_id, ROOT) / 'README.md'}")
         return 0
     if args.command == "summarize":
         _print_overall(summarize(args.run_id, k=args.k))

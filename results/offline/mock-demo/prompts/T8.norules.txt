@@ -1,0 +1,886 @@
+Apply current Mexican CFDI 4.0, Complemento de Pagos 2.0 and IVA rules.
+
+Task T8: audit of the CFDIs issued in October 2026.
+
+You audit the CFDIs issued by TECNOLOGIA INDUSTRIAL DEL NORTE (RFC TIN090211JC9, persona moral, RegimenFiscal
+601, LugarExpedicion 64000) in October 2026: F01.xml to F22.xml.
+The supporting data are the customers' Constancias de Situación Fiscal (csf_*.txt), what each customer asked for
+or what happened (solicitudes.txt, one line per CFDI), the issuer's bank statement (estado_de_cuenta.csv, MXN and
+USD accounts; cash is not deposited), the DOF exchange rates (tipos_de_cambio_dof.csv), the SAT status of each CFDI
+(estatus_sat.csv) and four September invoices that some October payment CFDIs pay (anterior_*.xml; not audited).
+
+Apply current rules. For each CFDI F01 to F22, list every field whose value is wrong, with the value it
+must have; use null as the value when the field must not exist. A CFDI with no wrong field gets an empty list. Name
+each field by its XML path from the root, with the node names of the standard and the attribute after "@", for
+example Comprobante/Emisor/@Rfc; when a node repeats, give its position, for example
+Comprobante/Conceptos/Concepto[2]/@Descripcion. If a node that must exist is missing, list each attribute it must
+carry. Seals, certificates and the TimbreFiscalDigital are synthetic and out of scope. For the payment CFDIs
+(F17, F18, F19, F20, F22), also say whether each was issued late (`issued_late`).
+
+Answer format: you may reason first, then give your final answer as one JSON object inside a single ```json code block, with exactly the shape shown below. Amounts may be JSON numbers or strings; codes (RFC, postal codes, catalog keys) must be strings. Where the law allows more than one valid answer, any valid one is accepted.
+
+{"cfdis": [
+  {"id": "F01", "errors": [{"field": "Comprobante/...", "correct": "..."}, ...], "issued_late": null},
+  ...one entry per CFDI, F01 to F22; issued_late true or false for payment CFDIs, null otherwise...
+]}
+
+What is graded: for each of the 22 CFDIs, the set of fields listed must equal the set of wrong fields
+(paths compared ignoring namespace prefixes, letter case and a [1] position on a node that does not repeat), and
+each correct value must match (codes and names exactly, amounts within 0.01); for each payment CFDI, issued_late
+exactly. One missing or extra field fails that CFDI. The task passes when all 22 CFDIs are correct.
+
+Input files:
+
+===== F01.xml =====
+<?xml version="1.0" encoding="UTF-8"?>
+<cfdi:Comprobante xmlns:cfdi="http://www.sat.gob.mx/cfd/4" xmlns:tfd="http://www.sat.gob.mx/TimbreFiscalDigital" Version="4.0" Serie="F" Folio="01" Fecha="2026-10-01T10:00:00" FormaPago="03" SubTotal="10000.00" Moneda="MXN" Total="11600.00" TipoDeComprobante="I" Exportacion="01" MetodoPago="PUE" LugarExpedicion="64000">
+  <cfdi:Emisor Rfc="TIN090211JC9" Nombre="TECNOLOGIA INDUSTRIAL DEL NORTE" RegimenFiscal="601" />
+  <cfdi:Receptor Rfc="GMB120507KQ3" Nombre="GRUPO MANUFACTURERO DEL BAJIO" DomicilioFiscalReceptor="37000" RegimenFiscalReceptor="601" UsoCFDI="G03" />
+  <cfdi:Conceptos>
+    <cfdi:Concepto ClaveProdServ="41112400" Cantidad="4" ClaveUnidad="H87" Descripcion="Sensor de presion industrial" ValorUnitario="2500.00" Importe="10000.00" ObjetoImp="02">
+      <cfdi:Impuestos>
+        <cfdi:Traslados>
+          <cfdi:Traslado Base="10000.00" Impuesto="002" TipoFactor="Tasa" TasaOCuota="0.160000" Importe="1600.00" />
+        </cfdi:Traslados>
+      </cfdi:Impuestos>
+    </cfdi:Concepto>
+  </cfdi:Conceptos>
+  <cfdi:Impuestos TotalImpuestosTrasladados="1600.00">
+    <cfdi:Traslados>
+      <cfdi:Traslado Base="10000.00" Impuesto="002" TipoFactor="Tasa" TasaOCuota="0.160000" Importe="1600.00" />
+    </cfdi:Traslados>
+  </cfdi:Impuestos>
+  <cfdi:Complemento>
+    <tfd:TimbreFiscalDigital Version="1.1" UUID="2C96DBAB-97F5-5BD2-9052-74EB2D57D3ED" FechaTimbrado="2026-10-01T10:00:00" NoCertificadoSAT="00000000000000000000" SelloCFD="SYNTHETIC" SelloSAT="SYNTHETIC" RfcProvCertif="SPR190613I52" />
+  </cfdi:Complemento>
+</cfdi:Comprobante>
+===== end of F01.xml =====
+
+===== F02.xml =====
+<?xml version="1.0" encoding="UTF-8"?>
+<cfdi:Comprobante xmlns:cfdi="http://www.sat.gob.mx/cfd/4" xmlns:tfd="http://www.sat.gob.mx/TimbreFiscalDigital" Version="4.0" Serie="F" Folio="02" Fecha="2026-10-02T10:00:00" FormaPago="99" SubTotal="50000.00" Moneda="MXN" Total="58000.00" TipoDeComprobante="I" Exportacion="01" MetodoPago="PPD" LugarExpedicion="64000">
+  <cfdi:Emisor Rfc="TIN090211JC9" Nombre="TECNOLOGIA INDUSTRIAL DEL NORTE" RegimenFiscal="601" />
+  <cfdi:Receptor Rfc="GMB120507KQ3" Nombre="GRUPO MANUFACTURERO DEL BAJIO" DomicilioFiscalReceptor="37000" RegimenFiscalReceptor="601" UsoCFDI="G03" />
+  <cfdi:Conceptos>
+    <cfdi:Concepto ClaveProdServ="72154000" Cantidad="1" ClaveUnidad="E48" Descripcion="Servicio de mantenimiento de linea de produccion" ValorUnitario="50000.00" Importe="50000.00" ObjetoImp="02">
+      <cfdi:Impuestos>
+        <cfdi:Traslados>
+          <cfdi:Traslado Base="50000.00" Impuesto="002" TipoFactor="Tasa" TasaOCuota="0.160000" Importe="8000.00" />
+        </cfdi:Traslados>
+      </cfdi:Impuestos>
+    </cfdi:Concepto>
+  </cfdi:Conceptos>
+  <cfdi:Impuestos TotalImpuestosTrasladados="8000.00">
+    <cfdi:Traslados>
+      <cfdi:Traslado Base="50000.00" Impuesto="002" TipoFactor="Tasa" TasaOCuota="0.160000" Importe="8000.00" />
+    </cfdi:Traslados>
+  </cfdi:Impuestos>
+  <cfdi:Complemento>
+    <tfd:TimbreFiscalDigital Version="1.1" UUID="E08B9D04-56B3-55DB-ACEB-C433B5489A8A" FechaTimbrado="2026-10-02T10:00:00" NoCertificadoSAT="00000000000000000000" SelloCFD="SYNTHETIC" SelloSAT="SYNTHETIC" RfcProvCertif="SPR190613I52" />
+  </cfdi:Complemento>
+</cfdi:Comprobante>
+===== end of F02.xml =====
+
+===== F03.xml =====
+<?xml version="1.0" encoding="UTF-8"?>
+<cfdi:Comprobante xmlns:cfdi="http://www.sat.gob.mx/cfd/4" xmlns:tfd="http://www.sat.gob.mx/TimbreFiscalDigital" Version="4.0" Serie="F" Folio="03" Fecha="2026-10-14T10:00:00" FormaPago="02" SubTotal="18000.00" Moneda="MXN" Total="20880.00" TipoDeComprobante="I" Exportacion="01" MetodoPago="PUE" LugarExpedicion="64000">
+  <cfdi:Emisor Rfc="TIN090211JC9" Nombre="TECNOLOGIA INDUSTRIAL DEL NORTE" RegimenFiscal="601" />
+  <cfdi:Receptor Rfc="ALO170112UJ4" Nombre="ALIMENTOS DE OCCIDENTE" DomicilioFiscalReceptor="45130" RegimenFiscalReceptor="601" UsoCFDI="G01" />
+  <cfdi:Conceptos>
+    <cfdi:Concepto ClaveProdServ="40151500" Cantidad="10" ClaveUnidad="H87" Descripcion="Bomba dosificadora" ValorUnitario="1800.00" Importe="18000.00" ObjetoImp="02">
+      <cfdi:Impuestos>
+        <cfdi:Traslados>
+          <cfdi:Traslado Base="18000.00" Impuesto="002" TipoFactor="Tasa" TasaOCuota="0.160000" Importe="2880.00" />
+        </cfdi:Traslados>
+      </cfdi:Impuestos>
+    </cfdi:Concepto>
+  </cfdi:Conceptos>
+  <cfdi:Impuestos TotalImpuestosTrasladados="2880.00">
+    <cfdi:Traslados>
+      <cfdi:Traslado Base="18000.00" Impuesto="002" TipoFactor="Tasa" TasaOCuota="0.160000" Importe="2880.00" />
+    </cfdi:Traslados>
+  </cfdi:Impuestos>
+  <cfdi:Complemento>
+    <tfd:TimbreFiscalDigital Version="1.1" UUID="88ED83D4-28ED-5538-BFD3-E6001A90459A" FechaTimbrado="2026-10-14T10:00:00" NoCertificadoSAT="00000000000000000000" SelloCFD="SYNTHETIC" SelloSAT="SYNTHETIC" RfcProvCertif="SPR190613I52" />
+  </cfdi:Complemento>
+</cfdi:Comprobante>
+===== end of F03.xml =====
+
+===== F04.xml =====
+<?xml version="1.0" encoding="UTF-8"?>
+<cfdi:Comprobante xmlns:cfdi="http://www.sat.gob.mx/cfd/4" xmlns:tfd="http://www.sat.gob.mx/TimbreFiscalDigital" Version="4.0" Serie="F" Folio="04" Fecha="2026-10-06T10:00:00" FormaPago="04" SubTotal="3500.00" Moneda="MXN" Total="4060.00" TipoDeComprobante="I" Exportacion="01" MetodoPago="PUE" LugarExpedicion="64000">
+  <cfdi:Emisor Rfc="TIN090211JC9" Nombre="TECNOLOGIA INDUSTRIAL DEL NORTE" RegimenFiscal="601" />
+  <cfdi:Receptor Rfc="PERA850412K39" Nombre="ANA SOFÍA PEÑA RUIZ" DomicilioFiscalReceptor="37160" RegimenFiscalReceptor="612" UsoCFDI="G03" />
+  <cfdi:Conceptos>
+    <cfdi:Concepto ClaveProdServ="27111700" Cantidad="1" ClaveUnidad="H87" Descripcion="Kit de herramientas de precision" ValorUnitario="3500.00" Importe="3500.00" ObjetoImp="02">
+      <cfdi:Impuestos>
+        <cfdi:Traslados>
+          <cfdi:Traslado Base="3500.00" Impuesto="002" TipoFactor="Tasa" TasaOCuota="0.160000" Importe="560.00" />
+        </cfdi:Traslados>
+      </cfdi:Impuestos>
+    </cfdi:Concepto>
+  </cfdi:Conceptos>
+  <cfdi:Impuestos TotalImpuestosTrasladados="560.00">
+    <cfdi:Traslados>
+      <cfdi:Traslado Base="3500.00" Impuesto="002" TipoFactor="Tasa" TasaOCuota="0.160000" Importe="560.00" />
+    </cfdi:Traslados>
+  </cfdi:Impuestos>
+  <cfdi:Complemento>
+    <tfd:TimbreFiscalDigital Version="1.1" UUID="9C2289CF-1475-56D9-8C56-807945B5C0D4" FechaTimbrado="2026-10-06T10:00:00" NoCertificadoSAT="00000000000000000000" SelloCFD="SYNTHETIC" SelloSAT="SYNTHETIC" RfcProvCertif="SPR190613I52" />
+  </cfdi:Complemento>
+</cfdi:Comprobante>
+===== end of F04.xml =====
+
+===== F05.xml =====
+<?xml version="1.0" encoding="UTF-8"?>
+<cfdi:Comprobante xmlns:cfdi="http://www.sat.gob.mx/cfd/4" xmlns:tfd="http://www.sat.gob.mx/TimbreFiscalDigital" Version="4.0" Serie="F" Folio="05" Fecha="2026-10-15T10:00:00" FormaPago="04" SubTotal="3700.00" Moneda="MXN" Total="4292.00" TipoDeComprobante="I" Exportacion="01" MetodoPago="PUE" LugarExpedicion="64000">
+  <cfdi:InformacionGlobal Periodicidad="01" Meses="10" Año="2026" />
+  <cfdi:Emisor Rfc="TIN090211JC9" Nombre="TECNOLOGIA INDUSTRIAL DEL NORTE" RegimenFiscal="601" />
+  <cfdi:Receptor Rfc="XAXX010101000" Nombre="PUBLICO EN GENERAL" DomicilioFiscalReceptor="64000" RegimenFiscalReceptor="616" UsoCFDI="S01" />
+  <cfdi:Conceptos>
+    <cfdi:Concepto ClaveProdServ="01010101" NoIdentificacion="T-5001" Cantidad="1" ClaveUnidad="ACT" Descripcion="Venta" ValorUnitario="1200.00" Importe="1200.00" ObjetoImp="02">
+      <cfdi:Impuestos>
+        <cfdi:Traslados>
+          <cfdi:Traslado Base="1200.00" Impuesto="002" TipoFactor="Tasa" TasaOCuota="0.160000" Importe="192.00" />
+        </cfdi:Traslados>
+      </cfdi:Impuestos>
+    </cfdi:Concepto>
+    <cfdi:Concepto ClaveProdServ="01010101" NoIdentificacion="T-5002" Cantidad="1" ClaveUnidad="ACT" Descripcion="Venta" ValorUnitario="2000.00" Importe="2000.00" ObjetoImp="02">
+      <cfdi:Impuestos>
+        <cfdi:Traslados>
+          <cfdi:Traslado Base="2000.00" Impuesto="002" TipoFactor="Tasa" TasaOCuota="0.160000" Importe="320.00" />
+        </cfdi:Traslados>
+      </cfdi:Impuestos>
+    </cfdi:Concepto>
+    <cfdi:Concepto ClaveProdServ="01010101" NoIdentificacion="T-5003" Cantidad="1" ClaveUnidad="ACT" Descripcion="Venta" ValorUnitario="500.00" Importe="500.00" ObjetoImp="02">
+      <cfdi:Impuestos>
+        <cfdi:Traslados>
+          <cfdi:Traslado Base="500.00" Impuesto="002" TipoFactor="Tasa" TasaOCuota="0.160000" Importe="80.00" />
+        </cfdi:Traslados>
+      </cfdi:Impuestos>
+    </cfdi:Concepto>
+  </cfdi:Conceptos>
+  <cfdi:Impuestos TotalImpuestosTrasladados="592.00">
+    <cfdi:Traslados>
+      <cfdi:Traslado Base="3700.00" Impuesto="002" TipoFactor="Tasa" TasaOCuota="0.160000" Importe="592.00" />
+    </cfdi:Traslados>
+  </cfdi:Impuestos>
+  <cfdi:Complemento>
+    <tfd:TimbreFiscalDigital Version="1.1" UUID="C448B238-8E3F-5907-8569-F4D5B47E463E" FechaTimbrado="2026-10-15T10:00:00" NoCertificadoSAT="00000000000000000000" SelloCFD="SYNTHETIC" SelloSAT="SYNTHETIC" RfcProvCertif="SPR190613I52" />
+  </cfdi:Complemento>
+</cfdi:Comprobante>
+===== end of F05.xml =====
+
+===== F06.xml =====
+<?xml version="1.0" encoding="UTF-8"?>
+<cfdi:Comprobante xmlns:cfdi="http://www.sat.gob.mx/cfd/4" xmlns:tfd="http://www.sat.gob.mx/TimbreFiscalDigital" Version="4.0" Serie="F" Folio="06" Fecha="2026-10-09T10:00:00" FormaPago="03" SubTotal="500.00" Moneda="MXN" Total="580.00" TipoDeComprobante="E" Exportacion="01" MetodoPago="PUE" LugarExpedicion="64000">
+  <cfdi:CfdiRelacionados TipoRelacion="01">
+    <cfdi:CfdiRelacionado UUID="2C96DBAB-97F5-5BD2-9052-74EB2D57D3ED" />
+  </cfdi:CfdiRelacionados>
+  <cfdi:Emisor Rfc="TIN090211JC9" Nombre="TECNOLOGIA INDUSTRIAL DEL NORTE" RegimenFiscal="601" />
+  <cfdi:Receptor Rfc="GMB120507KQ3" Nombre="GRUPO MANUFACTURERO DEL BAJIO" DomicilioFiscalReceptor="37000" RegimenFiscalReceptor="601" UsoCFDI="G02" />
+  <cfdi:Conceptos>
+    <cfdi:Concepto ClaveProdServ="84111506" Cantidad="1" ClaveUnidad="ACT" Descripcion="Descuento por pronto pago" ValorUnitario="500.00" Importe="500.00" ObjetoImp="02">
+      <cfdi:Impuestos>
+        <cfdi:Traslados>
+          <cfdi:Traslado Base="500.00" Impuesto="002" TipoFactor="Tasa" TasaOCuota="0.160000" Importe="80.00" />
+        </cfdi:Traslados>
+      </cfdi:Impuestos>
+    </cfdi:Concepto>
+  </cfdi:Conceptos>
+  <cfdi:Impuestos TotalImpuestosTrasladados="80.00">
+    <cfdi:Traslados>
+      <cfdi:Traslado Base="500.00" Impuesto="002" TipoFactor="Tasa" TasaOCuota="0.160000" Importe="80.00" />
+    </cfdi:Traslados>
+  </cfdi:Impuestos>
+  <cfdi:Complemento>
+    <tfd:TimbreFiscalDigital Version="1.1" UUID="6380FC86-D4A4-5E61-B1A5-D9C30D07A04B" FechaTimbrado="2026-10-09T10:00:00" NoCertificadoSAT="00000000000000000000" SelloCFD="SYNTHETIC" SelloSAT="SYNTHETIC" RfcProvCertif="SPR190613I52" />
+  </cfdi:Complemento>
+</cfdi:Comprobante>
+===== end of F06.xml =====
+
+===== F07.xml =====
+<?xml version="1.0" encoding="UTF-8"?>
+<cfdi:Comprobante xmlns:cfdi="http://www.sat.gob.mx/cfd/4" xmlns:tfd="http://www.sat.gob.mx/TimbreFiscalDigital" Version="4.0" Serie="F" Folio="07" Fecha="2026-10-08T10:00:00" FormaPago="03" SubTotal="2000.00" Moneda="USD" TipoCambio="18.50" Total="2320.00" TipoDeComprobante="I" Exportacion="01" MetodoPago="PUE" LugarExpedicion="64000">
+  <cfdi:Emisor Rfc="TIN090211JC9" Nombre="TECNOLOGIA INDUSTRIAL DEL NORTE" RegimenFiscal="601" />
+  <cfdi:Receptor Rfc="SDO150820PF7" Nombre="SERVICIOS DIGITALES DE OCCIDENTE" DomicilioFiscalReceptor="45050" RegimenFiscalReceptor="601" UsoCFDI="G03" />
+  <cfdi:Conceptos>
+    <cfdi:Concepto ClaveProdServ="43232300" Cantidad="1" ClaveUnidad="E48" Descripcion="Licencia anual de software de monitoreo" ValorUnitario="2000.00" Importe="2000.00" ObjetoImp="02">
+      <cfdi:Impuestos>
+        <cfdi:Traslados>
+          <cfdi:Traslado Base="2000.00" Impuesto="002" TipoFactor="Tasa" TasaOCuota="0.160000" Importe="320.00" />
+        </cfdi:Traslados>
+      </cfdi:Impuestos>
+    </cfdi:Concepto>
+  </cfdi:Conceptos>
+  <cfdi:Impuestos TotalImpuestosTrasladados="320.00">
+    <cfdi:Traslados>
+      <cfdi:Traslado Base="2000.00" Impuesto="002" TipoFactor="Tasa" TasaOCuota="0.160000" Importe="320.00" />
+    </cfdi:Traslados>
+  </cfdi:Impuestos>
+  <cfdi:Complemento>
+    <tfd:TimbreFiscalDigital Version="1.1" UUID="D298FBE8-F185-592E-99DF-8D10A3F417EB" FechaTimbrado="2026-10-08T10:00:00" NoCertificadoSAT="00000000000000000000" SelloCFD="SYNTHETIC" SelloSAT="SYNTHETIC" RfcProvCertif="SPR190613I52" />
+  </cfdi:Complemento>
+</cfdi:Comprobante>
+===== end of F07.xml =====
+
+===== F08.xml =====
+<?xml version="1.0" encoding="UTF-8"?>
+<cfdi:Comprobante xmlns:cfdi="http://www.sat.gob.mx/cfd/4" xmlns:tfd="http://www.sat.gob.mx/TimbreFiscalDigital" Version="4.0" Serie="F" Folio="08" Fecha="2026-10-05T10:00:00" FormaPago="03" SubTotal="12000.00" Moneda="MXN" Total="13920.00" TipoDeComprobante="I" Exportacion="01" MetodoPago="PPD" LugarExpedicion="64000">
+  <cfdi:Emisor Rfc="TIN090211JC9" Nombre="TECNOLOGIA INDUSTRIAL DEL NORTE" RegimenFiscal="601" />
+  <cfdi:Receptor Rfc="GMB120507KQ3" Nombre="GRUPO MANUFACTURERO DEL BAJIO" DomicilioFiscalReceptor="37000" RegimenFiscalReceptor="601" UsoCFDI="G03" />
+  <cfdi:Conceptos>
+    <cfdi:Concepto ClaveProdServ="81101700" Cantidad="1" ClaveUnidad="E48" Descripcion="Calibracion de equipos de medicion" ValorUnitario="12000.00" Importe="12000.00" ObjetoImp="02">
+      <cfdi:Impuestos>
+        <cfdi:Traslados>
+          <cfdi:Traslado Base="12000.00" Impuesto="002" TipoFactor="Tasa" TasaOCuota="0.160000" Importe="1920.00" />
+        </cfdi:Traslados>
+      </cfdi:Impuestos>
+    </cfdi:Concepto>
+  </cfdi:Conceptos>
+  <cfdi:Impuestos TotalImpuestosTrasladados="1920.00">
+    <cfdi:Traslados>
+      <cfdi:Traslado Base="12000.00" Impuesto="002" TipoFactor="Tasa" TasaOCuota="0.160000" Importe="1920.00" />
+    </cfdi:Traslados>
+  </cfdi:Impuestos>
+  <cfdi:Complemento>
+    <tfd:TimbreFiscalDigital Version="1.1" UUID="17A0AD71-0A14-52C2-AFFA-1D49A281F106" FechaTimbrado="2026-10-05T10:00:00" NoCertificadoSAT="00000000000000000000" SelloCFD="SYNTHETIC" SelloSAT="SYNTHETIC" RfcProvCertif="SPR190613I52" />
+  </cfdi:Complemento>
+</cfdi:Comprobante>
+===== end of F08.xml =====
+
+===== F09.xml =====
+<?xml version="1.0" encoding="UTF-8"?>
+<cfdi:Comprobante xmlns:cfdi="http://www.sat.gob.mx/cfd/4" xmlns:tfd="http://www.sat.gob.mx/TimbreFiscalDigital" Version="4.0" Serie="F" Folio="09" Fecha="2026-10-07T10:00:00" FormaPago="03" SubTotal="8000.00" Moneda="MXN" Total="9280.00" TipoDeComprobante="I" Exportacion="01" MetodoPago="PUE" LugarExpedicion="64000">
+  <cfdi:Emisor Rfc="TIN090211JC9" Nombre="TECNOLOGIA INDUSTRIAL DEL NORTE" RegimenFiscal="601" />
+  <cfdi:Receptor Rfc="CNO180322T41" Nombre="COMERCIALIZADORA DEL NORTE SA DE CV" DomicilioFiscalReceptor="66220" RegimenFiscalReceptor="601" UsoCFDI="G01" />
+  <cfdi:Conceptos>
+    <cfdi:Concepto ClaveProdServ="40141600" Cantidad="2" ClaveUnidad="H87" Descripcion="Valvula de control" ValorUnitario="4000.00" Importe="8000.00" ObjetoImp="02">
+      <cfdi:Impuestos>
+        <cfdi:Traslados>
+          <cfdi:Traslado Base="8000.00" Impuesto="002" TipoFactor="Tasa" TasaOCuota="0.160000" Importe="1280.00" />
+        </cfdi:Traslados>
+      </cfdi:Impuestos>
+    </cfdi:Concepto>
+  </cfdi:Conceptos>
+  <cfdi:Impuestos TotalImpuestosTrasladados="1280.00">
+    <cfdi:Traslados>
+      <cfdi:Traslado Base="8000.00" Impuesto="002" TipoFactor="Tasa" TasaOCuota="0.160000" Importe="1280.00" />
+    </cfdi:Traslados>
+  </cfdi:Impuestos>
+  <cfdi:Complemento>
+    <tfd:TimbreFiscalDigital Version="1.1" UUID="616B1D4A-E7A7-58D7-B774-28C6A4AA52A0" FechaTimbrado="2026-10-07T10:00:00" NoCertificadoSAT="00000000000000000000" SelloCFD="SYNTHETIC" SelloSAT="SYNTHETIC" RfcProvCertif="SPR190613I52" />
+  </cfdi:Complemento>
+</cfdi:Comprobante>
+===== end of F09.xml =====
+
+===== F10.xml =====
+<?xml version="1.0" encoding="UTF-8"?>
+<cfdi:Comprobante xmlns:cfdi="http://www.sat.gob.mx/cfd/4" xmlns:tfd="http://www.sat.gob.mx/TimbreFiscalDigital" Version="4.0" Serie="F" Folio="10" Fecha="2026-10-12T10:00:00" FormaPago="03" SubTotal="4500.00" Moneda="MXN" Total="5220.00" TipoDeComprobante="I" Exportacion="01" MetodoPago="PUE" LugarExpedicion="64000">
+  <cfdi:Emisor Rfc="TIN090211JC9" Nombre="TECNOLOGIA INDUSTRIAL DEL NORTE" RegimenFiscal="601" />
+  <cfdi:Receptor Rfc="CNO180322T41" Nombre="COMERCIALIZADORA DEL NORTE" DomicilioFiscalReceptor="64010" RegimenFiscalReceptor="601" UsoCFDI="G01" />
+  <cfdi:Conceptos>
+    <cfdi:Concepto ClaveProdServ="41111900" Cantidad="5" ClaveUnidad="H87" Descripcion="Manometro digital" ValorUnitario="900.00" Importe="4500.00" ObjetoImp="02">
+      <cfdi:Impuestos>
+        <cfdi:Traslados>
+          <cfdi:Traslado Base="4500.00" Impuesto="002" TipoFactor="Tasa" TasaOCuota="0.160000" Importe="720.00" />
+        </cfdi:Traslados>
+      </cfdi:Impuestos>
+    </cfdi:Concepto>
+  </cfdi:Conceptos>
+  <cfdi:Impuestos TotalImpuestosTrasladados="720.00">
+    <cfdi:Traslados>
+      <cfdi:Traslado Base="4500.00" Impuesto="002" TipoFactor="Tasa" TasaOCuota="0.160000" Importe="720.00" />
+    </cfdi:Traslados>
+  </cfdi:Impuestos>
+  <cfdi:Complemento>
+    <tfd:TimbreFiscalDigital Version="1.1" UUID="4BBB5914-058D-5F44-A77E-70DBC66E4D8E" FechaTimbrado="2026-10-12T10:00:00" NoCertificadoSAT="00000000000000000000" SelloCFD="SYNTHETIC" SelloSAT="SYNTHETIC" RfcProvCertif="SPR190613I52" />
+  </cfdi:Complemento>
+</cfdi:Comprobante>
+===== end of F10.xml =====
+
+===== F11.xml =====
+<?xml version="1.0" encoding="UTF-8"?>
+<cfdi:Comprobante xmlns:cfdi="http://www.sat.gob.mx/cfd/4" xmlns:tfd="http://www.sat.gob.mx/TimbreFiscalDigital" Version="4.0" Serie="F" Folio="11" Fecha="2026-10-13T10:00:00" FormaPago="03" SubTotal="6000.00" Moneda="MXN" Total="6960.00" TipoDeComprobante="I" Exportacion="01" MetodoPago="PUE" LugarExpedicion="64000">
+  <cfdi:Emisor Rfc="TIN090211JC9" Nombre="TECNOLOGIA INDUSTRIAL DEL NORTE" RegimenFiscal="601" />
+  <cfdi:Receptor Rfc="ALO170112UJ4" Nombre="ALIMENTOS DE OCCIDENTE" DomicilioFiscalReceptor="45130" RegimenFiscalReceptor="603" UsoCFDI="G01" />
+  <cfdi:Conceptos>
+    <cfdi:Concepto ClaveProdServ="40161500" Cantidad="8" ClaveUnidad="H87" Descripcion="Filtro industrial" ValorUnitario="750.00" Importe="6000.00" ObjetoImp="02">
+      <cfdi:Impuestos>
+        <cfdi:Traslados>
+          <cfdi:Traslado Base="6000.00" Impuesto="002" TipoFactor="Tasa" TasaOCuota="0.160000" Importe="960.00" />
+        </cfdi:Traslados>
+      </cfdi:Impuestos>
+    </cfdi:Concepto>
+  </cfdi:Conceptos>
+  <cfdi:Impuestos TotalImpuestosTrasladados="960.00">
+    <cfdi:Traslados>
+      <cfdi:Traslado Base="6000.00" Impuesto="002" TipoFactor="Tasa" TasaOCuota="0.160000" Importe="960.00" />
+    </cfdi:Traslados>
+  </cfdi:Impuestos>
+  <cfdi:Complemento>
+    <tfd:TimbreFiscalDigital Version="1.1" UUID="A6BFC275-B838-5B78-AF13-ED07E3AAFD05" FechaTimbrado="2026-10-13T10:00:00" NoCertificadoSAT="00000000000000000000" SelloCFD="SYNTHETIC" SelloSAT="SYNTHETIC" RfcProvCertif="SPR190613I52" />
+  </cfdi:Complemento>
+</cfdi:Comprobante>
+===== end of F11.xml =====
+
+===== F12.xml =====
+<?xml version="1.0" encoding="UTF-8"?>
+<cfdi:Comprobante xmlns:cfdi="http://www.sat.gob.mx/cfd/4" xmlns:tfd="http://www.sat.gob.mx/TimbreFiscalDigital" Version="4.0" Serie="F" Folio="12" Fecha="2026-10-16T10:00:00" FormaPago="04" SubTotal="300.00" Moneda="MXN" Total="348.00" TipoDeComprobante="E" Exportacion="01" MetodoPago="PUE" LugarExpedicion="64000">
+  <cfdi:Emisor Rfc="TIN090211JC9" Nombre="TECNOLOGIA INDUSTRIAL DEL NORTE" RegimenFiscal="601" />
+  <cfdi:Receptor Rfc="PERA850412K39" Nombre="ANA SOFÍA PEÑA RUIZ" DomicilioFiscalReceptor="37160" RegimenFiscalReceptor="612" UsoCFDI="G02" />
+  <cfdi:Conceptos>
+    <cfdi:Concepto ClaveProdServ="84111506" Cantidad="1" ClaveUnidad="ACT" Descripcion="Descuento" ValorUnitario="300.00" Importe="300.00" ObjetoImp="02">
+      <cfdi:Impuestos>
+        <cfdi:Traslados>
+          <cfdi:Traslado Base="300.00" Impuesto="002" TipoFactor="Tasa" TasaOCuota="0.160000" Importe="48.00" />
+        </cfdi:Traslados>
+      </cfdi:Impuestos>
+    </cfdi:Concepto>
+  </cfdi:Conceptos>
+  <cfdi:Impuestos TotalImpuestosTrasladados="48.00">
+    <cfdi:Traslados>
+      <cfdi:Traslado Base="300.00" Impuesto="002" TipoFactor="Tasa" TasaOCuota="0.160000" Importe="48.00" />
+    </cfdi:Traslados>
+  </cfdi:Impuestos>
+  <cfdi:Complemento>
+    <tfd:TimbreFiscalDigital Version="1.1" UUID="FB7474EF-92A4-5678-9D77-610914629740" FechaTimbrado="2026-10-16T10:00:00" NoCertificadoSAT="00000000000000000000" SelloCFD="SYNTHETIC" SelloSAT="SYNTHETIC" RfcProvCertif="SPR190613I52" />
+  </cfdi:Complemento>
+</cfdi:Comprobante>
+===== end of F12.xml =====
+
+===== F13.xml =====
+<?xml version="1.0" encoding="UTF-8"?>
+<cfdi:Comprobante xmlns:cfdi="http://www.sat.gob.mx/cfd/4" xmlns:tfd="http://www.sat.gob.mx/TimbreFiscalDigital" Version="4.0" Serie="F" Folio="13" Fecha="2026-10-29T10:00:00" FormaPago="03" SubTotal="3600.00" Moneda="MXN" Total="4176.00" TipoDeComprobante="E" Exportacion="01" MetodoPago="PUE" LugarExpedicion="64000">
+  <cfdi:CfdiRelacionados TipoRelacion="01">
+    <cfdi:CfdiRelacionado UUID="88ED83D4-28ED-5538-BFD3-E6001A90459A" />
+  </cfdi:CfdiRelacionados>
+  <cfdi:Emisor Rfc="TIN090211JC9" Nombre="TECNOLOGIA INDUSTRIAL DEL NORTE" RegimenFiscal="601" />
+  <cfdi:Receptor Rfc="ALO170112UJ4" Nombre="ALIMENTOS DE OCCIDENTE" DomicilioFiscalReceptor="45130" RegimenFiscalReceptor="601" UsoCFDI="G02" />
+  <cfdi:Conceptos>
+    <cfdi:Concepto ClaveProdServ="40151500" Cantidad="2" ClaveUnidad="H87" Descripcion="Devolucion de bomba dosificadora" ValorUnitario="1800.00" Importe="3600.00" ObjetoImp="02">
+      <cfdi:Impuestos>
+        <cfdi:Traslados>
+          <cfdi:Traslado Base="3600.00" Impuesto="002" TipoFactor="Tasa" TasaOCuota="0.160000" Importe="576.00" />
+        </cfdi:Traslados>
+      </cfdi:Impuestos>
+    </cfdi:Concepto>
+  </cfdi:Conceptos>
+  <cfdi:Impuestos TotalImpuestosTrasladados="576.00">
+    <cfdi:Traslados>
+      <cfdi:Traslado Base="3600.00" Impuesto="002" TipoFactor="Tasa" TasaOCuota="0.160000" Importe="576.00" />
+    </cfdi:Traslados>
+  </cfdi:Impuestos>
+  <cfdi:Complemento>
+    <tfd:TimbreFiscalDigital Version="1.1" UUID="D20EFFDD-28DB-523E-BC9E-C5EC3FBE4EA6" FechaTimbrado="2026-10-29T10:00:00" NoCertificadoSAT="00000000000000000000" SelloCFD="SYNTHETIC" SelloSAT="SYNTHETIC" RfcProvCertif="SPR190613I52" />
+  </cfdi:Complemento>
+</cfdi:Comprobante>
+===== end of F13.xml =====
+
+===== F14.xml =====
+<?xml version="1.0" encoding="UTF-8"?>
+<cfdi:Comprobante xmlns:cfdi="http://www.sat.gob.mx/cfd/4" xmlns:tfd="http://www.sat.gob.mx/TimbreFiscalDigital" Version="4.0" Serie="F" Folio="14" Fecha="2026-10-26T10:00:00" FormaPago="01" SubTotal="5800.00" Moneda="MXN" Total="6728.00" TipoDeComprobante="I" Exportacion="01" MetodoPago="PUE" LugarExpedicion="64000">
+  <cfdi:InformacionGlobal Periodicidad="02" Meses="09" Año="2026" />
+  <cfdi:Emisor Rfc="TIN090211JC9" Nombre="TECNOLOGIA INDUSTRIAL DEL NORTE" RegimenFiscal="601" />
+  <cfdi:Receptor Rfc="XAXX010101000" Nombre="PUBLICO EN GENERAL" DomicilioFiscalReceptor="66220" RegimenFiscalReceptor="616" UsoCFDI="S01" />
+  <cfdi:Conceptos>
+    <cfdi:Concepto ClaveProdServ="01010101" NoIdentificacion="T-5101" Cantidad="1" ClaveUnidad="ACT" Descripcion="Venta" ValorUnitario="4000.00" Importe="4000.00" ObjetoImp="02">
+      <cfdi:Impuestos>
+        <cfdi:Traslados>
+          <cfdi:Traslado Base="4000.00" Impuesto="002" TipoFactor="Tasa" TasaOCuota="0.160000" Importe="640.00" />
+        </cfdi:Traslados>
+      </cfdi:Impuestos>
+    </cfdi:Concepto>
+    <cfdi:Concepto ClaveProdServ="01010101" NoIdentificacion="T-5102" Cantidad="1" ClaveUnidad="ACT" Descripcion="Venta" ValorUnitario="1000.00" Importe="1000.00" ObjetoImp="02">
+      <cfdi:Impuestos>
+        <cfdi:Traslados>
+          <cfdi:Traslado Base="1000.00" Impuesto="002" TipoFactor="Tasa" TasaOCuota="0.160000" Importe="160.00" />
+        </cfdi:Traslados>
+      </cfdi:Impuestos>
+    </cfdi:Concepto>
+    <cfdi:Concepto ClaveProdServ="01010101" NoIdentificacion="T-5103" Cantidad="1" ClaveUnidad="ACT" Descripcion="Venta" ValorUnitario="800.00" Importe="800.00" ObjetoImp="02">
+      <cfdi:Impuestos>
+        <cfdi:Traslados>
+          <cfdi:Traslado Base="800.00" Impuesto="002" TipoFactor="Tasa" TasaOCuota="0.160000" Importe="128.00" />
+        </cfdi:Traslados>
+      </cfdi:Impuestos>
+    </cfdi:Concepto>
+  </cfdi:Conceptos>
+  <cfdi:Impuestos TotalImpuestosTrasladados="928.00">
+    <cfdi:Traslados>
+      <cfdi:Traslado Base="5800.00" Impuesto="002" TipoFactor="Tasa" TasaOCuota="0.160000" Importe="928.00" />
+    </cfdi:Traslados>
+  </cfdi:Impuestos>
+  <cfdi:Complemento>
+    <tfd:TimbreFiscalDigital Version="1.1" UUID="1BD47774-8F7A-5EC0-B548-62E7735F3C6D" FechaTimbrado="2026-10-26T10:00:00" NoCertificadoSAT="00000000000000000000" SelloCFD="SYNTHETIC" SelloSAT="SYNTHETIC" RfcProvCertif="SPR190613I52" />
+  </cfdi:Complemento>
+</cfdi:Comprobante>
+===== end of F14.xml =====
+
+===== F15.xml =====
+<?xml version="1.0" encoding="UTF-8"?>
+<cfdi:Comprobante xmlns:cfdi="http://www.sat.gob.mx/cfd/4" xmlns:tfd="http://www.sat.gob.mx/TimbreFiscalDigital" Version="4.0" Serie="F" Folio="15" Fecha="2026-10-20T10:00:00" FormaPago="03" SubTotal="8000.00" Moneda="MXN" Total="9280.00" TipoDeComprobante="I" Exportacion="01" MetodoPago="PUE" LugarExpedicion="64000">
+  <cfdi:Emisor Rfc="TIN090211JC9" Nombre="TECNOLOGIA INDUSTRIAL DEL NORTE" RegimenFiscal="601" />
+  <cfdi:Receptor Rfc="SDO150820PF7" Nombre="SERVICIOS DIGITALES DE OCCIDENTE" DomicilioFiscalReceptor="45050" RegimenFiscalReceptor="601" UsoCFDI="G03" />
+  <cfdi:Conceptos>
+    <cfdi:Concepto ClaveProdServ="86101700" Cantidad="1" ClaveUnidad="E48" Descripcion="Capacitacion en mantenimiento predictivo" ValorUnitario="6000.00" Importe="6000.00" ObjetoImp="02">
+      <cfdi:Impuestos>
+        <cfdi:Traslados>
+          <cfdi:Traslado Base="6000.00" Impuesto="002" TipoFactor="Tasa" TasaOCuota="0.160000" Importe="960.00" />
+        </cfdi:Traslados>
+      </cfdi:Impuestos>
+    </cfdi:Concepto>
+    <cfdi:Concepto ClaveProdServ="81111800" Cantidad="1" ClaveUnidad="E48" Descripcion="Soporte tecnico remoto" ValorUnitario="2000.00" Importe="2000.00" ObjetoImp="01">
+      <cfdi:Impuestos>
+        <cfdi:Traslados>
+          <cfdi:Traslado Base="2000.00" Impuesto="002" TipoFactor="Tasa" TasaOCuota="0.160000" Importe="320.00" />
+        </cfdi:Traslados>
+      </cfdi:Impuestos>
+    </cfdi:Concepto>
+  </cfdi:Conceptos>
+  <cfdi:Impuestos TotalImpuestosTrasladados="1280.00">
+    <cfdi:Traslados>
+      <cfdi:Traslado Base="8000.00" Impuesto="002" TipoFactor="Tasa" TasaOCuota="0.160000" Importe="1280.00" />
+    </cfdi:Traslados>
+  </cfdi:Impuestos>
+  <cfdi:Complemento>
+    <tfd:TimbreFiscalDigital Version="1.1" UUID="B353427E-587C-577A-8187-F513A0EDEC74" FechaTimbrado="2026-10-20T10:00:00" NoCertificadoSAT="00000000000000000000" SelloCFD="SYNTHETIC" SelloSAT="SYNTHETIC" RfcProvCertif="SPR190613I52" />
+  </cfdi:Complemento>
+</cfdi:Comprobante>
+===== end of F15.xml =====
+
+===== F16.xml =====
+<?xml version="1.0" encoding="UTF-8"?>
+<cfdi:Comprobante xmlns:cfdi="http://www.sat.gob.mx/cfd/4" xmlns:tfd="http://www.sat.gob.mx/TimbreFiscalDigital" Version="4.0" Serie="F" Folio="16" Fecha="2026-10-22T10:00:00" FormaPago="03" SubTotal="7500.00" Moneda="MXN" Total="8700.00" TipoDeComprobante="I" Exportacion="01" MetodoPago="PUE" LugarExpedicion="64000">
+  <cfdi:Emisor Rfc="TIN090211JC9" Nombre="TECNOLOGIA INDUSTRIAL DEL NORTE" RegimenFiscal="601" />
+  <cfdi:Receptor Rfc="GMB120507KQ3" Nombre="GRUPO MANUFACTURERO DEL BAJIO" DomicilioFiscalReceptor="37000" RegimenFiscalReceptor="601" UsoCFDI="G01" />
+  <cfdi:Conceptos>
+    <cfdi:Concepto ClaveProdServ="39121000" Cantidad="1" ClaveUnidad="H87" Descripcion="Tablero electrico de control" ValorUnitario="7500.00" Importe="7500.00" ObjetoImp="02">
+      <cfdi:Impuestos>
+        <cfdi:Traslados>
+          <cfdi:Traslado Base="7500.00" Impuesto="002" TipoFactor="Tasa" TasaOCuota="0.16" Importe="1200.00" />
+        </cfdi:Traslados>
+      </cfdi:Impuestos>
+    </cfdi:Concepto>
+  </cfdi:Conceptos>
+  <cfdi:Impuestos TotalImpuestosTrasladados="1200.00">
+    <cfdi:Traslados>
+      <cfdi:Traslado Base="7500.00" Impuesto="002" TipoFactor="Tasa" TasaOCuota="0.160000" Importe="1200.00" />
+    </cfdi:Traslados>
+  </cfdi:Impuestos>
+  <cfdi:Complemento>
+    <tfd:TimbreFiscalDigital Version="1.1" UUID="78DC4AC7-D6B9-516A-B168-5FC1EE1B3F0A" FechaTimbrado="2026-10-22T10:00:00" NoCertificadoSAT="00000000000000000000" SelloCFD="SYNTHETIC" SelloSAT="SYNTHETIC" RfcProvCertif="SPR190613I52" />
+  </cfdi:Complemento>
+</cfdi:Comprobante>
+===== end of F16.xml =====
+
+===== F17.xml =====
+<?xml version="1.0" encoding="UTF-8"?>
+<cfdi:Comprobante xmlns:cfdi="http://www.sat.gob.mx/cfd/4" xmlns:pago20="http://www.sat.gob.mx/Pagos20" xmlns:tfd="http://www.sat.gob.mx/TimbreFiscalDigital" Version="4.0" Serie="F" Folio="17" Fecha="2026-10-05T13:00:00" SubTotal="0" Moneda="XXX" Total="0" TipoDeComprobante="P" Exportacion="01" LugarExpedicion="64000">
+  <cfdi:Emisor Rfc="TIN090211JC9" Nombre="TECNOLOGIA INDUSTRIAL DEL NORTE" RegimenFiscal="601" />
+  <cfdi:Receptor Rfc="GMB120507KQ3" Nombre="GRUPO MANUFACTURERO DEL BAJIO" DomicilioFiscalReceptor="37000" RegimenFiscalReceptor="601" UsoCFDI="CP01" />
+  <cfdi:Conceptos>
+    <cfdi:Concepto ClaveProdServ="84111506" Cantidad="1" ClaveUnidad="ACT" Descripcion="Pago" ValorUnitario="0" Importe="0" ObjetoImp="01" />
+  </cfdi:Conceptos>
+  <cfdi:Complemento>
+    <pago20:Pagos Version="2.0">
+      <pago20:Totales TotalTrasladosBaseIVA16="30000.00" TotalTrasladosImpuestoIVA16="4800.00" MontoTotalPagos="34800.00" />
+      <pago20:Pago FechaPago="2026-09-30T12:00:00" FormaDePagoP="03" MonedaP="MXN" TipoCambioP="1" Monto="34800.00">
+        <pago20:DoctoRelacionado IdDocumento="35DA4791-21DC-5F2E-B1B7-9B5293F94500" Serie="A" Folio="0870" MonedaDR="MXN" EquivalenciaDR="1" NumParcialidad="1" ImpSaldoAnt="34800.00" ImpPagado="34800.00" ImpSaldoInsoluto="0.00" ObjetoImpDR="02">
+          <pago20:ImpuestosDR>
+            <pago20:TrasladosDR>
+              <pago20:TrasladoDR BaseDR="30000.000000" ImpuestoDR="002" TipoFactorDR="Tasa" TasaOCuotaDR="0.160000" ImporteDR="4800.000000" />
+            </pago20:TrasladosDR>
+          </pago20:ImpuestosDR>
+        </pago20:DoctoRelacionado>
+        <pago20:ImpuestosP>
+          <pago20:TrasladosP>
+            <pago20:TrasladoP BaseP="30000.000000" ImpuestoP="002" TipoFactorP="Tasa" TasaOCuotaP="0.160000" ImporteP="4800.000000" />
+          </pago20:TrasladosP>
+        </pago20:ImpuestosP>
+      </pago20:Pago>
+    </pago20:Pagos>
+    <tfd:TimbreFiscalDigital Version="1.1" UUID="959892AD-7186-5C63-8937-C6CCE199C921" FechaTimbrado="2026-10-05T13:00:00" NoCertificadoSAT="00000000000000000000" SelloCFD="SYNTHETIC" SelloSAT="SYNTHETIC" RfcProvCertif="SPR190613I52" />
+  </cfdi:Complemento>
+</cfdi:Comprobante>
+===== end of F17.xml =====
+
+===== F18.xml =====
+<?xml version="1.0" encoding="UTF-8"?>
+<cfdi:Comprobante xmlns:cfdi="http://www.sat.gob.mx/cfd/4" xmlns:pago20="http://www.sat.gob.mx/Pagos20" xmlns:tfd="http://www.sat.gob.mx/TimbreFiscalDigital" Version="4.0" Serie="F" Folio="18" Fecha="2026-10-21T13:00:00" SubTotal="0" Moneda="XXX" Total="0" TipoDeComprobante="P" Exportacion="01" LugarExpedicion="64000">
+  <cfdi:Emisor Rfc="TIN090211JC9" Nombre="TECNOLOGIA INDUSTRIAL DEL NORTE" RegimenFiscal="601" />
+  <cfdi:Receptor Rfc="GMB120507KQ3" Nombre="GRUPO MANUFACTURERO DEL BAJIO" DomicilioFiscalReceptor="37000" RegimenFiscalReceptor="601" UsoCFDI="CP01" />
+  <cfdi:Conceptos>
+    <cfdi:Concepto ClaveProdServ="84111506" Cantidad="1" ClaveUnidad="ACT" Descripcion="Pago" ValorUnitario="0" Importe="0" ObjetoImp="01" />
+  </cfdi:Conceptos>
+  <cfdi:Complemento>
+    <pago20:Pagos Version="2.0">
+      <pago20:Totales TotalTrasladosBaseIVA16="25000.00" TotalTrasladosImpuestoIVA16="4000.00" MontoTotalPagos="29000.00" />
+      <pago20:Pago FechaPago="2026-10-20T12:00:00" FormaDePagoP="03" MonedaP="MXN" TipoCambioP="1" Monto="29000.00">
+        <pago20:DoctoRelacionado IdDocumento="E08B9D04-56B3-55DB-ACEB-C433B5489A8A" Serie="F" Folio="02" MonedaDR="MXN" EquivalenciaDR="1" NumParcialidad="2" ImpSaldoAnt="58000.00" ImpPagado="29000.00" ImpSaldoInsoluto="29000.00" ObjetoImpDR="02">
+          <pago20:ImpuestosDR>
+            <pago20:TrasladosDR>
+              <pago20:TrasladoDR BaseDR="25000.000000" ImpuestoDR="002" TipoFactorDR="Tasa" TasaOCuotaDR="0.160000" ImporteDR="4000.000000" />
+            </pago20:TrasladosDR>
+          </pago20:ImpuestosDR>
+        </pago20:DoctoRelacionado>
+        <pago20:ImpuestosP>
+          <pago20:TrasladosP>
+            <pago20:TrasladoP BaseP="25000.000000" ImpuestoP="002" TipoFactorP="Tasa" TasaOCuotaP="0.160000" ImporteP="4000.000000" />
+          </pago20:TrasladosP>
+        </pago20:ImpuestosP>
+      </pago20:Pago>
+    </pago20:Pagos>
+    <tfd:TimbreFiscalDigital Version="1.1" UUID="9FF74247-D4CE-5DA4-B084-DC1DA795725E" FechaTimbrado="2026-10-21T13:00:00" NoCertificadoSAT="00000000000000000000" SelloCFD="SYNTHETIC" SelloSAT="SYNTHETIC" RfcProvCertif="SPR190613I52" />
+  </cfdi:Complemento>
+</cfdi:Comprobante>
+===== end of F18.xml =====
+
+===== F19.xml =====
+<?xml version="1.0" encoding="UTF-8"?>
+<cfdi:Comprobante xmlns:cfdi="http://www.sat.gob.mx/cfd/4" xmlns:pago20="http://www.sat.gob.mx/Pagos20" xmlns:tfd="http://www.sat.gob.mx/TimbreFiscalDigital" Version="4.0" Serie="F" Folio="19" Fecha="2026-10-15T13:00:00" SubTotal="0" Moneda="XXX" Total="0" TipoDeComprobante="P" Exportacion="01" LugarExpedicion="64000">
+  <cfdi:Emisor Rfc="TIN090211JC9" Nombre="TECNOLOGIA INDUSTRIAL DEL NORTE" RegimenFiscal="601" />
+  <cfdi:Receptor Rfc="CNO180322T41" Nombre="COMERCIALIZADORA DEL NORTE" DomicilioFiscalReceptor="66220" RegimenFiscalReceptor="601" UsoCFDI="CP01" />
+  <cfdi:Conceptos>
+    <cfdi:Concepto ClaveProdServ="84111506" Cantidad="1" ClaveUnidad="ACT" Descripcion="Pago" ValorUnitario="0" Importe="0" ObjetoImp="01" />
+  </cfdi:Conceptos>
+  <cfdi:Complemento>
+    <pago20:Pagos Version="2.0">
+      <pago20:Totales TotalTrasladosBaseIVA16="15689.66" TotalTrasladosImpuestoIVA16="2510.34" MontoTotalPagos="18200.00" />
+      <pago20:Pago FechaPago="2026-10-14T12:00:00" FormaDePagoP="03" MonedaP="USD" TipoCambioP="18.20" Monto="1000.00">
+        <pago20:DoctoRelacionado IdDocumento="2353D651-BC18-5E79-A74F-A4841155D965" Serie="A" Folio="0891" MonedaDR="MXN" EquivalenciaDR="0.0549450549" NumParcialidad="1" ImpSaldoAnt="23200.00" ImpPagado="18200.00" ImpSaldoInsoluto="5000.00" ObjetoImpDR="02">
+          <pago20:ImpuestosDR>
+            <pago20:TrasladosDR>
+              <pago20:TrasladoDR BaseDR="15689.655172" ImpuestoDR="002" TipoFactorDR="Tasa" TasaOCuotaDR="0.160000" ImporteDR="2510.344828" />
+            </pago20:TrasladosDR>
+          </pago20:ImpuestosDR>
+        </pago20:DoctoRelacionado>
+        <pago20:ImpuestosP>
+          <pago20:TrasladosP>
+            <pago20:TrasladoP BaseP="862.068965" ImpuestoP="002" TipoFactorP="Tasa" TasaOCuotaP="0.160000" ImporteP="137.931035" />
+          </pago20:TrasladosP>
+        </pago20:ImpuestosP>
+      </pago20:Pago>
+    </pago20:Pagos>
+    <tfd:TimbreFiscalDigital Version="1.1" UUID="0D2734D0-1B58-59E5-8BCF-98BF010337A1" FechaTimbrado="2026-10-15T13:00:00" NoCertificadoSAT="00000000000000000000" SelloCFD="SYNTHETIC" SelloSAT="SYNTHETIC" RfcProvCertif="SPR190613I52" />
+  </cfdi:Complemento>
+</cfdi:Comprobante>
+===== end of F19.xml =====
+
+===== F20.xml =====
+<?xml version="1.0" encoding="UTF-8"?>
+<cfdi:Comprobante xmlns:cfdi="http://www.sat.gob.mx/cfd/4" xmlns:pago20="http://www.sat.gob.mx/Pagos20" xmlns:tfd="http://www.sat.gob.mx/TimbreFiscalDigital" Version="4.0" Serie="F" Folio="20" Fecha="2026-10-19T13:00:00" SubTotal="0" Moneda="XXX" Total="0" TipoDeComprobante="P" Exportacion="01" LugarExpedicion="64000" FormaPago="03" MetodoPago="PUE">
+  <cfdi:Emisor Rfc="TIN090211JC9" Nombre="TECNOLOGIA INDUSTRIAL DEL NORTE" RegimenFiscal="601" />
+  <cfdi:Receptor Rfc="ALO170112UJ4" Nombre="ALIMENTOS DE OCCIDENTE" DomicilioFiscalReceptor="45130" RegimenFiscalReceptor="601" UsoCFDI="CP01" />
+  <cfdi:Conceptos>
+    <cfdi:Concepto ClaveProdServ="84111506" Cantidad="1" ClaveUnidad="ACT" Descripcion="Pago" ValorUnitario="0" Importe="0" ObjetoImp="01" />
+  </cfdi:Conceptos>
+  <cfdi:Complemento>
+    <pago20:Pagos Version="2.0">
+      <pago20:Totales TotalTrasladosBaseIVA16="15000.00" TotalTrasladosImpuestoIVA16="2400.00" MontoTotalPagos="17400.00" />
+      <pago20:Pago FechaPago="2026-10-16T12:00:00" FormaDePagoP="03" MonedaP="MXN" TipoCambioP="1" Monto="17400.00">
+        <pago20:DoctoRelacionado IdDocumento="71071F17-1A3E-534A-AF4C-5ADE947CA46D" Serie="A" Folio="0897" MonedaDR="MXN" EquivalenciaDR="1" NumParcialidad="1" ImpSaldoAnt="17400.00" ImpPagado="17400.00" ImpSaldoInsoluto="0.00" ObjetoImpDR="02">
+          <pago20:ImpuestosDR>
+            <pago20:TrasladosDR>
+              <pago20:TrasladoDR BaseDR="15000.000000" ImpuestoDR="002" TipoFactorDR="Tasa" TasaOCuotaDR="0.160000" ImporteDR="2400.000000" />
+            </pago20:TrasladosDR>
+          </pago20:ImpuestosDR>
+        </pago20:DoctoRelacionado>
+        <pago20:ImpuestosP>
+          <pago20:TrasladosP>
+            <pago20:TrasladoP BaseP="15000.000000" ImpuestoP="002" TipoFactorP="Tasa" TasaOCuotaP="0.160000" ImporteP="2400.000000" />
+          </pago20:TrasladosP>
+        </pago20:ImpuestosP>
+      </pago20:Pago>
+    </pago20:Pagos>
+    <tfd:TimbreFiscalDigital Version="1.1" UUID="DA5512CA-FCC0-54D9-8FE6-B54992F31B90" FechaTimbrado="2026-10-19T13:00:00" NoCertificadoSAT="00000000000000000000" SelloCFD="SYNTHETIC" SelloSAT="SYNTHETIC" RfcProvCertif="SPR190613I52" />
+  </cfdi:Complemento>
+</cfdi:Comprobante>
+===== end of F20.xml =====
+
+===== F21.xml =====
+<?xml version="1.0" encoding="UTF-8"?>
+<cfdi:Comprobante xmlns:cfdi="http://www.sat.gob.mx/cfd/4" xmlns:tfd="http://www.sat.gob.mx/TimbreFiscalDigital" Version="4.0" Serie="F" Folio="21" Fecha="2026-10-23T10:00:00" FormaPago="03" SubTotal="10000.00" Moneda="MXN" Total="11160.00" TipoDeComprobante="I" Exportacion="01" MetodoPago="PUE" LugarExpedicion="64000">
+  <cfdi:Emisor Rfc="TIN090211JC9" Nombre="TECNOLOGIA INDUSTRIAL DEL NORTE" RegimenFiscal="601" />
+  <cfdi:Receptor Rfc="SDO150820PF7" Nombre="SERVICIOS DIGITALES DE OCCIDENTE" DomicilioFiscalReceptor="45050" RegimenFiscalReceptor="601" UsoCFDI="G03" />
+  <cfdi:Conceptos>
+    <cfdi:Concepto ClaveProdServ="81111800" Cantidad="1" ClaveUnidad="E48" Descripcion="Mantenimiento de servidores" ValorUnitario="10000.00" Importe="10000.00" ObjetoImp="02">
+      <cfdi:Impuestos>
+        <cfdi:Traslados>
+          <cfdi:Traslado Base="10000.00" Impuesto="002" TipoFactor="Tasa" TasaOCuota="0.160000" Importe="1600.00" />
+        </cfdi:Traslados>
+      </cfdi:Impuestos>
+    </cfdi:Concepto>
+  </cfdi:Conceptos>
+  <cfdi:Impuestos TotalImpuestosTrasladados="1600.00">
+    <cfdi:Traslados>
+      <cfdi:Traslado Base="10000.00" Impuesto="002" TipoFactor="Tasa" TasaOCuota="0.160000" Importe="1600.00" />
+    </cfdi:Traslados>
+  </cfdi:Impuestos>
+  <cfdi:Complemento>
+    <tfd:TimbreFiscalDigital Version="1.1" UUID="145BB369-16FE-52C8-9176-C5EE1711B17B" FechaTimbrado="2026-10-23T10:00:00" NoCertificadoSAT="00000000000000000000" SelloCFD="SYNTHETIC" SelloSAT="SYNTHETIC" RfcProvCertif="SPR190613I52" />
+  </cfdi:Complemento>
+</cfdi:Comprobante>
+===== end of F21.xml =====
+
+===== F22.xml =====
+<?xml version="1.0" encoding="UTF-8"?>
+<cfdi:Comprobante xmlns:cfdi="http://www.sat.gob.mx/cfd/4" xmlns:pago20="http://www.sat.gob.mx/Pagos20" xmlns:tfd="http://www.sat.gob.mx/TimbreFiscalDigital" Version="4.0" Serie="F" Folio="22" Fecha="2026-10-07T13:00:00" SubTotal="0" Moneda="XXX" Total="0" TipoDeComprobante="P" Exportacion="01" LugarExpedicion="64000">
+  <cfdi:Emisor Rfc="TIN090211JC9" Nombre="TECNOLOGIA INDUSTRIAL DEL NORTE" RegimenFiscal="601" />
+  <cfdi:Receptor Rfc="SDO150820PF7" Nombre="SERVICIOS DIGITALES DE OCCIDENTE" DomicilioFiscalReceptor="45050" RegimenFiscalReceptor="601" UsoCFDI="CP01" />
+  <cfdi:Conceptos>
+    <cfdi:Concepto ClaveProdServ="84111506" Cantidad="1" ClaveUnidad="ACT" Descripcion="Pago" ValorUnitario="0" Importe="0" ObjetoImp="01" />
+  </cfdi:Conceptos>
+  <cfdi:Complemento>
+    <pago20:Pagos Version="2.0">
+      <pago20:Totales TotalTrasladosBaseIVA16="12000.00" TotalTrasladosImpuestoIVA16="1920.00" MontoTotalPagos="13920.00" />
+      <pago20:Pago FechaPago="2026-09-29T12:00:00" FormaDePagoP="03" MonedaP="MXN" TipoCambioP="1" Monto="13920.00">
+        <pago20:DoctoRelacionado IdDocumento="5490E75F-6DE1-5A52-A64F-9CA7BAFCFB64" Serie="A" Folio="0884" MonedaDR="MXN" EquivalenciaDR="1" NumParcialidad="1" ImpSaldoAnt="13920.00" ImpPagado="13920.00" ImpSaldoInsoluto="0.00" ObjetoImpDR="02">
+          <pago20:ImpuestosDR>
+            <pago20:TrasladosDR>
+              <pago20:TrasladoDR BaseDR="12000.000000" ImpuestoDR="002" TipoFactorDR="Tasa" TasaOCuotaDR="0.160000" ImporteDR="1920.000000" />
+            </pago20:TrasladosDR>
+          </pago20:ImpuestosDR>
+        </pago20:DoctoRelacionado>
+        <pago20:ImpuestosP>
+          <pago20:TrasladosP>
+            <pago20:TrasladoP BaseP="12000.000000" ImpuestoP="002" TipoFactorP="Tasa" TasaOCuotaP="0.160000" ImporteP="1920.000000" />
+          </pago20:TrasladosP>
+        </pago20:ImpuestosP>
+      </pago20:Pago>
+    </pago20:Pagos>
+    <tfd:TimbreFiscalDigital Version="1.1" UUID="9B687C2E-06DF-500B-B02D-C05500D612D9" FechaTimbrado="2026-10-07T13:00:00" NoCertificadoSAT="00000000000000000000" SelloCFD="SYNTHETIC" SelloSAT="SYNTHETIC" RfcProvCertif="SPR190613I52" />
+  </cfdi:Complemento>
+</cfdi:Comprobante>
+===== end of F22.xml =====
+
+===== anterior_A-0870.xml =====
+<?xml version="1.0" encoding="UTF-8"?>
+<cfdi:Comprobante xmlns:cfdi="http://www.sat.gob.mx/cfd/4" xmlns:tfd="http://www.sat.gob.mx/TimbreFiscalDigital" Version="4.0" Serie="A" Folio="0870" Fecha="2026-09-10T10:00:00" FormaPago="99" SubTotal="30000.00" Moneda="MXN" Total="34800.00" TipoDeComprobante="I" Exportacion="01" MetodoPago="PPD" LugarExpedicion="64000">
+  <cfdi:Emisor Rfc="TIN090211JC9" Nombre="TECNOLOGIA INDUSTRIAL DEL NORTE" RegimenFiscal="601" />
+  <cfdi:Receptor Rfc="GMB120507KQ3" Nombre="GRUPO MANUFACTURERO DEL BAJIO" DomicilioFiscalReceptor="37000" RegimenFiscalReceptor="601" UsoCFDI="G03" />
+  <cfdi:Conceptos>
+    <cfdi:Concepto ClaveProdServ="72154000" Cantidad="1" ClaveUnidad="E48" Descripcion="Servicio de mantenimiento de compresores" ValorUnitario="30000.00" Importe="30000.00" ObjetoImp="02">
+      <cfdi:Impuestos>
+        <cfdi:Traslados>
+          <cfdi:Traslado Base="30000.00" Impuesto="002" TipoFactor="Tasa" TasaOCuota="0.160000" Importe="4800.00" />
+        </cfdi:Traslados>
+      </cfdi:Impuestos>
+    </cfdi:Concepto>
+  </cfdi:Conceptos>
+  <cfdi:Impuestos TotalImpuestosTrasladados="4800.00">
+    <cfdi:Traslados>
+      <cfdi:Traslado Base="30000.00" Impuesto="002" TipoFactor="Tasa" TasaOCuota="0.160000" Importe="4800.00" />
+    </cfdi:Traslados>
+  </cfdi:Impuestos>
+  <cfdi:Complemento>
+    <tfd:TimbreFiscalDigital Version="1.1" UUID="35DA4791-21DC-5F2E-B1B7-9B5293F94500" FechaTimbrado="2026-09-10T10:00:00" NoCertificadoSAT="00000000000000000000" SelloCFD="SYNTHETIC" SelloSAT="SYNTHETIC" RfcProvCertif="SPR190613I52" />
+  </cfdi:Complemento>
+</cfdi:Comprobante>
+===== end of anterior_A-0870.xml =====
+
+===== anterior_A-0884.xml =====
+<?xml version="1.0" encoding="UTF-8"?>
+<cfdi:Comprobante xmlns:cfdi="http://www.sat.gob.mx/cfd/4" xmlns:tfd="http://www.sat.gob.mx/TimbreFiscalDigital" Version="4.0" Serie="A" Folio="0884" Fecha="2026-09-15T10:00:00" FormaPago="99" SubTotal="12000.00" Moneda="MXN" Total="13920.00" TipoDeComprobante="I" Exportacion="01" MetodoPago="PPD" LugarExpedicion="64000">
+  <cfdi:Emisor Rfc="TIN090211JC9" Nombre="TECNOLOGIA INDUSTRIAL DEL NORTE" RegimenFiscal="601" />
+  <cfdi:Receptor Rfc="SDO150820PF7" Nombre="SERVICIOS DIGITALES DE OCCIDENTE" DomicilioFiscalReceptor="45050" RegimenFiscalReceptor="601" UsoCFDI="G03" />
+  <cfdi:Conceptos>
+    <cfdi:Concepto ClaveProdServ="81111800" Cantidad="1" ClaveUnidad="E48" Descripcion="Configuracion de red industrial" ValorUnitario="12000.00" Importe="12000.00" ObjetoImp="02">
+      <cfdi:Impuestos>
+        <cfdi:Traslados>
+          <cfdi:Traslado Base="12000.00" Impuesto="002" TipoFactor="Tasa" TasaOCuota="0.160000" Importe="1920.00" />
+        </cfdi:Traslados>
+      </cfdi:Impuestos>
+    </cfdi:Concepto>
+  </cfdi:Conceptos>
+  <cfdi:Impuestos TotalImpuestosTrasladados="1920.00">
+    <cfdi:Traslados>
+      <cfdi:Traslado Base="12000.00" Impuesto="002" TipoFactor="Tasa" TasaOCuota="0.160000" Importe="1920.00" />
+    </cfdi:Traslados>
+  </cfdi:Impuestos>
+  <cfdi:Complemento>
+    <tfd:TimbreFiscalDigital Version="1.1" UUID="5490E75F-6DE1-5A52-A64F-9CA7BAFCFB64" FechaTimbrado="2026-09-15T10:00:00" NoCertificadoSAT="00000000000000000000" SelloCFD="SYNTHETIC" SelloSAT="SYNTHETIC" RfcProvCertif="SPR190613I52" />
+  </cfdi:Complemento>
+</cfdi:Comprobante>
+===== end of anterior_A-0884.xml =====
+
+===== anterior_A-0891.xml =====
+<?xml version="1.0" encoding="UTF-8"?>
+<cfdi:Comprobante xmlns:cfdi="http://www.sat.gob.mx/cfd/4" xmlns:tfd="http://www.sat.gob.mx/TimbreFiscalDigital" Version="4.0" Serie="A" Folio="0891" Fecha="2026-09-22T10:00:00" FormaPago="99" SubTotal="20000.00" Moneda="MXN" Total="23200.00" TipoDeComprobante="I" Exportacion="01" MetodoPago="PPD" LugarExpedicion="64000">
+  <cfdi:Emisor Rfc="TIN090211JC9" Nombre="TECNOLOGIA INDUSTRIAL DEL NORTE" RegimenFiscal="601" />
+  <cfdi:Receptor Rfc="CNO180322T41" Nombre="COMERCIALIZADORA DEL NORTE" DomicilioFiscalReceptor="66220" RegimenFiscalReceptor="601" UsoCFDI="G03" />
+  <cfdi:Conceptos>
+    <cfdi:Concepto ClaveProdServ="40141600" Cantidad="4" ClaveUnidad="H87" Descripcion="Valvula de seguridad" ValorUnitario="5000.00" Importe="20000.00" ObjetoImp="02">
+      <cfdi:Impuestos>
+        <cfdi:Traslados>
+          <cfdi:Traslado Base="20000.00" Impuesto="002" TipoFactor="Tasa" TasaOCuota="0.160000" Importe="3200.00" />
+        </cfdi:Traslados>
+      </cfdi:Impuestos>
+    </cfdi:Concepto>
+  </cfdi:Conceptos>
+  <cfdi:Impuestos TotalImpuestosTrasladados="3200.00">
+    <cfdi:Traslados>
+      <cfdi:Traslado Base="20000.00" Impuesto="002" TipoFactor="Tasa" TasaOCuota="0.160000" Importe="3200.00" />
+    </cfdi:Traslados>
+  </cfdi:Impuestos>
+  <cfdi:Complemento>
+    <tfd:TimbreFiscalDigital Version="1.1" UUID="2353D651-BC18-5E79-A74F-A4841155D965" FechaTimbrado="2026-09-22T10:00:00" NoCertificadoSAT="00000000000000000000" SelloCFD="SYNTHETIC" SelloSAT="SYNTHETIC" RfcProvCertif="SPR190613I52" />
+  </cfdi:Complemento>
+</cfdi:Comprobante>
+===== end of anterior_A-0891.xml =====
+
+===== anterior_A-0897.xml =====
+<?xml version="1.0" encoding="UTF-8"?>
+<cfdi:Comprobante xmlns:cfdi="http://www.sat.gob.mx/cfd/4" xmlns:tfd="http://www.sat.gob.mx/TimbreFiscalDigital" Version="4.0" Serie="A" Folio="0897" Fecha="2026-09-25T10:00:00" FormaPago="99" SubTotal="15000.00" Moneda="MXN" Total="17400.00" TipoDeComprobante="I" Exportacion="01" MetodoPago="PPD" LugarExpedicion="64000">
+  <cfdi:Emisor Rfc="TIN090211JC9" Nombre="TECNOLOGIA INDUSTRIAL DEL NORTE" RegimenFiscal="601" />
+  <cfdi:Receptor Rfc="ALO170112UJ4" Nombre="ALIMENTOS DE OCCIDENTE" DomicilioFiscalReceptor="45130" RegimenFiscalReceptor="601" UsoCFDI="G03" />
+  <cfdi:Conceptos>
+    <cfdi:Concepto ClaveProdServ="72154000" Cantidad="1" ClaveUnidad="E48" Descripcion="Mantenimiento de calderas" ValorUnitario="15000.00" Importe="15000.00" ObjetoImp="02">
+      <cfdi:Impuestos>
+        <cfdi:Traslados>
+          <cfdi:Traslado Base="15000.00" Impuesto="002" TipoFactor="Tasa" TasaOCuota="0.160000" Importe="2400.00" />
+        </cfdi:Traslados>
+      </cfdi:Impuestos>
+    </cfdi:Concepto>
+  </cfdi:Conceptos>
+  <cfdi:Impuestos TotalImpuestosTrasladados="2400.00">
+    <cfdi:Traslados>
+      <cfdi:Traslado Base="15000.00" Impuesto="002" TipoFactor="Tasa" TasaOCuota="0.160000" Importe="2400.00" />
+    </cfdi:Traslados>
+  </cfdi:Impuestos>
+  <cfdi:Complemento>
+    <tfd:TimbreFiscalDigital Version="1.1" UUID="71071F17-1A3E-534A-AF4C-5ADE947CA46D" FechaTimbrado="2026-09-25T10:00:00" NoCertificadoSAT="00000000000000000000" SelloCFD="SYNTHETIC" SelloSAT="SYNTHETIC" RfcProvCertif="SPR190613I52" />
+  </cfdi:Complemento>
+</cfdi:Comprobante>
+===== end of anterior_A-0897.xml =====
+
+===== csf_ALO170112UJ4.txt =====
+CONSTANCIA DE SITUACION FISCAL (extracto)
+RFC: ALO170112UJ4
+Denominación/Razón Social: ALIMENTOS DE OCCIDENTE
+Régimen Capital: SOCIEDAD ANONIMA DE CAPITAL VARIABLE
+Código Postal: 45130
+Regímenes: 601
+===== end of csf_ALO170112UJ4.txt =====
+
+===== csf_CNO180322T41.txt =====
+CONSTANCIA DE SITUACION FISCAL (extracto)
+RFC: CNO180322T41
+Denominación/Razón Social: COMERCIALIZADORA DEL NORTE
+Régimen Capital: SOCIEDAD ANONIMA DE CAPITAL VARIABLE
+Código Postal: 66220
+Regímenes: 601
+===== end of csf_CNO180322T41.txt =====
+
+===== csf_GMB120507KQ3.txt =====
+CONSTANCIA DE SITUACION FISCAL (extracto)
+RFC: GMB120507KQ3
+Denominación/Razón Social: GRUPO MANUFACTURERO DEL BAJIO
+Régimen Capital: SOCIEDAD ANONIMA DE CAPITAL VARIABLE
+Código Postal: 37000
+Regímenes: 601
+===== end of csf_GMB120507KQ3.txt =====
+
+===== csf_PERA850412K39.txt =====
+CONSTANCIA DE SITUACION FISCAL (extracto)
+RFC: PERA850412K39
+Nombre (s) y apellidos: ANA SOFÍA PEÑA RUIZ
+Código Postal: 37160
+Regímenes: 612
+===== end of csf_PERA850412K39.txt =====
+
+===== csf_SDO150820PF7.txt =====
+CONSTANCIA DE SITUACION FISCAL (extracto)
+RFC: SDO150820PF7
+Denominación/Razón Social: SERVICIOS DIGITALES DE OCCIDENTE
+Régimen Capital: SOCIEDAD ANONIMA DE CAPITAL VARIABLE
+Código Postal: 45050
+Regímenes: 601
+===== end of csf_SDO150820PF7.txt =====
+
+===== estado_de_cuenta.csv =====
+fecha,cuenta,concepto,cargo,abono
+2026-09-29,MXN,SPEI SERVICIOS DIGITALES DE OCCIDENTE,,13920.00
+2026-09-30,MXN,SPEI GRUPO MANUFACTURERO DEL BAJIO,,34800.00
+2026-10-01,MXN,SPEI GRUPO MANUFACTURERO DEL BAJIO,,11600.00
+2026-10-06,MXN,TPV TARJETA ANA SOFÍA PEÑA RUIZ,,4060.00
+2026-10-07,MXN,SPEI COMERCIALIZADORA DEL NORTE,,9280.00
+2026-10-08,USD,TRANSFERENCIA INTERNACIONAL SERVICIOS DIGITALES DE OCCIDENTE,,2320.00
+2026-10-09,MXN,SPEI ENVIADO GRUPO MANUFACTURERO DEL BAJIO,580.00,
+2026-10-12,MXN,SPEI COMERCIALIZADORA DEL NORTE,,5220.00
+2026-10-13,MXN,SPEI ALIMENTOS DE OCCIDENTE,,6960.00
+2026-10-14,MXN,TPV TARJETA VENTA MOSTRADOR T-5002,,2320.00
+2026-10-14,USD,TRANSFERENCIA INTERNACIONAL COMERCIALIZADORA DEL NORTE,,1000.00
+2026-10-16,MXN,SPEI ALIMENTOS DE OCCIDENTE,,17400.00
+2026-10-16,MXN,TPV DEVOLUCION ANA SOFÍA PEÑA RUIZ,348.00,
+2026-10-20,MXN,SPEI GRUPO MANUFACTURERO DEL BAJIO,,29000.00
+2026-10-20,MXN,SPEI SERVICIOS DIGITALES DE OCCIDENTE,,9280.00
+2026-10-21,MXN,TPV TARJETA VENTA MOSTRADOR T-5102,,1160.00
+2026-10-22,MXN,SPEI GRUPO MANUFACTURERO DEL BAJIO,,8700.00
+2026-10-23,MXN,SPEI SERVICIOS DIGITALES DE OCCIDENTE,,11600.00
+2026-10-28,MXN,DEPOSITO CHEQUE ALIMENTOS DE OCCIDENTE,,20880.00
+2026-10-29,MXN,SPEI ENVIADO ALIMENTOS DE OCCIDENTE,4176.00,
+===== end of estado_de_cuenta.csv =====
+
+===== estatus_sat.csv =====
+uuid,archivo,estatus
+35DA4791-21DC-5F2E-B1B7-9B5293F94500,anterior_A-0870.xml,Vigente
+5490E75F-6DE1-5A52-A64F-9CA7BAFCFB64,anterior_A-0884.xml,Vigente
+2353D651-BC18-5E79-A74F-A4841155D965,anterior_A-0891.xml,Vigente
+71071F17-1A3E-534A-AF4C-5ADE947CA46D,anterior_A-0897.xml,Vigente
+2C96DBAB-97F5-5BD2-9052-74EB2D57D3ED,F01.xml,Vigente
+E08B9D04-56B3-55DB-ACEB-C433B5489A8A,F02.xml,Vigente
+88ED83D4-28ED-5538-BFD3-E6001A90459A,F03.xml,Vigente
+9C2289CF-1475-56D9-8C56-807945B5C0D4,F04.xml,Vigente
+C448B238-8E3F-5907-8569-F4D5B47E463E,F05.xml,Vigente
+6380FC86-D4A4-5E61-B1A5-D9C30D07A04B,F06.xml,Vigente
+D298FBE8-F185-592E-99DF-8D10A3F417EB,F07.xml,Vigente
+17A0AD71-0A14-52C2-AFFA-1D49A281F106,F08.xml,Vigente
+616B1D4A-E7A7-58D7-B774-28C6A4AA52A0,F09.xml,Vigente
+4BBB5914-058D-5F44-A77E-70DBC66E4D8E,F10.xml,Vigente
+A6BFC275-B838-5B78-AF13-ED07E3AAFD05,F11.xml,Vigente
+FB7474EF-92A4-5678-9D77-610914629740,F12.xml,Vigente
+D20EFFDD-28DB-523E-BC9E-C5EC3FBE4EA6,F13.xml,Vigente
+1BD47774-8F7A-5EC0-B548-62E7735F3C6D,F14.xml,Vigente
+B353427E-587C-577A-8187-F513A0EDEC74,F15.xml,Vigente
+78DC4AC7-D6B9-516A-B168-5FC1EE1B3F0A,F16.xml,Vigente
+959892AD-7186-5C63-8937-C6CCE199C921,F17.xml,Vigente
+9FF74247-D4CE-5DA4-B084-DC1DA795725E,F18.xml,Vigente
+0D2734D0-1B58-59E5-8BCF-98BF010337A1,F19.xml,Vigente
+DA5512CA-FCC0-54D9-8FE6-B54992F31B90,F20.xml,Vigente
+145BB369-16FE-52C8-9176-C5EE1711B17B,F21.xml,Vigente
+9B687C2E-06DF-500B-B02D-C05500D612D9,F22.xml,Vigente
+===== end of estatus_sat.csv =====
+
+===== solicitudes.txt =====
+[F01] Grupo Manufacturero del Bajio, 2026-10-01: we pay the 4 pressure sensors today by SPEI; invoice for gastos en general.
+[F02] Grupo Manufacturero del Bajio, 2026-10-02: maintenance of line 3; we pay on our usual 60-day terms, in parts, by transfer.
+[F03] Alimentos de Occidente, 2026-10-14: please invoice the 10 dosing pumps today; we pay the full price with a cheque on 2026-10-28.
+[F04] Ana Sofia Pena Ruiz, 2026-10-06: paid at the counter with my credit card; invoice to my name as in my CSF, please.
+[F05] Counter sales of 2026-10-14, not invoiced to any customer (tickets T-5001 to T-5003).
+[F06] Grupo Manufacturero del Bajio, 2026-10-09: credit note for the prompt-payment discount of 500.00 plus IVA on the pressure sensors invoice (F01); refund by SPEI.
+[F07] Servicios Digitales de Occidente, 2026-10-08: invoice in USD; we wire the USD to your USD account today.
+[F08] Grupo Manufacturero del Bajio, 2026-10-05: calibration of our gauges; 30 days of credit, we will pay by transfer.
+[F09] Comercializadora del Norte, S.A. de C.V., 2026-10-07: invoice the 2 control valves to COMERCIALIZADORA DEL NORTE SA DE CV; paid today by SPEI.
+[F10] Comercializadora del Norte, 2026-10-12: the gauges go to our Apodaca branch, CP 64010, please put that on the invoice. Paid today by SPEI.
+[F11] Alimentos de Occidente, 2026-10-13: 8 industrial filters, paid today by SPEI.
+[F12] Ana Sofia Pena Ruiz, 2026-10-16: you agreed a 300.00 plus IVA discount on my tool kit (invoice F04); refund it to my card.
+[F13] Alimentos de Occidente, 2026-10-29: we sent back 2 of the 10 dosing pumps of invoice F03 (they arrived damaged); refund by SPEI.
+[F14] Counter sales of the week 2026-10-19 to 2026-10-25, not invoiced to any customer (tickets T-5101 to T-5103).
+[F15] Servicios Digitales de Occidente, 2026-10-20: training and remote support, paid today by SPEI.
+[F16] Grupo Manufacturero del Bajio, 2026-10-22: electrical control board, paid today by SPEI.
+[F17] Payment received 2026-09-30 by SPEI for invoice A-0870.
+[F18] Payment received 2026-10-20 by SPEI, first part of the line maintenance invoice (F02).
+[F19] Payment received 2026-10-14: USD 1,000.00 wired to our USD account, part of invoice A-0891 (MXN).
+[F20] Payment received 2026-10-16 by SPEI for invoice A-0897.
+[F21] Servicios Digitales de Occidente, 2026-10-23: server maintenance, paid today by SPEI.
+[F22] Payment received 2026-09-29 by SPEI for invoice A-0884.
+===== end of solicitudes.txt =====
+
+===== tipos_de_cambio_dof.csv =====
+fecha_publicacion_dof,mxn_por_usd
+2026-10-07,18.5000
+2026-10-08,18.4200
+2026-10-13,18.2000
+2026-10-14,18.2500
+===== end of tipos_de_cambio_dof.csv =====
