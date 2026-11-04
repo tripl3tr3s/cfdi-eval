@@ -28,6 +28,12 @@ CONDITIONS = ("rules", "norules")
 OPENROUTER_URL = "https://openrouter.ai/api/v1/chat/completions"
 OPENROUTER_MODELS_URL = "https://openrouter.ai/api/v1/models"
 RETRY_STATUS = {408, 409, 425, 429, 500, 502, 503, 504}
+# OpenRouter sends open-weight models to third-party hosts, some of which serve quantized (fp4/fp8) copies that
+# can score differently. Each open-weight model is pinned to its developer's own API, with no fallback, so every
+# trial and every rerun hits the same weights. Checked on OpenRouter's endpoints list on 2026-11-04.
+OPENROUTER_HOSTS = {
+    "deepseek/deepseek-v4-pro-0813": "deepseek",
+}
 
 
 @dataclass(frozen=True)
@@ -230,6 +236,8 @@ class OpenRouterClient:
         }
         if self.reasoning_effort:
             body["reasoning"] = {"effort": self.reasoning_effort}
+        if sample.model in OPENROUTER_HOSTS:
+            body["provider"] = {"order": [OPENROUTER_HOSTS[sample.model]], "allow_fallbacks": False}
         return json.dumps(body).encode("utf-8")
 
     def complete(self, sample: Sample, prompt: str) -> Completion:

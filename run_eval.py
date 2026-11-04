@@ -16,7 +16,7 @@ import argparse
 import sys
 from pathlib import Path
 
-from cfdi_eval.harness import (ANTHROPIC_DEFAULT_EFFORT, CONDITIONS, check_resumable, AnthropicClient, MockClient, OpenRouterClient, RoutingClient,
+from cfdi_eval.harness import (ANTHROPIC_DEFAULT_EFFORT, CONDITIONS, OPENROUTER_HOSTS, check_resumable, AnthropicClient, MockClient, OpenRouterClient, RoutingClient,
                                list_openrouter_models, load_api_key, plan, provider_of, read_key, run, run_dir,
                                is_offline)
 from cfdi_eval.prompt import build_prompt
@@ -120,6 +120,7 @@ def _write_run_config(args) -> None:
     config = {
         "timestamp": datetime.now(timezone.utc).isoformat(timespec="seconds"),
         "models": args.models, "providers": {m: provider_of(m) for m in args.models},
+        "openrouter_hosts": {m: OPENROUTER_HOSTS[m] for m in args.models if m in OPENROUTER_HOSTS},
         "tasks": args.tasks, "conditions": args.conditions, "trials": args.trials,
         "max_tokens": args.max_tokens, "reasoning_effort": args.reasoning_effort, "max_cost_usd": args.max_cost,
         "effective_effort": {m: args.reasoning_effort or ANTHROPIC_DEFAULT_EFFORT.get(m, "provider default")

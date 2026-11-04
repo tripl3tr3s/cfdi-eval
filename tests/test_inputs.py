@@ -156,7 +156,9 @@ def test_t7_bank_statement_matches_payments():
 
 
 def test_no_em_dash_anywhere():
+    # results/ and transcripts/ hold verbatim model output, which is recorded as returned.
+    skipped = {".venv", ".git", "results", "transcripts"}
     for path in ROOT.rglob("*"):
-        if path.is_file() and ".venv" not in path.parts and ".git" not in path.parts and path.suffix in {
+        if path.is_file() and not skipped & set(path.relative_to(ROOT).parts) and path.suffix in {
                 ".py", ".md", ".txt", ".csv", ".xml", ".json", ".example"}:
             assert chr(0x2014) not in path.read_text(encoding="utf-8"), path

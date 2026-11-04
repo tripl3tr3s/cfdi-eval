@@ -73,6 +73,15 @@ def test_openrouter_parses_text_usage_and_cost(monkeypatch):
     assert out.cost_usd == pytest.approx(0.0012) and out.usage["reasoning_tokens"] == 3
     assert sent["body"]["max_tokens"] == 123 and sent["body"]["reasoning"] == {"effort": "high"}
     assert "temperature" not in sent["body"] and sent["auth"] == "Bearer test-key"
+    assert "provider" not in sent["body"]  # closed models are served by their vendor; no pin needed
+
+
+def test_openrouter_pins_open_weight_hosts():
+    """Open-weight models must go to one full-precision host, never a fallback (quantized copies score differently)."""
+    pinned = "deepseek/deepseek-v4-pro-0813"
+    assert pinned in harness.OPENROUTER_HOSTS
+    body = json.loads(OpenRouterClient("k")._body(Sample(pinned, "T8", "norules", 0), "p"))
+    assert body["provider"] == {"order": [harness.OPENROUTER_HOSTS[pinned]], "allow_fallbacks": False}
 
 
 def test_openrouter_retries_then_succeeds(monkeypatch):
