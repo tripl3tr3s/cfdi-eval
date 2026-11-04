@@ -80,13 +80,15 @@ def main(argv: list[str] | None = None) -> int:
         parser.error("do not mix mock and real models in one run")
     client = MockClient() if mock else _real_client(args)
     samples = plan(args.models, args.tasks, args.conditions, args.trials)
+    settings = {"max_tokens": args.max_tokens, "reasoning_effort": args.reasoning_effort}
     try:
-        check_resumable(samples, args.run_id)
+        check_resumable(samples, args.run_id, settings=settings)
     except ValueError as exc:
         print(f"error: {exc}", file=sys.stderr)
         return 2
     _write_run_config(args)
-    path = run(samples, client, args.run_id, concurrency=args.concurrency, max_cost_usd=args.max_cost)
+    path = run(samples, client, args.run_id, concurrency=args.concurrency, max_cost_usd=args.max_cost,
+               settings=settings)
     summary = summarize(args.run_id, k=args.k or args.trials)
     _print_overall(summary)
     print(f"\nSamples: {path}\nSummary: {path.parent / 'summary.md'}")

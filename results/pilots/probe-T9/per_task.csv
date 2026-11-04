@@ -1,0 +1,4 @@
+model,condition,task,n,passed,errors,pass_rate,wilson_lo,wilson_hi,k,pass_at_k,pass_hat_k,mean_score,parse_errors,truncated,cost_usd,mean_completion_tokens,mean_latency_s
+claude-opus-5-5,norules,T9,2,1,0,0.5,0.09453120573423074,0.9054687942657693,2,1.0,0.0,0.9881,0,0,0.3366416,6605.5,56.900000000000006
+openai/gpt-6.1-sol,norules,T9,2,1,0,0.5,0.09453120573423074,0.9054687942657693,2,1.0,0.0,0.9881,0,0,0.1188584,5193.0,78.3
+x-ai/grok-4.7,norules,T9,2,2,0,1.0,0.34238022750665303,1.0,2,1.0,1.0,1.0,0,0,0.653412,52380.0,591.04

@@ -366,13 +366,26 @@ def order_for_cache(todo: list[Sample]) -> tuple[list[Sample], list[Sample]]:
     return warm, rest
 
 
-def check_resumable(samples: list[Sample], run_id: str, root: Path = ROOT) -> None:
-    """Raises ValueError if an existing run with this id was made with different prompts. Called before anything
-    is written for an invocation."""
+def check_resumable(samples: list[Sample], run_id: str, root: Path = ROOT, settings: dict | None = None) -> None:
+    """Raises ValueError if an existing run with this id was made with different prompts or different generation
+    settings. Called before anything is written for an invocation."""
     path = run_dir(run_id, root, offline=is_offline({s.model for s in samples})) / "samples.jsonl"
     prompts = {(task, condition): build_prompt(task, with_rules=condition == "rules", root=root)
                for task, condition in {(s.task, s.condition) for s in samples}}
-    _check_prompts_unchanged(run_id, load_samples(path).values(), prompts)
+    records = load_samples(path).values()
+    _check_prompts_unchanged(run_id, records, prompts)
+    _check_settings_unchanged(run_id, records, settings)
+
+
+def _check_settings_unchanged(run_id: str, records, settings: dict | None) -> None:
+    """A run must not mix generation settings (max tokens, reasoning effort): one run id, one configuration."""
+    if settings is None:
+        return
+    differing = sorted({json.dumps(r["settings"], sort_keys=True) for r in records
+                        if "settings" in r and r["settings"] != settings})
+    if differing:
+        raise ValueError(f"run {run_id!r} has samples made with other settings ({'; '.join(differing)}) than this "
+                         f"invocation ({json.dumps(settings, sort_keys=True)}). Use a new --run-id.")
 
 
 def _check_prompts_unchanged(run_id: str, records, prompts: dict[tuple[str, str], str]) -> None:
@@ -440,7 +453,7 @@ class Progress:
 
 
 def run(samples: list[Sample], client: Client, run_id: str, *, concurrency: int = 4, root: Path = ROOT,
-        log=print, max_cost_usd: float | None = None, clock=time.monotonic) -> Path:
+        log=print, max_cost_usd: float | None = None, clock=time.monotonic, settings: dict | None = None) -> Path:
     """Runs and grades the samples not yet done. Stops starting new samples once the cost of this invocation
     reaches max_cost_usd, or on Ctrl-C; samples already written are kept, and rerunning the same command resumes."""
     out_dir = run_dir(run_id, root, offline=is_offline(s.model for s in samples))
@@ -450,6 +463,7 @@ def run(samples: list[Sample], client: Client, run_id: str, *, concurrency: int 
     prompts = {(task, condition): build_prompt(task, with_rules=condition == "rules", root=root)
                for task, condition in {(s.task, s.condition) for s in samples}}
     _check_prompts_unchanged(run_id, existing.values(), prompts)
+    _check_settings_unchanged(run_id, existing.values(), settings)
     done = {k for k, r in existing.items() if not r.get("error")}
     todo = [s for s in samples if s.key not in done]
     log(f"{len(samples)} samples planned, {len(samples) - len(todo)} already done, {len(todo)} to run")
@@ -472,6 +486,7 @@ def run(samples: list[Sample], client: Client, run_id: str, *, concurrency: int 
             "response": completion.text, "usage": completion.usage, "cost_usd": completion.cost_usd,
             "latency_s": round(completion.latency_s, 2), "finish_reason": completion.finish_reason,
             "provider": completion.provider, "error": completion.error,
+            **({"settings": settings} if settings is not None else {}),
             "grade": None if completion.error else grade(sample.task, completion.text,
                                                          load_reference(sample.task)).to_dict(),
         }

@@ -11,7 +11,7 @@ import urllib.error
 import pytest
 
 from cfdi_eval import harness
-from cfdi_eval.harness import MockClient, OpenRouterClient, Sample, load_samples, plan, run
+from cfdi_eval.harness import MockClient, check_resumable, OpenRouterClient, Sample, load_samples, plan, run
 from cfdi_eval.prompt import ROOT
 from cfdi_eval.stats import pass_at_k, pass_hat_k, task_bootstrap_interval, wilson_interval
 from cfdi_eval.summary import summarize
@@ -414,6 +414,21 @@ def test_resume_refuses_samples_made_with_a_different_prompt(sandbox):
     assert "Changed." not in (path.parent / "prompts" / "T2.norules.txt").read_text()
 
 
+def test_resume_refuses_other_generation_settings(sandbox):
+    samples = plan(["mock/reference"], ["T1"], ["norules"], 1)
+    high = {"max_tokens": 32000, "reasoning_effort": "high"}
+    path = run(samples, MockClient(), "s", root=sandbox, log=lambda *_: None, settings=high)
+    assert json.loads(path.read_text().splitlines()[0])["settings"] == high
+    lines_before = path.read_text()
+    more = plan(["mock/reference"], ["T1"], ["norules"], 2)
+    with pytest.raises(ValueError, match="other settings"):
+        check_resumable(more, "s", root=sandbox, settings={"max_tokens": 32000, "reasoning_effort": "low"})
+    with pytest.raises(ValueError, match="other settings"):
+        run(more, MockClient(), "s", root=sandbox, log=lambda *_: None, settings={"max_tokens": 16000, "reasoning_effort": "high"})
+    assert path.read_text() == lines_before
+    run(more, MockClient(), "s", root=sandbox, log=lambda *_: None, settings=high)  # same settings resume fine
+
+
 def test_git_state_is_recorded():
     from run_eval import git_state
     state = git_state()
@@ -428,7 +443,7 @@ def test_cli_refuses_changed_prompts_without_writing_settings(sandbox, monkeypat
     run(plan(["mock/reference"], ["T1"], ["norules"], 1), MockClient(), "cli", root=sandbox, log=lambda *_: None)
     instruction = sandbox / "tasks" / "T1-receptor-identity" / "instruction.txt"
     instruction.write_text(instruction.read_text() + "\nChanged.\n")
-    monkeypatch.setattr(run_eval, "check_resumable", lambda samples, run_id: h.check_resumable(samples, run_id, sandbox))
+    monkeypatch.setattr(run_eval, "check_resumable", lambda samples, run_id, settings=None: h.check_resumable(samples, run_id, sandbox, settings))
     monkeypatch.setattr(run_eval, "_write_run_config", lambda args: pytest.fail("settings written"))
     code = run_eval.main(["run", "--models", "mock/reference", "--tasks", "T1", "--conditions", "norules",
                           "--trials", "1", "--run-id", "cli"])

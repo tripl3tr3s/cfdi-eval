@@ -1,0 +1,3 @@
+model,task,condition,trial,kind,detail
+claude-opus-5-5,T9,norules,1,wrong,TrasladosP[002 Tasa 0.000000].BaseP expected 301.979739 (+/- 0.0001) got 301.987431; Totales.TotalTrasladosBaseIVA0 expected 5496.03 (+/- 0.01) got 5496.17
+openai/gpt-6.1-sol,T9,norules,1,wrong,"Totales.TotalRetencionesISR expected 7172.99 (+/- 0.01) got ""7173.61""; Totales.TotalTrasladosBaseIVA0 expected 5496.03 (+/- 0.01) got ""5495.03"""
