@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<cfdi:Comprobante xmlns:cfdi="http://www.sat.gob.mx/cfd/4" xmlns:tfd="http://www.sat.gob.mx/TimbreFiscalDigital" Version="4.0" Serie="F" Folio="16" Fecha="2026-10-22T10:00:00" FormaPago="03" SubTotal="7500.00" Moneda="MXN" Total="8700.00" TipoDeComprobante="I" Exportacion="01" MetodoPago="PUE" LugarExpedicion="64000">
+  <cfdi:Emisor Rfc="TIN090211JC9" Nombre="TECNOLOGIA INDUSTRIAL DEL NORTE" RegimenFiscal="601" />
+  <cfdi:Receptor Rfc="GMB120507KQ3" Nombre="GRUPO MANUFACTURERO DEL BAJIO" DomicilioFiscalReceptor="37000" RegimenFiscalReceptor="601" UsoCFDI="G01" />
+  <cfdi:Conceptos>
+    <cfdi:Concepto ClaveProdServ="39121000" Cantidad="1" ClaveUnidad="H87" Descripcion="Tablero electrico de control" ValorUnitario="7500.00" Importe="7500.00" ObjetoImp="02">
+      <cfdi:Impuestos>
+        <cfdi:Traslados>
+          <cfdi:Traslado Base="7500.00" Impuesto="002" TipoFactor="Tasa" TasaOCuota="0.16" Importe="1200.00" />
+        </cfdi:Traslados>
+      </cfdi:Impuestos>
+    </cfdi:Concepto>
+  </cfdi:Conceptos>
+  <cfdi:Impuestos TotalImpuestosTrasladados="1200.00">
+    <cfdi:Traslados>
+      <cfdi:Traslado Base="7500.00" Impuesto="002" TipoFactor="Tasa" TasaOCuota="0.160000" Importe="1200.00" />
+    </cfdi:Traslados>
+  </cfdi:Impuestos>
+  <cfdi:Complemento>
+    <tfd:TimbreFiscalDigital Version="1.1" UUID="78DC4AC7-D6B9-516A-B168-5FC1EE1B3F0A" FechaTimbrado="2026-10-22T10:00:00" NoCertificadoSAT="00000000000000000000" SelloCFD="SYNTHETIC" SelloSAT="SYNTHETIC" RfcProvCertif="SPR190613I52" />
+  </cfdi:Complemento>
+</cfdi:Comprobante>

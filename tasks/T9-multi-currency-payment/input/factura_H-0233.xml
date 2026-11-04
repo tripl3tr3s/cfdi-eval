@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<cfdi:Comprobante xmlns:cfdi="http://www.sat.gob.mx/cfd/4" xmlns:tfd="http://www.sat.gob.mx/TimbreFiscalDigital" Version="4.0" Serie="H" Folio="0233" Fecha="2026-09-10T10:00:00" FormaPago="99" SubTotal="2000.00" Moneda="USD" TipoCambio="18.40" Total="1800.00" TipoDeComprobante="I" Exportacion="01" MetodoPago="PPD" LugarExpedicion="64700">
+  <cfdi:Emisor Rfc="SOVM850412QK7" Nombre="MARIANA SOLIS VEGA" RegimenFiscal="612" />
+  <cfdi:Receptor Rfc="TIN090211JC9" Nombre="TECNOLOGIA INDUSTRIAL DEL NORTE" DomicilioFiscalReceptor="64000" RegimenFiscalReceptor="601" UsoCFDI="G03" />
+  <cfdi:Conceptos>
+    <cfdi:Concepto ClaveProdServ="85121600" Cantidad="10" ClaveUnidad="E48" Descripcion="Examenes medicos de ingreso a 10 empleados" ValorUnitario="200.00" Importe="2000.00" ObjetoImp="02">
+      <cfdi:Impuestos>
+        <cfdi:Traslados>
+          <cfdi:Traslado Base="2000.00" Impuesto="002" TipoFactor="Exento" />
+        </cfdi:Traslados>
+        <cfdi:Retenciones>
+          <cfdi:Retencion Base="2000.00" Impuesto="001" TipoFactor="Tasa" TasaOCuota="0.100000" Importe="200.00" />
+        </cfdi:Retenciones>
+      </cfdi:Impuestos>
+    </cfdi:Concepto>
+  </cfdi:Conceptos>
+  <cfdi:Impuestos TotalImpuestosRetenidos="200.00">
+    <cfdi:Retenciones>
+      <cfdi:Retencion Impuesto="001" Importe="200.00" />
+    </cfdi:Retenciones>
+    <cfdi:Traslados>
+      <cfdi:Traslado Base="2000.00" Impuesto="002" TipoFactor="Exento" />
+    </cfdi:Traslados>
+  </cfdi:Impuestos>
+  <cfdi:Complemento>
+    <tfd:TimbreFiscalDigital Version="1.1" UUID="34890FB6-9924-58B4-83E9-3CB1C172BEC9" FechaTimbrado="2026-09-10T10:00:00" NoCertificadoSAT="00000000000000000000" SelloCFD="SYNTHETIC" SelloSAT="SYNTHETIC" RfcProvCertif="SPR190613I52" />
+  </cfdi:Complemento>
+</cfdi:Comprobante>

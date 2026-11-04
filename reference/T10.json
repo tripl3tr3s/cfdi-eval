@@ -1,0 +1,129 @@
+{
+  "requests": [
+    {
+      "id": "R1",
+      "can_cancel": true,
+      "acceptance": "not_required",
+      "Motivo": "01",
+      "replacement_first": true,
+      "cancel_first": [],
+      "reissue_after": []
+    },
+    {
+      "id": "R2",
+      "can_cancel": true,
+      "acceptance": "required",
+      "Motivo": "01",
+      "replacement_first": true,
+      "cancel_first": [],
+      "reissue_after": []
+    },
+    {
+      "id": "R3",
+      "can_cancel": true,
+      "acceptance": "not_required",
+      "Motivo": "01",
+      "replacement_first": true,
+      "cancel_first": [],
+      "reissue_after": []
+    },
+    {
+      "id": "R4",
+      "can_cancel": true,
+      "acceptance": "required",
+      "Motivo": "03",
+      "replacement_first": false,
+      "cancel_first": [],
+      "reissue_after": []
+    },
+    {
+      "id": "R5",
+      "can_cancel": true,
+      "acceptance": "not_required",
+      "Motivo": "02",
+      "replacement_first": false,
+      "cancel_first": [],
+      "reissue_after": []
+    },
+    {
+      "id": "R6",
+      "can_cancel": true,
+      "acceptance": "required",
+      "Motivo": "01",
+      "replacement_first": true,
+      "cancel_first": [
+        "P1",
+        "P2"
+      ],
+      "reissue_after": [
+        "P1",
+        "P2"
+      ]
+    },
+    {
+      "id": "R7",
+      "can_cancel": true,
+      "acceptance": "required",
+      "Motivo": "03",
+      "replacement_first": false,
+      "cancel_first": [],
+      "reissue_after": []
+    },
+    {
+      "id": "R8",
+      "can_cancel": false,
+      "acceptance": null,
+      "Motivo": null,
+      "replacement_first": null,
+      "cancel_first": null,
+      "reissue_after": null
+    },
+    {
+      "id": "R9",
+      "can_cancel": true,
+      "acceptance": "required",
+      "Motivo": "03",
+      "replacement_first": false,
+      "cancel_first": [],
+      "reissue_after": []
+    },
+    {
+      "id": "R10",
+      "can_cancel": true,
+      "acceptance": "not_required",
+      "Motivo": "01",
+      "replacement_first": true,
+      "cancel_first": [],
+      "reissue_after": []
+    },
+    {
+      "id": "R11",
+      "can_cancel": true,
+      "acceptance": "not_required",
+      "Motivo": "01",
+      "replacement_first": true,
+      "cancel_first": [],
+      "reissue_after": []
+    },
+    {
+      "id": "R12",
+      "can_cancel": true,
+      "acceptance": "required_explicit",
+      "Motivo": "01",
+      "replacement_first": true,
+      "cancel_first": [],
+      "reissue_after": []
+    },
+    {
+      "id": "R13",
+      "can_cancel": true,
+      "acceptance": "required",
+      "Motivo": "03",
+      "replacement_first": false,
+      "cancel_first": [
+        "E1"
+      ],
+      "reissue_after": []
+    }
+  ]
+}

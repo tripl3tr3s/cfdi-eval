@@ -1,0 +1,25 @@
+Task T10: cancellation requests.
+
+Each block in solicitudes_cancelacion.txt is a request to cancel one CFDI, made on the date shown. Every CFDI is
+vigente, was stamped at 10:00 on its issue date and was received by its receiver the same day; the receivers are in
+Mexico unless the block says otherwise. Apply current rules and decide, for each request, as of the request date:
+
+- can_cancel: whether the CFDI can still be cancelled.
+- acceptance: "not_required" (cancelled without the receiver), "required" (the receiver is asked and may answer;
+  if it does not answer in time the cancellation goes through) or "required_explicit" (the receiver must accept
+  expressly; silence does not cancel it).
+- Motivo: the cancellation reason key, "01" to "04".
+- replacement_first: whether a new CFDI must be issued before this cancellation is requested.
+- cancel_first: the ids of the related CFDIs named in the block that must be cancelled before this one (empty list
+  if none).
+- reissue_after: the ids of those CFDIs that must be issued again afterwards, related to the new CFDI (empty list if
+  none).
+When the CFDI can no longer be cancelled, give null for every other field.
+
+Answer format: you may reason first, then give your final answer as one JSON object inside a single ```json code block, with exactly the shape shown below. Amounts may be JSON numbers or strings; codes (RFC, postal codes, catalog keys) must be strings. Where the law allows more than one valid answer, any valid one is accepted.
+
+{"requests": [{"id": "R1", "can_cancel": true, "acceptance": "...", "Motivo": "...", "replacement_first": true,
+               "cancel_first": [], "reissue_after": []}, ...]}
+
+What is graded: the six fields of each of the 13 requests (78 fields): booleans and keys exactly, cancel_first
+and reissue_after as sets. The task passes when all 78 are correct.

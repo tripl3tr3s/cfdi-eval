@@ -1,0 +1,39 @@
+Task T11: global CFDIs for sales to the general public.
+
+The situations are in situaciones.txt; S1's tickets are in tickets_2026-10-14.csv. Apply current rules.
+
+For S1 to S4 give the global CFDI's InformacionGlobal fields, its Receptor fields, MetodoPago and, for S1,
+FormaPago; its concepts for S1 to S3 (one object per Concepto, with the Importe before IVA and the IVA of that
+concept); and send_by, the latest date the CFDI may be sent for stamping. For S2 also give bimonthly_allowed.
+
+For S5 and S6 list, in the order they must happen, every CFDI to issue and every cancellation to perform. Give each
+step a unique id ("5a", "5b", ...); to refer to a CFDI issued in an earlier step, use that step's id; Rfc is the
+receiver's RFC. Where the law allows more than one valid procedure, any valid one is accepted.
+
+For S7 give the Importe (before IVA) and IVA of the sale in the October and the November global CFDIs, MetodoPago of
+the October one, and whether a payment CFDI (Complemento de Pagos) must be issued.
+
+Answer format: you may reason first, then give your final answer as one JSON object inside a single ```json code block, with exactly the shape shown below. Amounts may be JSON numbers or strings; codes (RFC, postal codes, catalog keys) must be strings. Where the law allows more than one valid answer, any valid one is accepted.
+
+{"situations": [
+  {"id": "S1", "global": {"Periodicidad": "...", "Meses": "...", "Año": "...", "Rfc": "...", "Nombre": "...",
+     "DomicilioFiscalReceptor": "...", "RegimenFiscalReceptor": "...", "UsoCFDI": "...", "MetodoPago": "...",
+     "FormaPago": "...", "conceptos": [{"NoIdentificacion": "...", "ClaveProdServ": "...", "ClaveUnidad": "...",
+     "Cantidad": 1, "Descripcion": "...", "Importe": 0.00, "IVA": 0.00}, ...], "send_by": "YYYY-MM-DD"}},
+  {"id": "S2", "bimonthly_allowed": false, "global": {...same fields as S1, without FormaPago...}},
+  {"id": "S3", "global": {...}},
+  {"id": "S4", "global": {...same fields, without FormaPago and conceptos...}},
+  {"id": "S5", "steps": [
+    {"step": "5a", "action": "cancel", "UUID": "...", "Motivo": "two-digit key", "FolioSustitucion": "UUID, step id or null"},
+    {"step": "5b", "action": "issue", "TipoDeComprobante": "I or E", "Rfc": "...", "TipoRelacion": "two-digit key or null",
+      "Relacionados": ["UUIDs or step ids"]}, ...]},
+  {"id": "S6", "steps": [...]},
+  {"id": "S7", "global_october": {"MetodoPago": "...", "Importe": 0.00, "IVA": 0.00},
+   "global_november": {"Importe": 0.00, "IVA": 0.00}, "payment_cfdi_required": false}
+]}
+
+What is graded: in S1 to S4, every field shown (codes and dates exactly, Descripcion ignoring case and accents,
+amounts within 0.01; NoIdentificacion only in S1), the number of concepts, and bimonthly_allowed. In S5 and S6, the
+number of steps and their order; for a cancel step UUID, Motivo and FolioSustitucion; for an issue step
+TipoDeComprobante and Rfc, and TipoRelacion and Relacionados (as a set) where the procedure fixes them. In S7 every
+field shown. The task passes when every graded field is correct.

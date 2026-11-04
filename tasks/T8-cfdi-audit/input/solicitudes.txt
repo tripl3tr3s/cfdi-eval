@@ -1,0 +1,22 @@
+[F01] Grupo Manufacturero del Bajio, 2026-10-01: we pay the 4 pressure sensors today by SPEI; invoice for gastos en general.
+[F02] Grupo Manufacturero del Bajio, 2026-10-02: maintenance of line 3; we pay on our usual 60-day terms, in parts, by transfer.
+[F03] Alimentos de Occidente, 2026-10-14: please invoice the 10 dosing pumps today; we pay the full price with a cheque on 2026-10-28.
+[F04] Ana Sofia Pena Ruiz, 2026-10-06: paid at the counter with my credit card; invoice to my name as in my CSF, please.
+[F05] Counter sales of 2026-10-14, not invoiced to any customer (tickets T-5001 to T-5003).
+[F06] Grupo Manufacturero del Bajio, 2026-10-09: credit note for the prompt-payment discount of 500.00 plus IVA on the pressure sensors invoice (F01); refund by SPEI.
+[F07] Servicios Digitales de Occidente, 2026-10-08: invoice in USD; we wire the USD to your USD account today.
+[F08] Grupo Manufacturero del Bajio, 2026-10-05: calibration of our gauges; 30 days of credit, we will pay by transfer.
+[F09] Comercializadora del Norte, S.A. de C.V., 2026-10-07: invoice the 2 control valves to COMERCIALIZADORA DEL NORTE SA DE CV; paid today by SPEI.
+[F10] Comercializadora del Norte, 2026-10-12: the gauges go to our Apodaca branch, CP 64010, please put that on the invoice. Paid today by SPEI.
+[F11] Alimentos de Occidente, 2026-10-13: 8 industrial filters, paid today by SPEI.
+[F12] Ana Sofia Pena Ruiz, 2026-10-16: you agreed a 300.00 plus IVA discount on my tool kit (invoice F04); refund it to my card.
+[F13] Alimentos de Occidente, 2026-10-29: we sent back 2 of the 10 dosing pumps of invoice F03 (they arrived damaged); refund by SPEI.
+[F14] Counter sales of the week 2026-10-19 to 2026-10-25, not invoiced to any customer (tickets T-5101 to T-5103).
+[F15] Servicios Digitales de Occidente, 2026-10-20: training and remote support, paid today by SPEI.
+[F16] Grupo Manufacturero del Bajio, 2026-10-22: electrical control board, paid today by SPEI.
+[F17] Payment received 2026-09-30 by SPEI for invoice A-0870.
+[F18] Payment received 2026-10-20 by SPEI, first part of the line maintenance invoice (F02).
+[F19] Payment received 2026-10-14: USD 1,000.00 wired to our USD account, part of invoice A-0891 (MXN).
+[F20] Payment received 2026-10-16 by SPEI for invoice A-0897.
+[F21] Servicios Digitales de Occidente, 2026-10-23: server maintenance, paid today by SPEI.
+[F22] Payment received 2026-09-29 by SPEI for invoice A-0884.

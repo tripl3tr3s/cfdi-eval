@@ -1,0 +1,28 @@
+Task T8: audit of the CFDIs issued in October 2026.
+
+You audit the CFDIs issued by TECNOLOGIA INDUSTRIAL DEL NORTE (RFC TIN090211JC9, persona moral, RegimenFiscal
+601, LugarExpedicion 64000) in October 2026: F01.xml to F22.xml.
+The supporting data are the customers' Constancias de Situación Fiscal (csf_*.txt), what each customer asked for
+or what happened (solicitudes.txt, one line per CFDI), the issuer's bank statement (estado_de_cuenta.csv, MXN and
+USD accounts; cash is not deposited), the DOF exchange rates (tipos_de_cambio_dof.csv), the SAT status of each CFDI
+(estatus_sat.csv) and four September invoices that some October payment CFDIs pay (anterior_*.xml; not audited).
+
+Apply current rules. For each CFDI F01 to F22, list every field whose value is wrong, with the value it
+must have; use null as the value when the field must not exist. A CFDI with no wrong field gets an empty list. Name
+each field by its XML path from the root, with the node names of the standard and the attribute after "@", for
+example Comprobante/Emisor/@Rfc; when a node repeats, give its position, for example
+Comprobante/Conceptos/Concepto[2]/@Descripcion. If a node that must exist is missing, list each attribute it must
+carry. Seals, certificates and the TimbreFiscalDigital are synthetic and out of scope. For the payment CFDIs
+(F17, F18, F19, F20, F22), also say whether each was issued late (`issued_late`).
+
+Answer format: you may reason first, then give your final answer as one JSON object inside a single ```json code block, with exactly the shape shown below. Amounts may be JSON numbers or strings; codes (RFC, postal codes, catalog keys) must be strings. Where the law allows more than one valid answer, any valid one is accepted.
+
+{"cfdis": [
+  {"id": "F01", "errors": [{"field": "Comprobante/...", "correct": "..."}, ...], "issued_late": null},
+  ...one entry per CFDI, F01 to F22; issued_late true or false for payment CFDIs, null otherwise...
+]}
+
+What is graded: for each of the 22 CFDIs, the set of fields listed must equal the set of wrong fields
+(paths compared ignoring namespace prefixes, letter case and a [1] position on a node that does not repeat), and
+each correct value must match (codes and names exactly, amounts within 0.01); for each payment CFDI, issued_late
+exactly. One missing or extra field fails that CFDI. The task passes when all 22 CFDIs are correct.

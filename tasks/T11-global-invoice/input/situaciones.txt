@@ -1,0 +1,29 @@
+All sales below are taxed at IVA 16% and the amounts given include it. None of these customers asked for
+a nominative CFDI at the time of sale unless stated. Tickets are the issuers' comprobantes de operaciones con el
+público en general.
+
+S1. TIENDAS DEL RIO DE ATEMAJAC (RFC TRA140620MQ1, persona moral, RegimenFiscal 601, LugarExpedicion 44100). It issues a daily global CFDI for its counter sales of Wednesday 2026-10-14: the four tickets in
+tickets_2026-10-14.csv (forma_de_pago is the c_FormaPago key each ticket was paid with).
+
+S2. ALICIA MORENO GARCIA (RFC MOGA880214PL3, persona física, RegimenFiscal 626, LugarExpedicion 45500). Her sales to the public were 37120.00 in September 2026 and 41760.00 in October
+2026. She issued no global for September and asks to issue a single global CFDI covering September and October.
+Say whether that is allowed, and give the global CFDI for October as it must be issued.
+
+S3. ERNESTO RAMOS HERRERA (RFC RAHE750903CV8, persona física, RegimenFiscal 621, LugarExpedicion 47600), still taxed in the former Régimen de Incorporación Fiscal. His sales to the public were
+29000.00 in September 2026 and 31320.00 in October 2026, and he issues one global CFDI for both months.
+
+S4. The issuer of S1 issues a monthly global CFDI for its counter sales of December 2026 on 2027-01-01. (Concepts
+are not asked for.)
+
+S5. The issuer of S1 issued the global CFDI of S1 (UUID C920A148-4CE7-5912-AD8E-6981315E4CF5), including ticket A-1002. On
+2026-10-20 the customer of ticket A-1002 asks for a nominative CFDI: MARCOS QUINTERO MATA, RFC QUMA910508JU2,
+RegimenFiscal 612, DomicilioFiscal 44130.
+
+S6. SERVICIO VALLARTA EXPRESS (RFC SVE091112RT6, persona moral, RegimenFiscal 601, LugarExpedicion 48300), a petrol station that meets the conditions to keep issuing global CFDIs for its fuel sales in
+2026, issued the global CFDI for Monday 2026-10-12 (UUID 4EF15CC3-F47E-59F8-9F4D-5C69309F93FD), which includes ticket G-7781 for
+diesel sold and delivered that day. On 2026-10-13 the customer of that ticket asks for a nominative CFDI:
+FLETES LOS ENCINOS, RFC FLE150301KD7, RegimenFiscal 601, DomicilioFiscal 48290.
+
+S7. LUIS VEGA DURAN (RFC VEDL820611BK4, persona física, RegimenFiscal 612, LugarExpedicion 44600). He sold goods to a member of the public for 11600.00 payable in two parts,
+the only sale to the public he made in October and November 2026. The customer paid 5800.00 on 2026-10-10
+and 5800.00 on 2026-11-10. He issues monthly global CFDIs.

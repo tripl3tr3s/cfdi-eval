@@ -231,12 +231,142 @@ def grade_t7(answer: dict, ref: dict) -> Grade:
     return Grade("T7", tuple(checks))
 
 
+# --------------------------------------------------------------------------- T9
+def _factor_key(value: object) -> object:
+    return str(value).strip().casefold() if value is not None else None
+
+
+def _rate_key(value: object) -> object:
+    if value is None or value is MISSING or (isinstance(value, str) and value.strip().lower() in ("", "null", "none")):
+        return None
+    return to_decimal(value)
+
+
+def _find_line(lines: object, prefix: str, impuesto: str, factor: str, rate: object) -> object:
+    """Tax line matched by impuesto, factor and rate (rate absent for Exento)."""
+    if not isinstance(lines, list):
+        return MISSING
+    for line in lines:
+        if not isinstance(line, dict):
+            continue
+        try:
+            if (str(line.get(f"Impuesto{prefix}", "")).strip() == impuesto
+                    and _factor_key(line.get(f"TipoFactor{prefix}")) == _factor_key(factor)
+                    and _rate_key(line.get(f"TasaOCuota{prefix}")) == _rate_key(rate)):
+                return line
+        except (ValueError, ArithmeticError):
+            continue
+    return MISSING
+
+
+def _t9_lines(checks: list[Check], node: str, prefix: str, exp_lines: list[dict], got_lines: object,
+              base_tol: str, importe_mode: str) -> None:
+    checks.append(count_check(f"{node}.line_count", len(exp_lines), got_lines))
+    base_key, imp_key = f"Base{prefix}", f"Importe{prefix}"
+    for exp in exp_lines:
+        rate = exp[f"TasaOCuota{prefix}"]
+        got = _find_line(got_lines, prefix, exp[f"Impuesto{prefix}"], exp[f"TipoFactor{prefix}"], rate)
+        label = f"{node}[{exp[f'Impuesto{prefix}']} {exp[f'TipoFactor{prefix}']} {rate or ''}]".replace(" ]", "]")
+        checks.append(Check(f"{label}.present", "line present", "present" if got is not MISSING else "<missing>",
+                            got is not MISSING))
+        checks.append(amount_check(f"{label}.{base_key}", exp[base_key], get(got, base_key), base_tol))
+        if rate is None:  # Exento: TasaOCuota and Importe must not exist
+            checks.append(code_check(f"{label}.TasaOCuota{prefix}", None, get(got, f"TasaOCuota{prefix}")))
+            checks.append(code_check(f"{label}.{imp_key}", None, get(got, imp_key)))
+        elif importe_mode == "limits":
+            lower, upper = importe_limits(to_decimal(exp[base_key]), to_decimal(rate))
+            checks.append(range_check(f"{label}.{imp_key}", lower, upper, get(got, imp_key)))
+        else:
+            checks.append(amount_check(f"{label}.{imp_key}", exp[imp_key], get(got, imp_key), importe_mode))
+
+
+def _t9_retenciones_p(checks: list[Check], exp_lines: list[dict], got_lines: object) -> None:
+    checks.append(count_check("RetencionesP.line_count", len(exp_lines), got_lines))
+    for exp in exp_lines:
+        got = find_by(got_lines, "ImpuestoP", exp["ImpuestoP"], normalize=lambda v: str(v).strip())
+        checks.append(amount_check(f"RetencionesP[{exp['ImpuestoP']}].ImporteP", exp["ImporteP"],
+                                   get(got, "ImporteP"), "0.0001"))
+        for key in ("BaseP", "TipoFactorP", "TasaOCuotaP"):  # RetencionP has ImpuestoP and ImporteP only (PG p.50)
+            checks.append(code_check(f"RetencionesP[{exp['ImpuestoP']}].{key}", None, get(got, key)))
+
+
+_T9_IVA_BASES = ("TotalTrasladosBaseIVA16", "TotalTrasladosBaseIVA8", "TotalTrasladosBaseIVA0",
+                 "TotalTrasladosBaseIVAExento")
+_T9_RET_TOTALS = ("TotalRetencionesIVA", "TotalRetencionesISR", "TotalRetencionesIEPS")
+
+
+def _t9_totales(checks: list[Check], exp: dict, got: object) -> None:
+    """Every Totales field except MontoTotalPagos is optional ("se puede registrar"), but with IVA traslados at
+    least one IVA base total must exist (PG p.49) and with withholdings at least one withholding total (PG p.50).
+    A field that is given must be correct."""
+    for key, value in exp.items():
+        given = get(got, key)
+        if key != "MontoTotalPagos" and (given is MISSING or given is None):
+            continue
+        checks.append(amount_check(f"Totales.{key}", value, given, "0.01"))
+    for name, group in (("iva_base_total_present", _T9_IVA_BASES), ("retention_total_present", _T9_RET_TOTALS)):
+        present = [k for k in group if get(got, k) not in (MISSING, None)]
+        checks.append(Check(f"Totales.{name}", "at least one of " + ", ".join(k for k in group if k in exp),
+                            show(present), bool(present)))
+
+
+def _t9_checks(answer: dict, ref: dict) -> list[Check]:
+    checks: list[Check] = []
+    exp_pago, got_pago = ref["Pago"], get(answer, "Pago")
+    for key in ("FormaDePagoP", "MonedaP"):
+        checks.append(code_check(f"Pago.{key}", exp_pago[key], get(got_pago, key)))
+    for key in ("TipoCambioP", "Monto"):
+        checks.append(amount_check(f"Pago.{key}", exp_pago[key], get(got_pago, key), "0"))
+    got_docs = get(got_pago, "DoctoRelacionado")
+    checks.append(count_check("DoctoRelacionado.line_count", len(exp_pago["DoctoRelacionado"]), got_docs))
+    for exp in exp_pago["DoctoRelacionado"]:
+        folio = exp["folio"]
+        got = find_by(got_docs, "folio", folio, normalize=_folio_key)
+        for key in ("MonedaDR", "ObjetoImpDR"):
+            checks.append(code_check(f"{folio}.{key}", exp[key], get(got, key)))
+        checks.append(amount_check(f"{folio}.EquivalenciaDR", exp["EquivalenciaDR"], get(got, "EquivalenciaDR"),
+                                   "0.0000000001"))
+        checks.append(int_check(f"{folio}.NumParcialidad", exp["NumParcialidad"], get(got, "NumParcialidad")))
+        for key in ("ImpSaldoAnt", "ImpPagado", "ImpSaldoInsoluto"):
+            checks.append(amount_check(f"{folio}.{key}", exp[key], get(got, key), "0.01"))
+        _t9_lines(checks, f"{folio}.TrasladosDR", "DR", exp["TrasladosDR"], get(got, "TrasladosDR"), "0.000002", "limits")
+        _t9_lines(checks, f"{folio}.RetencionesDR", "DR", exp["RetencionesDR"], get(got, "RetencionesDR"), "0.000002",
+                  "limits")
+    _t9_lines(checks, "TrasladosP", "P", exp_pago["TrasladosP"], get(got_pago, "TrasladosP"), "0.0001", "0.0001")
+    _t9_retenciones_p(checks, exp_pago["RetencionesP"], get(got_pago, "RetencionesP"))
+    _t9_totales(checks, ref["Totales"], get(answer, "Totales"))
+    return checks
+
+
+def grade_t9(answer: dict, ref: dict) -> Grade:
+    """Graded against the reference, and, when the model's ImpPagado for the "rest" invoice is another value
+    inside SAT's cross-currency limits (PG pp.31-32), against the answer recomputed from that value."""
+    from cfdi_eval.solver import solve_t9
+
+    candidates = [_t9_checks(answer, ref)]
+    valid = ref.get("ImpPagado_valid_range")
+    if valid:
+        got = find_by(get(get(answer, "Pago"), "DoctoRelacionado"), "folio", valid["folio"], normalize=_folio_key)
+        try:
+            value = to_decimal(get(got, "ImpPagado")).quantize(to_decimal("0.01"))
+        except (ValueError, ArithmeticError):
+            value = None
+        if value is not None and to_decimal(valid["min"]) <= value <= to_decimal(valid["max"]):
+            key = next(inv["key"] for inv in S.T9_INVOICES if _folio_key(f"{inv['Serie']}-{inv['Folio']}")
+                       == _folio_key(valid["folio"]))
+            candidates.append(_t9_checks(answer, solve_t9({key: value})))
+    return Grade("T9", tuple(best_match(candidates)))
+
+
 # The top-level field that identifies each task's answer object in a response.
 ANSWER_KEYS = {"T1": "receptores", "T2": "drafts", "T3": "payments", "T4": "documentos", "T5": "EquivalenciaDR",
-               "T6": "situations", "T7": "totales"}
+               "T6": "situations", "T7": "totales", "T8": "cfdis", "T9": "Pago", "T10": "requests",
+               "T11": "situations", "T12": "empleados"}
+
+from .frontier import grade_t8, grade_t10, grade_t11, grade_t12  # noqa: E402
 
 GRADERS = {"T1": grade_t1, "T2": grade_t2, "T3": grade_t3, "T4": grade_t4, "T5": grade_t5, "T6": grade_t6,
-           "T7": grade_t7}
+           "T7": grade_t7, "T8": grade_t8, "T9": grade_t9, "T10": grade_t10, "T11": grade_t11, "T12": grade_t12}
 
 
 def grade(task: str, answer_text: str, ref: dict) -> Grade:

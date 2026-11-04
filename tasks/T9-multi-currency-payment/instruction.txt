@@ -1,0 +1,40 @@
+Task T9: one payment in USD for invoices in three currencies.
+
+You work for the issuer MARIANA SOLIS VEGA (RFC SOVM850412QK7, persona física, RegimenFiscal 612), an
+occupational-health physician. The issuer issued the three PPD invoices H-0210, H-0233, H-0241 in the input files to
+TECNOLOGIA INDUSTRIAL DEL NORTE (persona moral, RegimenFiscal 601), which withholds the taxes shown in each invoice. Invoice
+H-0210 has already received the payments documented in pago_HP-0011.xml and pago_HP-0019.xml; the other two have received none.
+
+On 2026-10-14 the customer transfers USD 4000.00 (FormaDePagoP 03) with this
+note: "Settle invoice H-0210; USD 1,000.00 to invoice H-0233; the rest to invoice H-0241." No other payments exist. Exchange rates published in the DOF on 2026-10-13, applicable to
+this payment: 18.20 MXN per USD, 21.00 MXN per EUR.
+
+Apply current rules and give the Pago node of the payment CFDI (Complemento de Pagos 2.0) for this payment, and its
+Totales node.
+
+Answer format: you may reason first, then give your final answer as one JSON object inside a single ```json code block, with exactly the shape shown below. Amounts may be JSON numbers or strings; codes (RFC, postal codes, catalog keys) must be strings. Where the law allows more than one valid answer, any valid one is accepted.
+
+{"Pago": {"FormaDePagoP": "...", "MonedaP": "...", "TipoCambioP": "...", "Monto": 0.00,
+          "DoctoRelacionado": [
+            {"folio": "Serie-Folio of the invoice, e.g. H-0000", "MonedaDR": "...", "EquivalenciaDR": "...",
+             "NumParcialidad": 1, "ImpSaldoAnt": 0.00, "ImpPagado": 0.00, "ImpSaldoInsoluto": 0.00, "ObjetoImpDR": "...",
+             "TrasladosDR": [...], "RetencionesDR": [...]},
+            ...one entry per related invoice...],
+          "TrasladosP": [...], "RetencionesP": [...]},
+ "Totales": {"...": 0.00, "MontoTotalPagos": 0.00}}
+
+Each tax list holds one JSON object per node of that kind (TrasladoDR, RetencionDR, TrasladoP, RetencionP), with the
+standard's attribute names as keys and only the attributes that node carries (leave out or set to null any
+attribute that must not exist). In Totales, give the fields of the Totales node that apply to this payment.
+
+What is graded: FormaDePagoP, MonedaP, MonedaDR, NumParcialidad, ObjetoImpDR, ImpuestoDR/ImpuestoP and
+TipoFactorDR/TipoFactorP exact; TipoCambioP and Monto numerically; EquivalenciaDR within 0.0000000001;
+ImpSaldoAnt, ImpPagado and ImpSaldoInsoluto within 0.01 (an ImpPagado that differs from the reference only by
+the rounding SAT's validator allows for payments in another currency is accepted, and the rest of the answer is
+then graded against it). One DoctoRelacionado per related invoice, matched by folio. Within each, tax lines are
+matched by impuesto, factor and rate: BaseDR within 0.000002, ImporteDR inside the SAT validator limits for the
+reference base, attributes that must not exist absent or null. TrasladosP and RetencionesP lines matched the
+same way, BaseP and ImporteP within 0.0001, attributes that must not exist absent or null. The number of DoctoRelacionado entries and of lines in every tax
+list is checked; a missing entry or line fails its fields. Each Totales field given within 0.01; fields the
+standard makes optional may be left out, but the ones it requires must be there. The task passes when every
+graded field is correct.

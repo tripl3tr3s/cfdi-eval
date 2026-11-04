@@ -13,7 +13,7 @@ from pathlib import Path
 
 from . import scenarios as S
 from .money import fmt, r2, r10
-from .solver import invoice_amounts, payment_taxes_dr, payment_taxes_p, totales
+from .solver import invoice_amounts, payment_taxes_dr, payment_taxes_p, t9_dr_taxes, t9_pago, totales
 
 NS = {
     "cfdi": "http://www.sat.gob.mx/cfd/4",
@@ -41,6 +41,11 @@ TASK_DIRS = {
     "T5": "T5-foreign-currency-payment",
     "T6": "T6-cfdi-relations",
     "T7": "T7-monthly-cash-basis-iva",
+    "T8": "T8-cfdi-audit",
+    "T9": "T9-multi-currency-payment",
+    "T10": "T10-cancellation-decisions",
+    "T11": "T11-global-invoice",
+    "T12": "T12-payroll-isr",
 }
 
 ANSWER_FORMAT = (
@@ -53,19 +58,20 @@ ANSWER_FORMAT = (
 
 # --------------------------------------------------------------------------- CFDI XML
 def concept(desc: str, clave: str, importe: Decimal, *, cantidad: int = 1, unidad: str = "E48",
-            traslados=(), retenciones=()) -> dict:
+            traslados=(), retenciones=(), noid: str | None = None) -> dict:
     return {"desc": desc, "clave": clave, "cantidad": cantidad, "unidad": unidad, "importe": importe,
-            "traslados": tuple(traslados), "retenciones": tuple(retenciones)}
+            "traslados": tuple(traslados), "retenciones": tuple(retenciones), "noid": noid}
 
 
 def cfdi_xml(*, uuid: str, serie: str, folio: str, fecha: date, emisor: dict, receptor: dict, tipo: str,
              metodo: str | None, forma: str | None, moneda: str, tc: Decimal | None, lugar: str,
              concepts: list[dict], relacionados: tuple[str, list[str]] | None = None,
-             pagos: ET.Element | None = None, hora: str = "10:00:00") -> str:
+             pagos: ET.Element | None = None, hora: str = "10:00:00", informacion_global: dict | None = None) -> str:
     subtotal = sum((c["importe"] for c in concepts), Decimal(0))
     tras = [t for c in concepts for t in c["traslados"]]
     rets = [r for c in concepts for r in c["retenciones"]]
-    total_tras = sum((t[2] for t in tras), Decimal(0))
+    tras_tasa = [t for t in tras if t[1] != S.EXENTO]
+    total_tras = sum((t[2] for t in tras_tasa), Decimal(0))
     total_ret = sum((r[3] for r in rets), Decimal(0))
     is_pago = tipo == "P"
     root = ET.Element(_q("cfdi", "Comprobante"), {k: v for k, v in {
@@ -78,6 +84,8 @@ def cfdi_xml(*, uuid: str, serie: str, folio: str, fecha: date, emisor: dict, re
         "TipoDeComprobante": tipo, "Exportacion": "01",
         "MetodoPago": None if is_pago else metodo, "LugarExpedicion": lugar,
     }.items() if v is not None})
+    if informacion_global:
+        _el(root, "cfdi", "InformacionGlobal", **informacion_global)
     if relacionados:
         rel = _el(root, "cfdi", "CfdiRelacionados", TipoRelacion=relacionados[0])
         for u in relacionados[1]:
@@ -88,7 +96,8 @@ def cfdi_xml(*, uuid: str, serie: str, folio: str, fecha: date, emisor: dict, re
         RegimenFiscalReceptor=receptor["RegimenFiscal"], UsoCFDI="CP01" if is_pago else receptor["UsoCFDI"])
     conceptos = _el(root, "cfdi", "Conceptos")
     for c in concepts:
-        node = _el(conceptos, "cfdi", "Concepto", ClaveProdServ=c["clave"], Cantidad=str(c["cantidad"]),
+        node = _el(conceptos, "cfdi", "Concepto", ClaveProdServ=c["clave"], NoIdentificacion=c.get("noid"),
+                   Cantidad=str(c["cantidad"]),
                    ClaveUnidad=c["unidad"], Descripcion=c["desc"],
                    ValorUnitario="0" if is_pago else fmt(c["importe"] / c["cantidad"]),
                    Importe="0" if is_pago else fmt(c["importe"]),
@@ -98,6 +107,9 @@ def cfdi_xml(*, uuid: str, serie: str, folio: str, fecha: date, emisor: dict, re
             if c["traslados"]:
                 ts = _el(imp, "cfdi", "Traslados")
                 for base, rate, importe in c["traslados"]:
+                    if rate == S.EXENTO:  # Exento: Base, Impuesto and TipoFactor only (Anexo 20 FAQ 13)
+                        _el(ts, "cfdi", "Traslado", Base=fmt(base), Impuesto="002", TipoFactor="Exento")
+                        continue
                     _el(ts, "cfdi", "Traslado", Base=fmt(base), Impuesto="002", TipoFactor="Tasa",
                         TasaOCuota=fmt(rate, 6), Importe=fmt(importe))
             if c["retenciones"]:
@@ -108,7 +120,7 @@ def cfdi_xml(*, uuid: str, serie: str, folio: str, fecha: date, emisor: dict, re
     if not is_pago and (tras or rets):
         imp = _el(root, "cfdi", "Impuestos",
                   TotalImpuestosRetenidos=fmt(total_ret) if rets else None,
-                  TotalImpuestosTrasladados=fmt(total_tras) if tras else None)
+                  TotalImpuestosTrasladados=fmt(total_tras) if tras_tasa else None)
         if rets:
             rs = _el(imp, "cfdi", "Retenciones")
             for impuesto in sorted({r[1] for r in rets}):
@@ -116,11 +128,15 @@ def cfdi_xml(*, uuid: str, serie: str, folio: str, fecha: date, emisor: dict, re
                     Importe=fmt(sum((r[3] for r in rets if r[1] == impuesto), Decimal(0))))
         if tras:
             ts = _el(imp, "cfdi", "Traslados")
-            for rate in sorted({t[1] for t in tras}, reverse=True):
+            for rate in sorted({t[1] for t in tras_tasa}, reverse=True):
                 _el(ts, "cfdi", "Traslado",
                     Base=fmt(sum((t[0] for t in tras if t[1] == rate), Decimal(0))), Impuesto="002",
                     TipoFactor="Tasa", TasaOCuota=fmt(rate, 6),
                     Importe=fmt(sum((t[2] for t in tras if t[1] == rate), Decimal(0))))
+            exentos = [t for t in tras if t[1] == S.EXENTO]
+            if exentos:
+                _el(ts, "cfdi", "Traslado", Base=fmt(sum((t[0] for t in exentos), Decimal(0))), Impuesto="002",
+                    TipoFactor="Exento")
     comp = _el(root, "cfdi", "Complemento")
     if pagos is not None:
         comp.append(pagos)
@@ -492,8 +508,136 @@ lines, each within 0.01, count toward partial credit only.
     return instruction, files
 
 
+# --------------------------------------------------------------------------- T9
+_T9_UNITS = {"85121600": 10, "55101500": 20}  # quantities for lines sold per unit
+
+
+def _t9_concepts(inv: dict) -> list[dict]:
+    out = []
+    for desc, clave, unidad, base, traslado, rets in inv["lines"]:
+        importe = Decimal(0) if traslado == S.EXENTO else r2(base * traslado)
+        out.append(concept(desc, clave, base, cantidad=_T9_UNITS.get(clave, 1), unidad=unidad,
+                           traslados=[(base, traslado, importe)],
+                           retenciones=[(base, imp, rate, r2(base * rate)) for imp, rate in rets]))
+    return out
+
+
+def pagos_node_t9(answer: dict, *, fecha: date, uuids: dict[str, str]) -> ET.Element:
+    """Render a t9_pago() answer as a Pagos 2.0 node. `uuids` maps each folio to its invoice UUID."""
+    pago_ans = answer["Pago"]
+    pagos = ET.Element(_q("pago20", "Pagos"), {"Version": "2.0"})
+    _el(pagos, "pago20", "Totales", **answer["Totales"])
+    pago = _el(pagos, "pago20", "Pago", FechaPago=f"{fecha.isoformat()}T12:00:00",
+               FormaDePagoP=pago_ans["FormaDePagoP"], MonedaP=pago_ans["MonedaP"],
+               TipoCambioP=pago_ans["TipoCambioP"], Monto=pago_ans["Monto"])
+    for d in pago_ans["DoctoRelacionado"]:
+        serie, folio = d["folio"].split("-")
+        dr = _el(pago, "pago20", "DoctoRelacionado", IdDocumento=uuids[d["folio"]], Serie=serie, Folio=folio,
+                 MonedaDR=d["MonedaDR"], EquivalenciaDR=d["EquivalenciaDR"], NumParcialidad=str(d["NumParcialidad"]),
+                 ImpSaldoAnt=d["ImpSaldoAnt"], ImpPagado=d["ImpPagado"], ImpSaldoInsoluto=d["ImpSaldoInsoluto"],
+                 ObjetoImpDR=d["ObjetoImpDR"])
+        imp = _el(dr, "pago20", "ImpuestosDR")
+        if d["RetencionesDR"]:
+            rs = _el(imp, "pago20", "RetencionesDR")
+            for x in d["RetencionesDR"]:
+                _el(rs, "pago20", "RetencionDR", BaseDR=x["BaseDR"], ImpuestoDR=x["ImpuestoDR"],
+                    TipoFactorDR=x["TipoFactorDR"], TasaOCuotaDR=x["TasaOCuotaDR"], ImporteDR=x["ImporteDR"])
+        ts = _el(imp, "pago20", "TrasladosDR")
+        for x in d["TrasladosDR"]:
+            _el(ts, "pago20", "TrasladoDR", BaseDR=x["BaseDR"], ImpuestoDR=x["ImpuestoDR"],
+                TipoFactorDR=x["TipoFactorDR"], TasaOCuotaDR=x["TasaOCuotaDR"], ImporteDR=x["ImporteDR"])
+    imp_p = _el(pago, "pago20", "ImpuestosP")
+    if pago_ans["RetencionesP"]:
+        rs = _el(imp_p, "pago20", "RetencionesP")
+        for x in pago_ans["RetencionesP"]:
+            _el(rs, "pago20", "RetencionP", ImpuestoP=x["ImpuestoP"], ImporteP=x["ImporteP"])
+    ts = _el(imp_p, "pago20", "TrasladosP")
+    for x in pago_ans["TrasladosP"]:
+        _el(ts, "pago20", "TrasladoP", BaseP=x["BaseP"], ImpuestoP=x["ImpuestoP"], TipoFactorP=x["TipoFactorP"],
+            TasaOCuotaP=x["TasaOCuotaP"], ImporteP=x["ImporteP"])
+    return pagos
+
+
+def build_t9() -> tuple[str, dict[str, str]]:
+    from .solver import t9_invoice_amounts
+
+    iss, cus = S.T9_ISSUER, S.T9_CUSTOMER
+    files: dict[str, str] = {}
+    uuids = {}
+    names = []
+    for inv in S.T9_INVOICES:
+        folio = f"{inv['Serie']}-{inv['Folio']}"
+        uuids[folio] = S.synthetic_uuid(inv["label"])
+        files[f"factura_{folio}.xml"] = cfdi_xml(
+            uuid=uuids[folio], serie=inv["Serie"], folio=inv["Folio"], fecha=inv["Fecha"], emisor=iss,
+            receptor=cus, tipo="I", metodo="PPD", forma="99", moneda=inv["Moneda"], tc=inv["TipoCambio"],
+            lugar=iss["LugarExpedicion"], concepts=_t9_concepts(inv))
+        names.append(folio)
+    inv_a = S.T9_INVOICES[0]
+    folio_a = f"{inv_a['Serie']}-{inv_a['Folio']}"
+    saldo = t9_invoice_amounts(inv_a)["total"]
+    prior_files = []
+    for n, prior in enumerate(S.T9_PRIOR_PAYMENTS, start=1):
+        alloc = [{"invoice": inv_a, "eq": Decimal(1), "parcialidad": n, "saldo_ant": saldo, "pagado": prior["monto"]}]
+        ans = t9_pago(alloc, monto=prior["monto"], moneda="MXN", forma=prior["forma"], tc_p=Decimal(1))
+        name = f"pago_{prior['Serie']}-{prior['Folio']}.xml"
+        files[name] = cfdi_xml(
+            uuid=S.synthetic_uuid(prior["label"]), serie=prior["Serie"], folio=prior["Folio"], fecha=prior["fecha"],
+            emisor=iss, receptor={**cus, "UsoCFDI": "CP01"}, tipo="P", metodo=None, forma=None, moneda="XXX",
+            tc=None, lugar=iss["LugarExpedicion"], concepts=[concept("Pago", "84111506", Decimal(0), unidad="ACT")],
+            pagos=pagos_node_t9(ans, fecha=prior["fecha"], uuids=uuids), hora="13:00:00")
+        prior_files.append(name)
+        saldo -= prior["monto"]
+    pay = S.T9_PAYMENT
+    rates = ", ".join(f"{v} MXN per {k}" for k, v in pay["rates_mxn"].items())
+    instruction = f"""Task T9: one payment in USD for invoices in three currencies.
+
+You work for the issuer {iss['Nombre']} (RFC {iss['Rfc']}, persona física, RegimenFiscal {iss['RegimenFiscal']}), an
+occupational-health physician. The issuer issued the three PPD invoices {', '.join(names)} in the input files to
+{cus['Nombre']} (persona moral, RegimenFiscal 601), which withholds the taxes shown in each invoice. Invoice
+{folio_a} has already received the payments documented in {' and '.join(prior_files)}; the other two have received none.
+
+On {pay['fecha'].isoformat()} the customer transfers USD {fmt(pay['monto'])} (FormaDePagoP {pay['forma']}) with this
+note: "{pay['note']}" No other payments exist. Exchange rates published in the DOF on {date.fromordinal(pay['fecha'].toordinal() - 1).isoformat()}, applicable to
+this payment: {rates}.
+
+Apply current rules and give the Pago node of the payment CFDI (Complemento de Pagos 2.0) for this payment, and its
+Totales node.
+
+{ANSWER_FORMAT}
+
+{{"Pago": {{"FormaDePagoP": "...", "MonedaP": "...", "TipoCambioP": "...", "Monto": 0.00,
+          "DoctoRelacionado": [
+            {{"folio": "Serie-Folio of the invoice, e.g. H-0000", "MonedaDR": "...", "EquivalenciaDR": "...",
+             "NumParcialidad": 1, "ImpSaldoAnt": 0.00, "ImpPagado": 0.00, "ImpSaldoInsoluto": 0.00, "ObjetoImpDR": "...",
+             "TrasladosDR": [...], "RetencionesDR": [...]}},
+            ...one entry per related invoice...],
+          "TrasladosP": [...], "RetencionesP": [...]}},
+ "Totales": {{"...": 0.00, "MontoTotalPagos": 0.00}}}}
+
+Each tax list holds one JSON object per node of that kind (TrasladoDR, RetencionDR, TrasladoP, RetencionP), with the
+standard's attribute names as keys and only the attributes that node carries (leave out or set to null any
+attribute that must not exist). In Totales, give the fields of the Totales node that apply to this payment.
+
+What is graded: FormaDePagoP, MonedaP, MonedaDR, NumParcialidad, ObjetoImpDR, ImpuestoDR/ImpuestoP and
+TipoFactorDR/TipoFactorP exact; TipoCambioP and Monto numerically; EquivalenciaDR within 0.0000000001;
+ImpSaldoAnt, ImpPagado and ImpSaldoInsoluto within 0.01 (an ImpPagado that differs from the reference only by
+the rounding SAT's validator allows for payments in another currency is accepted, and the rest of the answer is
+then graded against it). One DoctoRelacionado per related invoice, matched by folio. Within each, tax lines are
+matched by impuesto, factor and rate: BaseDR within 0.000002, ImporteDR inside the SAT validator limits for the
+reference base, attributes that must not exist absent or null. TrasladosP and RetencionesP lines matched the
+same way, BaseP and ImporteP within 0.0001, attributes that must not exist absent or null. The number of DoctoRelacionado entries and of lines in every tax
+list is checked; a missing entry or line fails its fields. Each Totales field given within 0.01; fields the
+standard makes optional may be left out, but the ones it requires must be there. The task passes when every
+graded field is correct.
+"""
+    return instruction, files
+
+
+from .render_frontier import build_t8, build_t10, build_t11, build_t12  # noqa: E402
+
 BUILDERS = {"T1": build_t1, "T2": build_t2, "T3": build_t3, "T4": build_t4, "T5": build_t5, "T6": build_t6,
-            "T7": build_t7}
+            "T7": build_t7, "T8": build_t8, "T9": build_t9, "T10": build_t10, "T11": build_t11, "T12": build_t12}
 
 
 def write_all(root: Path) -> None:

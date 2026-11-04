@@ -1,0 +1,26 @@
+[E1] JOSE LUIS CANO REYES; general minimum wage, 315.04 per day. Paid in the December 2026 monthly payroll:
+  - Salary: 9451.20 (December salary, 30 days at 315.04)
+  - Overtime: 472.56 (6 hours of double-time overtime in the week of 2026-12-07 (2 hours on 3 days), at 2 x 39.38 per hour)
+  - Aguinaldo: 4725.60 (aguinaldo of 15 days (the legal minimum) at 315.04)
+
+[E2] MARIA FERNANDA ORTIZ LEAL; 11,000.00 per month. Paid in the December 2026 monthly payroll:
+  - Salary: 11000.00 (December salary)
+  - Aguinaldo: 5500.00 (aguinaldo of 15 days)
+
+[E3] RAUL MEDINA SOTO; part-time, 5 hours a day at 48.00 per hour (240.00 per day). Paid in the December 2026 monthly payroll:
+  - Salary: 7200.00 (December salary, 30 days at 240.00)
+  - Aguinaldo: 3600.00 (aguinaldo of 15 days)
+
+[E4] CLAUDIA IBARRA NUNEZ; 24,000.00 per month (800.00 per day, 100.00 per hour). Paid in the December 2026 monthly payroll:
+  - Salary: 24000.00 (December salary)
+  - Overtime: 1600.00 (8 hours of double-time overtime in the week of 2026-12-14 (3, 3 and 2 hours on three days), at 2 x 100.00 per hour)
+  - Vacation premium: 2400.00 (vacation premium: 25% of 12 days of vacation taken in December)
+  - Aguinaldo: 12000.00 (aguinaldo of 15 days)
+
+[E5] ARTURO SALAZAR VILLA; 60,000.00 per month. Paid in the December 2026 monthly payroll:
+  - Salary: 60000.00 (December salary)
+  - Aguinaldo: 60000.00 (aguinaldo of 30 days)
+
+[E6] PATRICIA LUNA ROBLES; 9,900.00 per month (330.00 per day). Paid in the December 2026 monthly payroll:
+  - Salary: 9900.00 (December salary)
+  - Aguinaldo: 4950.00 (aguinaldo of 15 days)

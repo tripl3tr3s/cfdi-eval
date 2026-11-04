@@ -1,0 +1,77 @@
+[R1] Issuer: TECNOLOGIA INDUSTRIAL DEL NORTE (RFC TIN090211JC9, persona moral, RegimenFiscal 601)
+CFDI: CFDI de ingreso PUE, total 980.00, to a company in Mexico
+Issued: Monday 2026-10-05
+Cancellation requested on: Tuesday 2026-10-20
+Situation: The unit price is wrong; the sale stands at the right price.
+
+[R2] Issuer: TECNOLOGIA INDUSTRIAL DEL NORTE (RFC TIN090211JC9, persona moral, RegimenFiscal 601)
+CFDI: CFDI de pago (Complemento de Pagos 2.0) for a payment of 600.00
+Issued: Tuesday 2026-10-06
+Cancellation requested on: Wednesday 2026-10-21
+Situation: The amount paid is recorded wrong; the payment stands.
+
+[R3] Issuer: TECNOLOGIA INDUSTRIAL DEL NORTE (RFC TIN090211JC9, persona moral, RegimenFiscal 601)
+CFDI: CFDI de ingreso PUE, total 58,000.00, to a company in Mexico
+Issued: Friday 2026-11-13
+Cancellation requested on: Tuesday 2026-11-17
+Situation: The UsoCFDI is wrong; the sale stands.
+
+[R4] Issuer: TECNOLOGIA INDUSTRIAL DEL NORTE (RFC TIN090211JC9, persona moral, RegimenFiscal 601)
+CFDI: CFDI de ingreso PUE, total 58,000.00, to a company in Mexico
+Issued: Tuesday 2026-10-13
+Cancellation requested on: Thursday 2026-10-15
+Situation: The customer called the order off before delivery and paid nothing.
+
+[R5] Issuer: TECNOLOGIA INDUSTRIAL DEL NORTE (RFC TIN090211JC9, persona moral, RegimenFiscal 601)
+CFDI: CFDI de egreso (credit note), total 12,000.00, to a company in Mexico
+Issued: Tuesday 2026-10-20
+Cancellation requested on: Wednesday 2026-10-28
+Situation: The same credit note was issued twice by mistake; this is the second copy.
+
+[R6] Issuer: TECNOLOGIA INDUSTRIAL DEL NORTE (RFC TIN090211JC9, persona moral, RegimenFiscal 601)
+CFDI: CFDI de ingreso PPD, total 116,000.00, to a company in Mexico
+Issued: Tuesday 2026-09-01
+Cancellation requested on: Monday 2026-10-26
+Situation: The unit price is wrong; the sale stands. Two payments were received and documented in payment CFDIs P1 and P2, which relate to this invoice.
+
+[R7] Issuer: TECNOLOGIA INDUSTRIAL DEL NORTE (RFC TIN090211JC9, persona moral, RegimenFiscal 601)
+CFDI: CFDI de ingreso PUE, total 34,800.00, to a company in Mexico
+Issued: Saturday 2025-11-15
+Cancellation requested on: Wednesday 2026-03-25
+Situation: The sale fell through: nothing was delivered and the customer was refunded in full.
+
+[R8] Issuer: TECNOLOGIA INDUSTRIAL DEL NORTE (RFC TIN090211JC9, persona moral, RegimenFiscal 601)
+CFDI: CFDI de ingreso PUE, total 34,800.00, to a company in Mexico (same case as R7, asked later)
+Issued: Saturday 2025-11-15
+Cancellation requested on: Wednesday 2026-04-08
+Situation: The sale fell through: nothing was delivered and the customer was refunded in full.
+
+[R9] Issuer: ROBERTO LUNA ESCALANTE (RFC LUER800715HK2, persona física, RegimenFiscal 612)
+CFDI: CFDI de ingreso PUE, total 23,200.00, to a company in Mexico
+Issued: Wednesday 2025-12-10
+Cancellation requested on: Wednesday 2026-04-22
+Situation: The consulting service was never provided and the fee was refunded.
+
+[R10] Issuer: TECNOLOGIA INDUSTRIAL DEL NORTE (RFC TIN090211JC9, persona moral, RegimenFiscal 601)
+CFDI: CFDI de nómina for one employee, first half of October
+Issued: Thursday 2026-10-15
+Cancellation requested on: Tuesday 2026-10-27
+Situation: One perception was recorded with the wrong amount; the payment to the employee stands.
+
+[R11] Issuer: TECNOLOGIA INDUSTRIAL DEL NORTE (RFC TIN090211JC9, persona moral, RegimenFiscal 601)
+CFDI: CFDI de ingreso PUE, total 90,000.00, to a customer resident abroad (Rfc XEXX010101000)
+Issued: Thursday 2026-10-01
+Cancellation requested on: Tuesday 2026-10-20
+Situation: The unit price is wrong; the export sale stands.
+
+[R12] Issuer: TRANSPORTES DEL BAJIO (RFC TBA100915MX3, persona moral, RegimenFiscal 601)
+CFDI: CFDI de ingreso for a freight service, with Complemento Carta Porte; goods transported (BienesTransp): 15101505 Combustible Diesel
+Issued: Wednesday 2026-10-07
+Cancellation requested on: Friday 2026-10-09
+Situation: The weight of the goods transported is wrong; the service stands.
+
+[R13] Issuer: TECNOLOGIA INDUSTRIAL DEL NORTE (RFC TIN090211JC9, persona moral, RegimenFiscal 601)
+CFDI: CFDI de ingreso PUE, total 46,400.00, to a company in Mexico
+Issued: Friday 2026-10-02
+Cancellation requested on: Thursday 2026-10-29
+Situation: The sale did not happen and the customer was refunded. A credit note E1 (TipoRelacion 01) for a discount relates to this invoice; it is void too.

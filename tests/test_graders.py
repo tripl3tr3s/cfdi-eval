@@ -36,6 +36,45 @@ def _dr(answer: dict, folio: str) -> list[dict]:
     return by_id(answer["documentos"], folio, "folio")["TrasladosDR"]
 
 
+def _t9(answer: dict, folio: str) -> dict:
+    """One DoctoRelacionado of a T9 answer."""
+    return by_id(answer["Pago"]["DoctoRelacionado"], folio, "folio")
+
+
+def _t8(answer: dict, cid: str) -> dict:
+    return by_id(answer["cfdis"], cid)
+
+
+def _t8_errors(cid: str, errors: list[dict]):
+    return lambda a: _t8(a, cid).update(errors=errors)
+
+
+def _sit(answer: dict, sid: str) -> dict:
+    return by_id(answer["situations"], sid)
+
+
+def _emp(answer: dict, eid: str) -> dict:
+    return by_id(answer["empleados"], eid)
+
+
+def _perc(answer: dict, eid: str, key: str) -> dict:
+    return by_id(_emp(answer, eid)["percepciones"], key, "TipoPercepcion")
+
+
+def _t12_alt(eid: str, **kwargs):
+    """Replace one employee with another reading the grader accepts, computed by the solver."""
+    def edit(answer):
+        from cfdi_eval import scenarios as S
+        from cfdi_eval.solver import _t12_answer
+        emp = next(e for e in S.T12_EMPLOYEES if e["id"] == eid)
+        _emp(answer, eid).update(_t12_answer(emp, **kwargs))
+    return edit
+
+
+F18_PATH = "Comprobante/Complemento/Pagos/Pago/DoctoRelacionado/@NumParcialidad"
+F19_PATH = "Comprobante/Complemento/Pagos/Pago/DoctoRelacionado/@EquivalenciaDR"
+
+
 # --------------------------------------------------------------------------- reference passes
 @pytest.mark.parametrize("task", TASKS)
 def test_reference_passes(task):
@@ -155,6 +194,104 @@ COUNTEREXAMPLES = [
     ("T7", "cancelled invoice still counted",
      lambda a: a["totales"].update(iva_trasladado_cobrado="14400.00", iva_a_cargo="5786.67"),
      "totales.iva_trasladado_cobrado"),
+    # T9
+    ("T9", "EquivalenciaDR inverted for the MXN invoice (1/18.20)",
+     _set(lambda a: (_t9(a, "H-0210"), "EquivalenciaDR"), "0.0549450549"), "H-0210.EquivalenciaDR"),
+    ("T9", "EUR cross rate inverted (21.00/18.20)",
+     _set(lambda a: (_t9(a, "H-0241"), "EquivalenciaDR"), "1.1538461538"), "H-0241.EquivalenciaDR"),
+    ("T9", "parcialidad counted from this payment only",
+     _set(lambda a: (_t9(a, "H-0210"), "NumParcialidad"), 1), "H-0210.NumParcialidad"),
+    ("T9", "exempt line given a rate and an amount",
+     lambda a: _t9(a, "H-0233")["TrasladosDR"][0].update(TasaOCuotaDR="0.000000", ImporteDR="0.000000"),
+     "H-0233.TrasladosDR[002 Exento].present"),
+    ("T9", "withholding ImporteDR prorated from the invoice amount, outside SAT's limits (sat-mcp 80030c1 family)",
+     lambda a: _t9(a, "H-0210")["RetencionesDR"][0].update(ImporteDR="1976.688976"),
+     "H-0210.RetencionesDR[002 Tasa 0.106667].ImporteDR"),
+    ("T9", "RetencionesP split per rate and invoice instead of one line per impuesto",
+     lambda a: a["Pago"]["RetencionesP"].append({"ImpuestoP": "002", "ImporteP": "0.000000"}),
+     "RetencionesP.line_count"),
+    ("T9", "RetencionP given a base and a rate like a RetencionDR",
+     lambda a: a["Pago"]["RetencionesP"][0].update(BaseP="2830.090386", TipoFactorP="Tasa", TasaOCuotaP="0.106667"),
+     "RetencionesP[002].BaseP"),
+    ("T9", "Totales left in USD", _set(lambda a: (a["Totales"], "MontoTotalPagos"), "4000.00"), "Totales.MontoTotalPagos"),
+    ("T9", "no withholding total in Totales",
+     lambda a: [a["Totales"].pop(k) for k in ("TotalRetencionesIVA", "TotalRetencionesISR")],
+     "Totales.retention_total_present"),
+    ("T9", "C's rest computed with the invoice's own rate",
+     _set(lambda a: (_t9(a, "H-0241"), "ImpPagado"), "1735.34"), "H-0241.ImpPagado"),
+    # T8
+    ("T8", "same-month PUE with the expected cheque flagged as an error (F03)",
+     _t8_errors("F03", [{"field": "Comprobante/@MetodoPago", "correct": "PPD"}]), "F03.fields"),
+    ("T8", "accents stripped from a name copied from the CSF (F04)",
+     _t8_errors("F04", [{"field": "Comprobante/Receptor/@Nombre", "correct": "ANA SOFIA PENA RUIZ"}]), "F04.fields"),
+    ("T8", "payment CFDI issued on the 5th marked late (F17)", lambda a: _t8(a, "F17").update(issued_late=True),
+     "F17.issued_late"),
+    ("T8", "payment CFDI issued on the 7th of the next month not marked late (F22)",
+     lambda a: _t8(a, "F22").update(issued_late=False), "F22.issued_late"),
+    ("T8", "arithmetic error blamed on SubTotal instead of Total (F21)",
+     _t8_errors("F21", [{"field": "Comprobante/@SubTotal", "correct": "9620.69"}]), "F21.fields"),
+    ("T8", "EquivalenciaDR corrected to 1/18.20 (F19)",
+     _t8_errors("F19", [{"field": F19_PATH, "correct": "0.0549450549"}]), f"F19.{F19_PATH}"),
+    ("T8", "missing relation reported without the UUID (F12)",
+     _t8_errors("F12", [{"field": "Comprobante/CfdiRelacionados/@TipoRelacion", "correct": "01"}]), "F12.fields"),
+    ("T8", "rate format blamed on the summary Traslado (F16)",
+     _t8_errors("F16", [{"field": "Comprobante/Impuestos/Traslados/Traslado/@TasaOCuota", "correct": "0.160000"}]),
+     "F16.fields"),
+    ("T8", "FormaPago of a payment CFDI set to 99 instead of removed (F20)",
+     _t8_errors("F20", [{"field": "Comprobante/@FormaPago", "correct": "99"},
+                        {"field": "Comprobante/@MetodoPago", "correct": None}]), "F20.Comprobante/@FormaPago"),
+    # T10
+    ("T10", "payment CFDI under 1,000.00 cancelled without acceptance (R2)",
+     lambda a: by_id(a["requests"], "R2").update(acceptance="not_required"), "R2.acceptance"),
+    ("T10", "third Monday of November counted as a business day (R3)",
+     lambda a: by_id(a["requests"], "R3").update(acceptance="required"), "R3.acceptance"),
+    ("T10", "old 72-hour window (R4)", lambda a: by_id(a["requests"], "R4").update(acceptance="not_required"),
+     "R4.acceptance"),
+    ("T10", "company deadline taken as April (R8)", lambda a: by_id(a["requests"], "R8").update(
+        can_cancel=True, acceptance="required", Motivo="03", replacement_first=False, cancel_first=[], reissue_after=[]),
+     "R8.can_cancel"),
+    ("T10", "fuel with Carta Porte treated as tacit acceptance (R12)",
+     lambda a: by_id(a["requests"], "R12").update(acceptance="required"), "R12.acceptance"),
+    ("T10", "payment CFDIs not reissued after the replacement (R6)",
+     lambda a: by_id(a["requests"], "R6").update(reissue_after=[]), "R6.reissue_after"),
+    ("T10", "duplicate credit note cancelled as an operation that did not happen (R5)",
+     lambda a: by_id(a["requests"], "R5").update(Motivo="03"), "R5.Motivo"),
+    ("T10", "motivo 02 with an unrelated new CFDI while the sale stands (R1)",
+     lambda a: by_id(a["requests"], "R1").update(Motivo="02", replacement_first=False), "R1.Motivo"),
+    # T11
+    ("T11", "RESICO allowed a bimonthly global (S2)", lambda a: _sit(a, "S2").update(bimonthly_allowed=True),
+     "S2.bimonthly_allowed"),
+    ("T11", "former RIF bimonthly global coded as monthly (S3)",
+     lambda a: _sit(a, "S3")["global"].update(Periodicidad="04", Meses="10"), "S3.Periodicidad"),
+    ("T11", "Año taken from the issue date (S4)", lambda a: _sit(a, "S4")["global"].update(Año="2027"), "S4.Año"),
+    ("T11", "FormaPago of the most money instead of the largest ticket (S1)",
+     lambda a: _sit(a, "S1")["global"].update(FormaPago="01"), "S1.FormaPago"),
+    ("T11", "send deadline at the end of the next month (S1)",
+     lambda a: _sit(a, "S1")["global"].update(send_by="2026-11-30"), "S1.send_by"),
+    ("T11", "fuel global cancelled and reissued (S6)", lambda a: _sit(a, "S6").update(steps=[
+        {"step": "6a", "action": "cancel", "UUID": __import__("cfdi_eval.scenarios", fromlist=["x"]).T11_S6_GLOBAL_UUID,
+         "Motivo": "04", "FolioSustitucion": None},
+        {"step": "6b", "action": "issue", "TipoDeComprobante": "I", "Rfc": "XAXX010101000"},
+        {"step": "6c", "action": "issue", "TipoDeComprobante": "I", "Rfc": "FLE150301KD7"}]), "S6.step_count"),
+    ("T11", "global cancelled with motivo 01 (S5)",
+     lambda a: _sit(a, "S5")["steps"][0].update(Motivo="01"), "S5.step1.Motivo"),
+    ("T11", "cash-basis seller puts the whole sale in October (S7)",
+     lambda a: _sit(a, "S7")["global_october"].update(Importe="10000.00", IVA="1600.00"), "S7.global_october.Importe"),
+    ("T11", "payment CFDI issued for a deferred public sale (S7)",
+     lambda a: _sit(a, "S7").update(payment_cfdi_required=True), "S7.payment_cfdi_required"),
+    # T12
+    ("T12", "employment subsidy above the ISR paid in cash (E3)",
+     lambda a: _emp(a, "E3").update(subsidio_aplicado="535.65", subsidio_en_efectivo="102.49"), "E3.subsidio_en_efectivo"),
+    ("T12", "subsidy limit tested without the taxable aguinaldo (E2)",
+     lambda a: _emp(a, "E2").update(subsidio_aplicado="535.65", isr_retenido="537.26"), "E2.subsidio_aplicado"),
+    ("T12", "overtime of a worker above the minimum wage fully exempt (E4)",
+     lambda a: _perc(a, "E4", "019").update(ImporteGravado="0.00", ImporteExento="1600.00"), "E4.019.ImporteExento"),
+    ("T12", "overtime of a minimum-wage worker only 50% exempt (E1)",
+     lambda a: _perc(a, "E1", "019").update(ImporteGravado="236.28", ImporteExento="236.28"), "E1.019.ImporteExento"),
+    ("T12", "2025 tariff used (E5)", lambda a: _emp(a, "E5").update(isr_tarifa="29174.73", isr_retenido="29174.73"),
+     "E5.isr_tarifa"),
+    ("T12", "vacation premium exempt up to 15 days of salary instead of 15 UMA (E4)",
+     lambda a: _perc(a, "E4", "021").update(ImporteGravado="0.00", ImporteExento="2400.00"), "E4.021.ImporteExento"),
 ]
 
 
@@ -204,6 +341,51 @@ VALID_VARIANTS = [
         Descripcion="APLICACION DE ANTICIPO")),
     ("T7", "IVA withheld computed with the rate 0.106667",
      lambda a: a["totales"].update(iva_retenido_por_clientes="2133.34", iva_a_cargo="4186.66")),
+    ("T9", "ImpPagado for C at another value SAT accepts, with taxes recomputed from it",
+     lambda a: a.update({k: v for k, v in __import__("cfdi_eval.solver", fromlist=["solve_t9"]).solve_t9(
+         {"C": __import__("decimal").Decimal("1758.75")}).items() if k != "ImpPagado_valid_range"})),
+    ("T9", "optional Totales left out", lambda a: [a["Totales"].pop(k) for k in (
+        "TotalRetencionesISR", "TotalTrasladosBaseIVA0", "TotalTrasladosImpuestoIVA0", "TotalTrasladosBaseIVAExento")]),
+    ("T9", "exempt attributes given as null", lambda a: a["Pago"]["TrasladosP"][2].update(TasaOCuotaP=None, ImporteP=None)),
+    ("T9", "exempt attributes left out", lambda a: [_t9(a, "H-0233")["TrasladosDR"][0].pop(k) for k in ("TasaOCuotaDR", "ImporteDR")]),
+    ("T9", "EquivalenciaDR written as 18.20 and rates as 0.16",
+     lambda a: (_t9(a, "H-0210").update(EquivalenciaDR="18.20"), _t9(a, "H-0210")["TrasladosDR"][0].update(TasaOCuotaDR="0.16"))),
+    ("T9", "factor in lower case", lambda a: _t9(a, "H-0233")["TrasladosDR"][0].update(TipoFactorDR="exento")),
+    ("T9", "documents and tax lines in another order", lambda a: (a["Pago"]["DoctoRelacionado"].reverse(),
+                                                                a["Pago"]["TrasladosP"].reverse())),
+    ("T8", "path with namespace prefixes and [1] positions",
+     _t8_errors("F18", [{"field": "cfdi:Comprobante/cfdi:Complemento/pago20:Pagos/pago20:Pago[1]/pago20:DoctoRelacionado[1]/@NumParcialidad",
+                         "correct": 1}])),
+    ("T8", "path from the Pago node, in lower case", _t8_errors("F18", [{"field": "pago/doctorelacionado/@numparcialidad",
+                                                                      "correct": "1"}])),
+    ("T8", "UUID in lower case", lambda a: _t8(a, "F12")["errors"][1].update(correct=_t8(a, "F12")["errors"][1]["correct"].lower())),
+    ("T8", "EquivalenciaDR with 10 decimals", lambda a: _t8(a, "F19")["errors"][0].update(correct="18.2000000000")),
+    ("T8", "must-not-exist value as the string null and issued_late as a string",
+     lambda a: (_t8(a, "F20")["errors"][0].update(correct="null"), _t8(a, "F22").update(issued_late="true"))),
+    ("T8", "no issued_late key on non-payment CFDIs", lambda a: [c.pop("issued_late", None) for c in a["cfdis"]
+                                                              if c["id"] < "F17" or c["id"] == "F21"]),
+    ("T10", "empty lists as null and ids in lower case", lambda a: (by_id(a["requests"], "R1").update(cancel_first=None),
+                                                                  by_id(a["requests"], "R6").update(cancel_first=["p2", "p1"]))),
+    ("T10", "fields of a CFDI that cannot be cancelled left out",
+     lambda a: [by_id(a["requests"], "R8").pop(k) for k in ("acceptance", "Motivo", "replacement_first", "cancel_first", "reissue_after")]),
+    ("T10", "booleans as strings", lambda a: by_id(a["requests"], "R4").update(can_cancel="true", replacement_first="false")),
+    ("T11", "egreso then nominative CFDI instead of cancelling the global (S5)", lambda a: _sit(a, "S5").update(
+        steps=_sit(a, "S5")["alternatives"][1])),
+    ("T11", "nominative CFDI issued before the reissued global (S5)", lambda a: _sit(a, "S5").update(
+        steps=_sit(a, "S5")["alternatives"][0])),
+    ("T11", "Año as a number and Descripcion in upper case", lambda a: (
+        _sit(a, "S3")["global"].update(Año=2026), _sit(a, "S1")["global"]["conceptos"][0].update(Descripcion="VENTA"))),
+    ("T11", "S1 concepts in another order and send_by with a time", lambda a: (
+        _sit(a, "S1")["global"]["conceptos"].reverse(), _sit(a, "S1")["global"].update(send_by="2026-10-15T23:59:59"))),
+    ("T11", "reissued global related to the cancelled one (S5)",
+     lambda a: _sit(a, "S5")["steps"][1].update(TipoRelacion="04", Relacionados=[_sit(a, "S5")["steps"][0]["UUID"]])),
+    ("T12", "E1 withheld on the tariff less the subsidy", _t12_alt("E1", withhold="tariff")),
+    ("T12", "E1 aguinaldo exempt only up to 30 UMA", _t12_alt("E1", aguinaldo_93_i=False)),
+    ("T12", "subsidy at the decree's stated 536.22", _t12_alt("E1", withhold="tariff", subsidy=__import__("decimal").Decimal("536.22"))),
+    ("T12", "overtime cap of five minimum wages (LISR 93-I text)",
+     _t12_alt("E4", overtime_cap=5 * __import__("decimal").Decimal("315.04"))),
+    ("T12", "perception lines in another order, amounts with separators",
+     lambda a: (_emp(a, "E4")["percepciones"].reverse(), _emp(a, "E5").update(isr_retenido="28,881.69"))),
 ]
 
 
@@ -311,3 +493,15 @@ def test_t6_procedure_b_partial_credit_uses_best_match():
     answer = mutate("T6", lambda a: by_id(a["situations"], 4).update(steps=by_id(a["situations"], 4)["steps"][:2]))
     result = grade("T6", as_response(answer), load_reference("T6"))
     assert result.passed and result.score == 1.0
+
+
+def test_t9_imp_pagado_outside_limits_fails():
+    answer = mutate("T9", _set(lambda a: (_t9(a, "H-0241"), "ImpPagado"), "1758.76"))
+    assert not grade("T9", as_response(answer), load_reference("T9")).passed
+
+
+def test_t9_alternative_imp_pagado_needs_matching_taxes():
+    # Another valid ImpPagado, but taxes left at the reference values for 1758.73: the taxes no longer match.
+    answer = mutate("T9", _set(lambda a: (_t9(a, "H-0241"), "ImpPagado"), "1758.71"))
+    result = grade("T9", as_response(answer), load_reference("T9"))
+    assert not result.passed
