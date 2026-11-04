@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="536" height="206" viewBox="0 0 536 206" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="12" role="img" aria-label="Run frontier-1: trials passed per task">
+<style>.s{fill:#fcfcfb}.t{fill:#0b0b0b}.m{fill:#52514e}.g{stroke:#e4e3df}.b{fill:#2a78d6}.w{stroke:#52514e}@media (prefers-color-scheme: dark){.s{fill:#1a1a19}.t{fill:#f0efec}.m{fill:#c3c2b7}.g{stroke:#3a3a37}.b{fill:#3987e5}.w{stroke:#c3c2b7}}</style>
+<rect class="s" width="536" height="206"/>
+<text class="t" x="16" y="22" font-size="14" font-weight="600">Run frontier-1: trials passed per task</text>
+<text class="m" x="327.0" y="54" text-anchor="middle">T8</text>
+<text class="m" x="381.0" y="54" text-anchor="middle">T10</text>
+<text class="m" x="435.0" y="54" text-anchor="middle">T11</text>
+<text class="m" x="489.0" y="54" text-anchor="middle">T12</text>
+<text class="t" x="290" y="83.0" text-anchor="end">claude-opus-5-5 · norules</text>
+<g><title>claude-opus-5-5 · norules · T8: 1 of 2 passed (50%)</title><rect x="301" y="65" width="52" height="28" rx="2" fill="#3987e5"/><text x="327.0" y="83.0" text-anchor="middle" fill="#ffffff">1/2</text></g>
+<g><title>claude-opus-5-5 · norules · T10: 0 of 2 passed (0%)</title><rect x="355" y="65" width="52" height="28" rx="2" fill="#cde2fb"/><text x="381.0" y="83.0" text-anchor="middle" fill="#0b0b0b">0/2</text></g>
+<g><title>claude-opus-5-5 · norules · T11: 0 of 2 passed (0%)</title><rect x="409" y="65" width="52" height="28" rx="2" fill="#cde2fb"/><text x="435.0" y="83.0" text-anchor="middle" fill="#0b0b0b">0/2</text></g>
+<g><title>claude-opus-5-5 · norules · T12: 2 of 2 passed (100%)</title><rect x="463" y="65" width="52" height="28" rx="2" fill="#0d366b"/><text x="489.0" y="83.0" text-anchor="middle" fill="#ffffff">2/2</text></g>
+<text class="t" x="290" y="113.0" text-anchor="end">openai/gpt-6.1-sol · norules</text>
+<g><title>openai/gpt-6.1-sol · norules · T8: 0 of 2 passed (0%)</title><rect x="301" y="95" width="52" height="28" rx="2" fill="#cde2fb"/><text x="327.0" y="113.0" text-anchor="middle" fill="#0b0b0b">0/2</text></g>
+<g><title>openai/gpt-6.1-sol · norules · T10: 2 of 2 passed (100%)</title><rect x="355" y="95" width="52" height="28" rx="2" fill="#0d366b"/><text x="381.0" y="113.0" text-anchor="middle" fill="#ffffff">2/2</text></g>
+<g><title>openai/gpt-6.1-sol · norules · T11: 2 of 2 passed (100%)</title><rect x="409" y="95" width="52" height="28" rx="2" fill="#0d366b"/><text x="435.0" y="113.0" text-anchor="middle" fill="#ffffff">2/2</text></g>
+<g><title>openai/gpt-6.1-sol · norules · T12: 2 of 2 passed (100%)</title><rect x="463" y="95" width="52" height="28" rx="2" fill="#0d366b"/><text x="489.0" y="113.0" text-anchor="middle" fill="#ffffff">2/2</text></g>
+<text class="t" x="290" y="143.0" text-anchor="end">x-ai/grok-4.7 · norules</text>
+<g><title>x-ai/grok-4.7 · norules · T8: 0 of 2 passed (0%)</title><rect x="301" y="125" width="52" height="28" rx="2" fill="#cde2fb"/><text x="327.0" y="143.0" text-anchor="middle" fill="#0b0b0b">0/2</text></g>
+<g><title>x-ai/grok-4.7 · norules · T10: 0 of 2 passed (0%)</title><rect x="355" y="125" width="52" height="28" rx="2" fill="#cde2fb"/><text x="381.0" y="143.0" text-anchor="middle" fill="#0b0b0b">0/2</text></g>
+<g><title>x-ai/grok-4.7 · norules · T11: 0 of 2 passed (0%)</title><rect x="409" y="125" width="52" height="28" rx="2" fill="#cde2fb"/><text x="435.0" y="143.0" text-anchor="middle" fill="#0b0b0b">0/2</text></g>
+<g><title>x-ai/grok-4.7 · norules · T12: 0 of 2 passed (0%)</title><rect x="463" y="125" width="52" height="28" rx="2" fill="#cde2fb"/><text x="489.0" y="143.0" text-anchor="middle" fill="#0b0b0b">0/2</text></g>
+<text class="m" x="300" y="182">0%</text>
+<rect x="324" y="172" width="20" height="12" rx="2" fill="#cde2fb"/>
+<rect x="346" y="172" width="20" height="12" rx="2" fill="#9ec5f4"/>
+<rect x="368" y="172" width="20" height="12" rx="2" fill="#6da7ec"/>
+<rect x="390" y="172" width="20" height="12" rx="2" fill="#3987e5"/>
+<rect x="412" y="172" width="20" height="12" rx="2" fill="#256abf"/>
+<rect x="434" y="172" width="20" height="12" rx="2" fill="#184f95"/>
+<rect x="456" y="172" width="20" height="12" rx="2" fill="#0d366b"/>
+<text class="m" x="482" y="182">100% of trials passed</text>
+</svg>

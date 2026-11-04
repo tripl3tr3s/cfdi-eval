@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="730" height="160" viewBox="0 0 730 160" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="12" role="img" aria-label="Run frontier-1: pass rate, mean over tasks, 95% interval">
+<style>.s{fill:#fcfcfb}.t{fill:#0b0b0b}.m{fill:#52514e}.g{stroke:#e4e3df}.b{fill:#2a78d6}.w{stroke:#52514e}@media (prefers-color-scheme: dark){.s{fill:#1a1a19}.t{fill:#f0efec}.m{fill:#c3c2b7}.g{stroke:#3a3a37}.b{fill:#3987e5}.w{stroke:#c3c2b7}}</style>
+<rect class="s" width="730" height="160"/>
+<text class="t" x="16" y="22" font-size="14" font-weight="600">Run frontier-1: pass rate, mean over tasks, 95% interval</text>
+<line class="g" x1="300.0" y1="42" x2="300.0" y2="126"/>
+<text class="m" x="300.0" y="142" text-anchor="middle">0%</text>
+<line class="g" x1="390.0" y1="42" x2="390.0" y2="126"/>
+<text class="m" x="390.0" y="142" text-anchor="middle">25%</text>
+<line class="g" x1="480.0" y1="42" x2="480.0" y2="126"/>
+<text class="m" x="480.0" y="142" text-anchor="middle">50%</text>
+<line class="g" x1="570.0" y1="42" x2="570.0" y2="126"/>
+<text class="m" x="570.0" y="142" text-anchor="middle">75%</text>
+<line class="g" x1="660.0" y1="42" x2="660.0" y2="126"/>
+<text class="m" x="660.0" y="142" text-anchor="middle">100%</text>
+<text class="t" x="290" y="65.0" text-anchor="end">claude-opus-5-5 · norules</text>
+<g><title>claude-opus-5-5 · norules: 38% (95% CI 0% to 75%)</title><rect x="300" y="55.0" width="135.0" height="12" rx="2" class="b"/><rect x="300" y="48" width="360" height="26" fill="transparent"/></g>
+<line class="w" stroke-width="2" x1="300.0" y1="61.0" x2="570.0" y2="61.0"/>
+<line class="w" stroke-width="2" x1="300.0" y1="56.0" x2="300.0" y2="66.0"/>
+<line class="w" stroke-width="2" x1="570.0" y1="56.0" x2="570.0" y2="66.0"/>
+<text class="t" x="670.0" y="65.0">38%</text>
+<text class="t" x="290" y="91.0" text-anchor="end">openai/gpt-6.1-sol · norules</text>
+<g><title>openai/gpt-6.1-sol · norules: 75% (95% CI 25% to 100%)</title><rect x="300" y="81.0" width="270.0" height="12" rx="2" class="b"/><rect x="300" y="74" width="360" height="26" fill="transparent"/></g>
+<line class="w" stroke-width="2" x1="390.0" y1="87.0" x2="660.0" y2="87.0"/>
+<line class="w" stroke-width="2" x1="390.0" y1="82.0" x2="390.0" y2="92.0"/>
+<line class="w" stroke-width="2" x1="660.0" y1="82.0" x2="660.0" y2="92.0"/>
+<text class="t" x="670.0" y="91.0">75%</text>
+<text class="t" x="290" y="117.0" text-anchor="end">x-ai/grok-4.7 · norules</text>
+<g><title>x-ai/grok-4.7 · norules: 0% (95% CI 0% to 0%)</title><rect x="300" y="107.0" width="0.0" height="12" rx="2" class="b"/><rect x="300" y="100" width="360" height="26" fill="transparent"/></g>
+<line class="w" stroke-width="2" x1="300.0" y1="113.0" x2="300.0" y2="113.0"/>
+<line class="w" stroke-width="2" x1="300.0" y1="108.0" x2="300.0" y2="118.0"/>
+<line class="w" stroke-width="2" x1="300.0" y1="108.0" x2="300.0" y2="118.0"/>
+<text class="t" x="670.0" y="117.0">0%</text>
+</svg>

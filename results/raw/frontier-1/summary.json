@@ -1,0 +1,681 @@
+{
+  "run_id": "frontier-1",
+  "overall": [
+    {
+      "model": "claude-opus-5-5",
+      "condition": "norules",
+      "tasks": 4,
+      "trials_per_task": 2,
+      "mean_pass_rate": 0.375,
+      "task_bootstrap_lo": 0.0,
+      "task_bootstrap_hi": 0.75,
+      "k": 2,
+      "mean_pass_at_k": 0.5,
+      "mean_pass_hat_k": 0.25,
+      "mean_score": 0.955125,
+      "samples": 8,
+      "errors": 0,
+      "parse_errors": 0,
+      "truncated": 0,
+      "cost_usd": 2.3601082,
+      "cost_per_sample_usd": 0.295013525,
+      "versions": [
+        "claude-opus-5-5"
+      ],
+      "settings": [
+        "{\"max_tokens\": 32000, \"reasoning_effort\": \"high\"}"
+      ],
+      "cost_per_full_run_usd": 1.1800541
+    },
+    {
+      "model": "openai/gpt-6.1-sol",
+      "condition": "norules",
+      "tasks": 4,
+      "trials_per_task": 2,
+      "mean_pass_rate": 0.75,
+      "task_bootstrap_lo": 0.25,
+      "task_bootstrap_hi": 1.0,
+      "k": 2,
+      "mean_pass_at_k": 0.75,
+      "mean_pass_hat_k": 0.75,
+      "mean_score": 0.988375,
+      "samples": 8,
+      "errors": 0,
+      "parse_errors": 0,
+      "truncated": 0,
+      "cost_usd": 0.5143762000000001,
+      "cost_per_sample_usd": 0.06429702500000001,
+      "versions": [
+        "openai/gpt-6.1-sol"
+      ],
+      "settings": [
+        "{\"max_tokens\": 32000, \"reasoning_effort\": \"high\"}"
+      ],
+      "cost_per_full_run_usd": 0.25718810000000003
+    },
+    {
+      "model": "x-ai/grok-4.7",
+      "condition": "norules",
+      "tasks": 4,
+      "trials_per_task": 2,
+      "mean_pass_rate": 0.0,
+      "task_bootstrap_lo": 0.0,
+      "task_bootstrap_hi": 0.0,
+      "k": 2,
+      "mean_pass_at_k": 0.0,
+      "mean_pass_hat_k": 0.0,
+      "mean_score": 0.9324375,
+      "samples": 8,
+      "errors": 0,
+      "parse_errors": 0,
+      "truncated": 0,
+      "cost_usd": 2.816782,
+      "cost_per_sample_usd": 0.35209775,
+      "versions": [
+        "x-ai/grok-4.7"
+      ],
+      "settings": [
+        "{\"max_tokens\": 32000, \"reasoning_effort\": \"high\"}"
+      ],
+      "cost_per_full_run_usd": 1.408391
+    }
+  ],
+  "by_tier": [
+    {
+      "model": "claude-opus-5-5",
+      "condition": "norules",
+      "tier": "frontier",
+      "tasks": 4,
+      "trials_per_task": 2,
+      "mean_pass_rate": 0.375,
+      "task_bootstrap_lo": 0.0,
+      "task_bootstrap_hi": 0.75,
+      "k": 2,
+      "mean_pass_at_k": 0.5,
+      "mean_pass_hat_k": 0.25,
+      "mean_score": 0.955125,
+      "samples": 8,
+      "errors": 0,
+      "parse_errors": 0,
+      "truncated": 0,
+      "cost_usd": 2.3601082,
+      "cost_per_sample_usd": 0.295013525
+    },
+    {
+      "model": "openai/gpt-6.1-sol",
+      "condition": "norules",
+      "tier": "frontier",
+      "tasks": 4,
+      "trials_per_task": 2,
+      "mean_pass_rate": 0.75,
+      "task_bootstrap_lo": 0.25,
+      "task_bootstrap_hi": 1.0,
+      "k": 2,
+      "mean_pass_at_k": 0.75,
+      "mean_pass_hat_k": 0.75,
+      "mean_score": 0.988375,
+      "samples": 8,
+      "errors": 0,
+      "parse_errors": 0,
+      "truncated": 0,
+      "cost_usd": 0.5143762000000001,
+      "cost_per_sample_usd": 0.06429702500000001
+    },
+    {
+      "model": "x-ai/grok-4.7",
+      "condition": "norules",
+      "tier": "frontier",
+      "tasks": 4,
+      "trials_per_task": 2,
+      "mean_pass_rate": 0.0,
+      "task_bootstrap_lo": 0.0,
+      "task_bootstrap_hi": 0.0,
+      "k": 2,
+      "mean_pass_at_k": 0.0,
+      "mean_pass_hat_k": 0.0,
+      "mean_score": 0.9324375,
+      "samples": 8,
+      "errors": 0,
+      "parse_errors": 0,
+      "truncated": 0,
+      "cost_usd": 2.816782,
+      "cost_per_sample_usd": 0.35209775
+    }
+  ],
+  "per_task": [
+    {
+      "model": "claude-opus-5-5",
+      "condition": "norules",
+      "task": "T10",
+      "tier": "frontier",
+      "n": 2,
+      "passed": 0,
+      "errors": 0,
+      "pass_rate": 0.0,
+      "wilson_lo": 0.0,
+      "wilson_hi": 0.6576197724933469,
+      "k": 2,
+      "pass_at_k": 0.0,
+      "pass_hat_k": 0.0,
+      "mean_score": 0.9808,
+      "parse_errors": 0,
+      "truncated": 0,
+      "cost_usd": 0.3659016,
+      "mean_completion_tokens": 8546.5,
+      "mean_latency_s": 77.755
+    },
+    {
+      "model": "claude-opus-5-5",
+      "condition": "norules",
+      "task": "T11",
+      "tier": "frontier",
+      "n": 2,
+      "passed": 0,
+      "errors": 0,
+      "pass_rate": 0.0,
+      "wilson_lo": 0.0,
+      "wilson_hi": 0.6576197724933469,
+      "k": 2,
+      "pass_at_k": 0.0,
+      "pass_hat_k": 0.0,
+      "mean_score": 0.85135,
+      "parse_errors": 0,
+      "truncated": 0,
+      "cost_usd": 0.7852058,
+      "mean_completion_tokens": 19094.5,
+      "mean_latency_s": 175.425
+    },
+    {
+      "model": "claude-opus-5-5",
+      "condition": "norules",
+      "task": "T12",
+      "tier": "frontier",
+      "n": 2,
+      "passed": 2,
+      "errors": 0,
+      "pass_rate": 1.0,
+      "wilson_lo": 0.34238022750665303,
+      "wilson_hi": 1.0,
+      "k": 2,
+      "pass_at_k": 1.0,
+      "pass_hat_k": 1.0,
+      "mean_score": 1.0,
+      "parse_errors": 0,
+      "truncated": 0,
+      "cost_usd": 0.3186006,
+      "mean_completion_tokens": 7508.5,
+      "mean_latency_s": 65.07
+    },
+    {
+      "model": "claude-opus-5-5",
+      "condition": "norules",
+      "task": "T8",
+      "tier": "frontier",
+      "n": 2,
+      "passed": 1,
+      "errors": 0,
+      "pass_rate": 0.5,
+      "wilson_lo": 0.09453120573423074,
+      "wilson_hi": 0.9054687942657693,
+      "k": 2,
+      "pass_at_k": 1.0,
+      "pass_hat_k": 0.0,
+      "mean_score": 0.9883500000000001,
+      "parse_errors": 0,
+      "truncated": 0,
+      "cost_usd": 0.8904002,
+      "mean_completion_tokens": 15350.5,
+      "mean_latency_s": 139.07999999999998
+    },
+    {
+      "model": "openai/gpt-6.1-sol",
+      "condition": "norules",
+      "task": "T10",
+      "tier": "frontier",
+      "n": 2,
+      "passed": 2,
+      "errors": 0,
+      "pass_rate": 1.0,
+      "wilson_lo": 0.34238022750665303,
+      "wilson_hi": 1.0,
+      "k": 2,
+      "pass_at_k": 1.0,
+      "pass_hat_k": 1.0,
+      "mean_score": 1.0,
+      "parse_errors": 0,
+      "truncated": 0,
+      "cost_usd": 0.09582940000000001,
+      "mean_completion_tokens": 4557.0,
+      "mean_latency_s": 89.66499999999999
+    },
+    {
+      "model": "openai/gpt-6.1-sol",
+      "condition": "norules",
+      "task": "T11",
+      "tier": "frontier",
+      "n": 2,
+      "passed": 2,
+      "errors": 0,
+      "pass_rate": 1.0,
+      "wilson_lo": 0.34238022750665303,
+      "wilson_hi": 1.0,
+      "k": 2,
+      "pass_at_k": 1.0,
+      "pass_hat_k": 1.0,
+      "mean_score": 1.0,
+      "parse_errors": 0,
+      "truncated": 0,
+      "cost_usd": 0.1902944,
+      "mean_completion_tokens": 9283.5,
+      "mean_latency_s": 170.68
+    },
+    {
+      "model": "openai/gpt-6.1-sol",
+      "condition": "norules",
+      "task": "T12",
+      "tier": "frontier",
+      "n": 2,
+      "passed": 2,
+      "errors": 0,
+      "pass_rate": 1.0,
+      "wilson_lo": 0.34238022750665303,
+      "wilson_hi": 1.0,
+      "k": 2,
+      "pass_at_k": 1.0,
+      "pass_hat_k": 1.0,
+      "mean_score": 1.0,
+      "parse_errors": 0,
+      "truncated": 0,
+      "cost_usd": 0.1142244,
+      "mean_completion_tokens": 5506.0,
+      "mean_latency_s": 98.905
+    },
+    {
+      "model": "openai/gpt-6.1-sol",
+      "condition": "norules",
+      "task": "T8",
+      "tier": "frontier",
+      "n": 2,
+      "passed": 0,
+      "errors": 0,
+      "pass_rate": 0.0,
+      "wilson_lo": 0.0,
+      "wilson_hi": 0.6576197724933469,
+      "k": 2,
+      "pass_at_k": 0.0,
+      "pass_hat_k": 0.0,
+      "mean_score": 0.9535,
+      "parse_errors": 0,
+      "truncated": 0,
+      "cost_usd": 0.114028,
+      "mean_completion_tokens": 2878.5,
+      "mean_latency_s": 48.2
+    },
+    {
+      "model": "x-ai/grok-4.7",
+      "condition": "norules",
+      "task": "T10",
+      "tier": "frontier",
+      "n": 2,
+      "passed": 0,
+      "errors": 0,
+      "pass_rate": 0.0,
+      "wilson_lo": 0.0,
+      "wilson_hi": 0.6576197724933469,
+      "k": 2,
+      "pass_at_k": 0.0,
+      "pass_hat_k": 0.0,
+      "mean_score": 0.9872,
+      "parse_errors": 0,
+      "truncated": 0,
+      "cost_usd": 0.574552,
+      "mean_completion_tokens": 47156.0,
+      "mean_latency_s": 684.47
+    },
+    {
+      "model": "x-ai/grok-4.7",
+      "condition": "norules",
+      "task": "T11",
+      "tier": "frontier",
+      "n": 2,
+      "passed": 0,
+      "errors": 0,
+      "pass_rate": 0.0,
+      "wilson_lo": 0.0,
+      "wilson_hi": 0.6576197724933469,
+      "k": 2,
+      "pass_at_k": 0.0,
+      "pass_hat_k": 0.0,
+      "mean_score": 0.9278500000000001,
+      "parse_errors": 0,
+      "truncated": 0,
+      "cost_usd": 0.60593,
+      "mean_completion_tokens": 49763.5,
+      "mean_latency_s": 715.0
+    },
+    {
+      "model": "x-ai/grok-4.7",
+      "condition": "norules",
+      "task": "T12",
+      "tier": "frontier",
+      "n": 2,
+      "passed": 0,
+      "errors": 0,
+      "pass_rate": 0.0,
+      "wilson_lo": 0.0,
+      "wilson_hi": 0.6576197724933469,
+      "k": 2,
+      "pass_at_k": 0.0,
+      "pass_hat_k": 0.0,
+      "mean_score": 0.931,
+      "parse_errors": 0,
+      "truncated": 0,
+      "cost_usd": 0.6774519999999999,
+      "mean_completion_tokens": 56005.0,
+      "mean_latency_s": 737.505
+    },
+    {
+      "model": "x-ai/grok-4.7",
+      "condition": "norules",
+      "task": "T8",
+      "tier": "frontier",
+      "n": 2,
+      "passed": 0,
+      "errors": 0,
+      "pass_rate": 0.0,
+      "wilson_lo": 0.0,
+      "wilson_hi": 0.6576197724933469,
+      "k": 2,
+      "pass_at_k": 0.0,
+      "pass_hat_k": 0.0,
+      "mean_score": 0.8836999999999999,
+      "parse_errors": 0,
+      "truncated": 0,
+      "cost_usd": 0.958848,
+      "mean_completion_tokens": 72417.0,
+      "mean_latency_s": 991.6600000000001
+    }
+  ],
+  "top_failed_fields": [
+    {
+      "model": "claude-opus-5-5",
+      "condition": "norules",
+      "task": "T10",
+      "field": "R2.acceptance",
+      "count": 2
+    },
+    {
+      "model": "openai/gpt-6.1-sol",
+      "condition": "norules",
+      "task": "T8",
+      "field": "F16.fields",
+      "count": 2
+    },
+    {
+      "model": "openai/gpt-6.1-sol",
+      "condition": "norules",
+      "task": "T8",
+      "field": "F16.Comprobante/Conceptos/Concepto/Impuestos/Traslados/Traslado/@TasaOCuota",
+      "count": 2
+    },
+    {
+      "model": "claude-opus-5-5",
+      "condition": "norules",
+      "task": "T11",
+      "field": "S1.FormaPago",
+      "count": 2
+    },
+    {
+      "model": "claude-opus-5-5",
+      "condition": "norules",
+      "task": "T11",
+      "field": "S5.step1.action",
+      "count": 2
+    },
+    {
+      "model": "claude-opus-5-5",
+      "condition": "norules",
+      "task": "T11",
+      "field": "S5.step1.UUID",
+      "count": 2
+    },
+    {
+      "model": "claude-opus-5-5",
+      "condition": "norules",
+      "task": "T11",
+      "field": "S5.step1.Motivo",
+      "count": 2
+    },
+    {
+      "model": "claude-opus-5-5",
+      "condition": "norules",
+      "task": "T11",
+      "field": "S6.step1.TipoDeComprobante",
+      "count": 2
+    },
+    {
+      "model": "claude-opus-5-5",
+      "condition": "norules",
+      "task": "T11",
+      "field": "S6.step1.Rfc",
+      "count": 2
+    },
+    {
+      "model": "claude-opus-5-5",
+      "condition": "norules",
+      "task": "T11",
+      "field": "S6.step1.TipoRelacion",
+      "count": 2
+    },
+    {
+      "model": "claude-opus-5-5",
+      "condition": "norules",
+      "task": "T11",
+      "field": "S6.step1.Relacionados",
+      "count": 2
+    },
+    {
+      "model": "claude-opus-5-5",
+      "condition": "norules",
+      "task": "T11",
+      "field": "S6.step2.Rfc",
+      "count": 2
+    },
+    {
+      "model": "x-ai/grok-4.7",
+      "condition": "norules",
+      "task": "T12",
+      "field": "E1.subsidio_aplicado",
+      "count": 2
+    },
+    {
+      "model": "x-ai/grok-4.7",
+      "condition": "norules",
+      "task": "T12",
+      "field": "E1.isr_retenido",
+      "count": 2
+    },
+    {
+      "model": "x-ai/grok-4.7",
+      "condition": "norules",
+      "task": "T12",
+      "field": "E3.subsidio_aplicado",
+      "count": 2
+    },
+    {
+      "model": "x-ai/grok-4.7",
+      "condition": "norules",
+      "task": "T12",
+      "field": "E3.isr_retenido",
+      "count": 2
+    },
+    {
+      "model": "x-ai/grok-4.7",
+      "condition": "norules",
+      "task": "T12",
+      "field": "E6.subsidio_aplicado",
+      "count": 2
+    },
+    {
+      "model": "x-ai/grok-4.7",
+      "condition": "norules",
+      "task": "T12",
+      "field": "E6.isr_retenido",
+      "count": 2
+    },
+    {
+      "model": "x-ai/grok-4.7",
+      "condition": "norules",
+      "task": "T11",
+      "field": "S1.FormaPago",
+      "count": 2
+    },
+    {
+      "model": "x-ai/grok-4.7",
+      "condition": "norules",
+      "task": "T10",
+      "field": "R2.acceptance",
+      "count": 2
+    },
+    {
+      "model": "x-ai/grok-4.7",
+      "condition": "norules",
+      "task": "T8",
+      "field": "F03.fields",
+      "count": 2
+    },
+    {
+      "model": "claude-opus-5-5",
+      "condition": "norules",
+      "task": "T10",
+      "field": "R3.acceptance",
+      "count": 1
+    },
+    {
+      "model": "claude-opus-5-5",
+      "condition": "norules",
+      "task": "T11",
+      "field": "S3.conceptos.count",
+      "count": 1
+    },
+    {
+      "model": "claude-opus-5-5",
+      "condition": "norules",
+      "task": "T11",
+      "field": "S3.concepto[1].Importe",
+      "count": 1
+    },
+    {
+      "model": "claude-opus-5-5",
+      "condition": "norules",
+      "task": "T11",
+      "field": "S3.concepto[1].IVA",
+      "count": 1
+    },
+    {
+      "model": "claude-opus-5-5",
+      "condition": "norules",
+      "task": "T11",
+      "field": "S5.step3.action",
+      "count": 1
+    },
+    {
+      "model": "claude-opus-5-5",
+      "condition": "norules",
+      "task": "T11",
+      "field": "S5.step3.TipoDeComprobante",
+      "count": 1
+    },
+    {
+      "model": "claude-opus-5-5",
+      "condition": "norules",
+      "task": "T11",
+      "field": "S5.step3.Rfc",
+      "count": 1
+    },
+    {
+      "model": "claude-opus-5-5",
+      "condition": "norules",
+      "task": "T11",
+      "field": "S6.step_count",
+      "count": 1
+    },
+    {
+      "model": "x-ai/grok-4.7",
+      "condition": "norules",
+      "task": "T11",
+      "field": "S5.step1.action",
+      "count": 1
+    },
+    {
+      "model": "x-ai/grok-4.7",
+      "condition": "norules",
+      "task": "T11",
+      "field": "S5.step1.UUID",
+      "count": 1
+    },
+    {
+      "model": "x-ai/grok-4.7",
+      "condition": "norules",
+      "task": "T11",
+      "field": "S5.step1.Motivo",
+      "count": 1
+    },
+    {
+      "model": "x-ai/grok-4.7",
+      "condition": "norules",
+      "task": "T11",
+      "field": "S5.step2.action",
+      "count": 1
+    },
+    {
+      "model": "x-ai/grok-4.7",
+      "condition": "norules",
+      "task": "T11",
+      "field": "S5.step2.TipoDeComprobante",
+      "count": 1
+    },
+    {
+      "model": "x-ai/grok-4.7",
+      "condition": "norules",
+      "task": "T11",
+      "field": "S5.step2.Rfc",
+      "count": 1
+    },
+    {
+      "model": "x-ai/grok-4.7",
+      "condition": "norules",
+      "task": "T11",
+      "field": "S6.step_count",
+      "count": 1
+    },
+    {
+      "model": "x-ai/grok-4.7",
+      "condition": "norules",
+      "task": "T11",
+      "field": "S6.step1.TipoDeComprobante",
+      "count": 1
+    },
+    {
+      "model": "x-ai/grok-4.7",
+      "condition": "norules",
+      "task": "T11",
+      "field": "S6.step1.Rfc",
+      "count": 1
+    },
+    {
+      "model": "x-ai/grok-4.7",
+      "condition": "norules",
+      "task": "T11",
+      "field": "S6.step1.TipoRelacion",
+      "count": 1
+    },
+    {
+      "model": "x-ai/grok-4.7",
+      "condition": "norules",
+      "task": "T11",
+      "field": "S6.step1.Relacionados",
+      "count": 1
+    }
+  ]
+}
