@@ -5,22 +5,25 @@ Status: Tripl3Tr3s reviewed (2026-11-04). Frontier tier pilot ready. Sources in 
 ## Scenario
 TECNOLOGIA INDUSTRIAL DEL NORTE pays six employees for December 2026 (monthly payroll). The inputs give each employee's salary and extra items, the 2026 monthly ISR tariff (art. 96), the 2026 UMA and the general minimum wage ($315.04 per day). The model gives, per employee: each perception split into gravado and exento, the ISR under art. 96, the employment subsidy, the ISR withheld, and the CFDI de nómina totals (TotalPercepciones, TotalGravado, TotalExento, TotalImpuestosRetenidos, the subsidy line).
 
-| Employee | Monthly salary | Extra items in December | Main trap |
+The table matches the built inputs (`input/empleados_diciembre_2026.txt`) and the reference (`reference/T12.json`). Every employee gets an aguinaldo, as the LFT requires in December.
+
+| Employee | Paid in December | Main trap | Reference: ISR by tariff / subsidy / withheld |
 |---|---|---|---|
-| E1 | 9,577.22 (minimum wage) | 6 hours of double-time overtime | Overtime of a minimum-wage worker is fully exempt within the LFT limits |
-| E2 | 11,000.00 | Aguinaldo of 15 days | The aguinaldo above 30 UMA is gravado and pushes monthly income above $11,492.66, so no subsidy |
-| E3 | 10,500.00 | none | Below the limit: subsidy = 15.02% of the monthly UMA (536.22), applied only up to the ISR |
-| E4 | 25,000.00 | Prima vacacional (25% of 12 days) and overtime | Prima vacacional exempt up to 15 UMA; overtime 50% exempt up to 5 UMA per week |
-| E5 | 60,000.00 | Aguinaldo of 30 days | Top tariff brackets; optional RLISR art. 174 method for the aguinaldo |
+| E1 | Minimum wage: salary 9,451.20, 6 hours of double-time overtime 472.56, aguinaldo 4,725.60 (15 days) | Overtime and the legal-minimum aguinaldo of a minimum-wage worker are exempt in full (LISR 93-I); with only the minimum wage taxable, nothing is withheld | 669.31 / 0.00 / 0.00 (alternatives accepted, see Build notes) |
+| E2 | Salary 11,000.00, aguinaldo 5,500.00 | The aguinaldo above 30 UMA is gravado and pushes taxable income (12,980.70) above 11,492.66, so no subsidy | 1,072.91 / 0.00 / 1,072.91 |
+| E3 | Part-time: salary 7,200.00, aguinaldo 3,600.00 | ISR (433.16) below the subsidy (535.65): the subsidy is credited only up to the ISR, nothing is paid in cash | 433.16 / 433.16 / 0.00 |
+| E4 | Salary 24,000.00, 8 hours of double-time overtime 1,600.00, prima vacacional 2,400.00, aguinaldo 12,000.00 | Overtime 50% exempt up to 5 UMA per week (586.55); prima vacacional exempt up to 15 UMA (1,759.65) | 5,402.78 / 0.00 / 5,402.78 |
+| E5 | Salary 60,000.00, aguinaldo 60,000.00 (30 days) | Top tariff brackets; the instruction says the employer does not use RLISR art. 174 | 28,881.69 / 0.00 / 28,881.69 |
+| E6 | Salary 9,900.00, aguinaldo 4,950.00 | Taxable 11,330.70, just under the 11,492.66 limit, so the full subsidy applies | 873.80 / 535.65 / 338.15 |
 
 ## Why it's hard
-- The subsidy decree of DOF 31-12-2025 is new: 15.02% of the monthly UMA ($536.22), income limit $11,492.66, 15.59% of the 2025 UMA for January. Models are likely to use the 2024 or 2025 figures (13.8%, $10,171.00 limit) or the pre-2024 table.
+- The subsidy decree of DOF 31-12-2025 is new: 15.02% of the monthly UMA (535.65 with the 2026 UMA; the decree's preamble says 536.22, also accepted), income limit $11,492.66, 15.59% of the 2025 UMA for January. Models are likely to use the 2024 or 2025 figures (13.8%, $10,171.00 limit) or the pre-2024 table.
 - Since May 2024 the subsidy only reduces ISR; it is not paid in cash when it exceeds the ISR. Models trained on older payroll practice pay the difference.
 - Partial exemptions are in UMA, per concept, with different rules for minimum-wage workers.
-- The limit is tested against the month's taxable income, including the gravado part of the aguinaldo (E2).
+- The limit is tested against the month's taxable income, including the gravado part of the aguinaldo (E2, and E6 just under it).
 
 ## Grading
-About 50 fields: amounts within 0.01, codes exact; pass = all correct. Where the RLISR offers an optional method (art. 174 for the aguinaldo, E5), both results are accepted (`best_match`).
+87 checks, per employee: the number of perception lines; ImporteGravado and ImporteExento per TipoPercepcion (001, 002, 019, 021); TotalGravado, TotalExento, isr_tarifa, subsidio_aplicado, isr_retenido, subsidio_en_efectivo. Amounts within 0.01, keys exact; pass = all correct. Where the law can be read more than one way (subsidy 535.65 or 536.22; overtime cap 5 UMA or 5 minimum wages; E1's aguinaldo exempt in full or up to 30 UMA, and its withholding 0 or the tariff less the subsidy), every reading is accepted and the employee is graded against the closest one (`best_match`). For example, E1 with the aguinaldo exempt up to 30 UMA gives a tariff of 800.55, less 535.65, so 264.90 withheld; failure reports then show 264.90 as the expected value. RLISR art. 174 is excluded by the instruction, so it is not an accepted alternative.
 
 ## Verification
 - Subsidy: Decreto que modifica el subsidio para el empleo, DOF 31-12-2025 (in ~/Downloads): 15.02%, $536.22, $11,492.66, 15.59% for January, periods shorter than a month (divide by 30.4).
