@@ -1,0 +1,2 @@
+model,task,condition,trial,kind,detail
+deepseek/deepseek-v4-pro-0813,T10,norules,0,wrong,"R2.acceptance expected ""required"" got ""not_required""; R3.acceptance expected ""not_required"" got ""required""; R6.acceptance expected ""required"" got ""required_explicit""; R7.acceptance expected ""required"" got ""required_explicit""; R9.acceptance expected ""required"" got ""required_explicit""; R12.acceptance expected ""required_explicit"" got ""not_required"""

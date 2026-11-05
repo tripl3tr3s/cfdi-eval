@@ -1,0 +1,120 @@
+{
+  "run_id": "probe-deepseek-128k",
+  "overall": [
+    {
+      "model": "deepseek/deepseek-v4-pro-0813",
+      "condition": "norules",
+      "tasks": 1,
+      "trials_per_task": 1,
+      "mean_pass_rate": 0.0,
+      "task_bootstrap_lo": 0.0,
+      "task_bootstrap_hi": 0.0,
+      "k": 1,
+      "mean_pass_at_k": 0.0,
+      "mean_pass_hat_k": 0.0,
+      "mean_score": 0.9231,
+      "samples": 1,
+      "errors": 0,
+      "parse_errors": 0,
+      "truncated": 0,
+      "cost_usd": 0.06605148,
+      "cost_per_sample_usd": 0.06605148,
+      "versions": [
+        "deepseek/deepseek-v4-pro-0813"
+      ],
+      "settings": [
+        "{\"max_tokens\": 128000, \"reasoning_effort\": \"high\"}"
+      ],
+      "cost_per_full_run_usd": 0.06605148
+    }
+  ],
+  "by_tier": [
+    {
+      "model": "deepseek/deepseek-v4-pro-0813",
+      "condition": "norules",
+      "tier": "frontier",
+      "tasks": 1,
+      "trials_per_task": 1,
+      "mean_pass_rate": 0.0,
+      "task_bootstrap_lo": 0.0,
+      "task_bootstrap_hi": 0.0,
+      "k": 1,
+      "mean_pass_at_k": 0.0,
+      "mean_pass_hat_k": 0.0,
+      "mean_score": 0.9231,
+      "samples": 1,
+      "errors": 0,
+      "parse_errors": 0,
+      "truncated": 0,
+      "cost_usd": 0.06605148,
+      "cost_per_sample_usd": 0.06605148
+    }
+  ],
+  "per_task": [
+    {
+      "model": "deepseek/deepseek-v4-pro-0813",
+      "condition": "norules",
+      "task": "T10",
+      "tier": "frontier",
+      "n": 1,
+      "passed": 0,
+      "errors": 0,
+      "pass_rate": 0.0,
+      "wilson_lo": 0.0,
+      "wilson_hi": 0.7934506856227626,
+      "k": 1,
+      "pass_at_k": 0.0,
+      "pass_hat_k": 0.0,
+      "mean_score": 0.9231,
+      "parse_errors": 0,
+      "truncated": 0,
+      "cost_usd": 0.06605148,
+      "mean_completion_tokens": 33305.0,
+      "mean_latency_s": 304.77
+    }
+  ],
+  "top_failed_fields": [
+    {
+      "model": "deepseek/deepseek-v4-pro-0813",
+      "condition": "norules",
+      "task": "T10",
+      "field": "R2.acceptance",
+      "count": 1
+    },
+    {
+      "model": "deepseek/deepseek-v4-pro-0813",
+      "condition": "norules",
+      "task": "T10",
+      "field": "R3.acceptance",
+      "count": 1
+    },
+    {
+      "model": "deepseek/deepseek-v4-pro-0813",
+      "condition": "norules",
+      "task": "T10",
+      "field": "R6.acceptance",
+      "count": 1
+    },
+    {
+      "model": "deepseek/deepseek-v4-pro-0813",
+      "condition": "norules",
+      "task": "T10",
+      "field": "R7.acceptance",
+      "count": 1
+    },
+    {
+      "model": "deepseek/deepseek-v4-pro-0813",
+      "condition": "norules",
+      "task": "T10",
+      "field": "R9.acceptance",
+      "count": 1
+    },
+    {
+      "model": "deepseek/deepseek-v4-pro-0813",
+      "condition": "norules",
+      "task": "T10",
+      "field": "R12.acceptance",
+      "count": 1
+    }
+  ]
+}

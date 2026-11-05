@@ -1,6 +1,6 @@
 # Representative transcripts: run frontier-1
 
-For every model, condition and task: the first failing trial, or the first trial when all passed. Every trial is in `../../results/raw/frontier-1/transcripts/`.
+For every model, condition and task: the first failing trial, or the first trial when all passed. Every trial is in `../transcripts/`.
 
 | Model | Condition | Task | Trial | Result | Wrong fields | File |
 |---|---|---|---|---|---|---|

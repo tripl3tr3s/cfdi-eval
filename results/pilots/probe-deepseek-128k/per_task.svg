@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="374" height="146" viewBox="0 0 374 146" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="12" role="img" aria-label="Run probe-deepseek-128k: trials passed per task">
+<style>.s{fill:#fcfcfb}.t{fill:#0b0b0b}.m{fill:#52514e}.g{stroke:#e4e3df}.b{fill:#2a78d6}.w{stroke:#52514e}@media (prefers-color-scheme: dark){.s{fill:#1a1a19}.t{fill:#f0efec}.m{fill:#c3c2b7}.g{stroke:#3a3a37}.b{fill:#3987e5}.w{stroke:#c3c2b7}}</style>
+<rect class="s" width="374" height="146"/>
+<text class="t" x="16" y="22" font-size="14" font-weight="600">Run probe-deepseek-128k: trials passed per task</text>
+<text class="m" x="327.0" y="54" text-anchor="middle">T10</text>
+<text class="t" x="290" y="83.0" text-anchor="end">deepseek/deepseek-v4-pro-0813 · norules</text>
+<g><title>deepseek/deepseek-v4-pro-0813 · norules · T10: 0 of 1 passed (0%)</title><rect x="301" y="65" width="52" height="28" rx="2" fill="#cde2fb"/><text x="327.0" y="83.0" text-anchor="middle" fill="#0b0b0b">0/1</text></g>
+<text class="m" x="300" y="122">0%</text>
+<rect x="324" y="112" width="20" height="12" rx="2" fill="#cde2fb"/>
+<rect x="346" y="112" width="20" height="12" rx="2" fill="#9ec5f4"/>
+<rect x="368" y="112" width="20" height="12" rx="2" fill="#6da7ec"/>
+<rect x="390" y="112" width="20" height="12" rx="2" fill="#3987e5"/>
+<rect x="412" y="112" width="20" height="12" rx="2" fill="#256abf"/>
+<rect x="434" y="112" width="20" height="12" rx="2" fill="#184f95"/>
+<rect x="456" y="112" width="20" height="12" rx="2" fill="#0d366b"/>
+<text class="m" x="482" y="122">100% of trials passed</text>
+</svg>

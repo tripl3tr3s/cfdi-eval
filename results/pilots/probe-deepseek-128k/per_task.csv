@@ -1,0 +1,2 @@
+model,condition,task,tier,n,passed,errors,pass_rate,wilson_lo,wilson_hi,k,pass_at_k,pass_hat_k,mean_score,parse_errors,truncated,cost_usd,mean_completion_tokens,mean_latency_s
+deepseek/deepseek-v4-pro-0813,norules,T10,frontier,1,0,0,0.0,0.0,0.7934506856227626,1,0.0,0.0,0.9231,0,0,0.06605148,33305.0,304.77
