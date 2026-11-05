@@ -1,0 +1,83 @@
+Apply current Mexican CFDI 4.0, Complemento de Pagos 2.0 and IVA rules.
+
+Task T11: global CFDIs for sales to the general public.
+
+The situations are in situaciones.txt; S1's tickets are in tickets_2026-10-14.csv. Apply current rules.
+
+For S1 to S4 give the global CFDI's InformacionGlobal fields, its Receptor fields, MetodoPago and, for S1,
+FormaPago; its concepts for S1 to S3 (one object per Concepto, with the Importe before IVA and the IVA of that
+concept); and send_by, the latest date the CFDI may be sent for stamping. For S2 also give bimonthly_allowed.
+
+For S5 and S6 list, in the order they must happen, every CFDI to issue and every cancellation to perform. Give each
+step a unique id ("5a", "5b", ...); to refer to a CFDI issued in an earlier step, use that step's id; Rfc is the
+receiver's RFC. Where the law allows more than one valid procedure, any valid one is accepted.
+
+For S7 give the Importe (before IVA) and IVA of the sale in the October and the November global CFDIs, MetodoPago of
+the October one, and whether a payment CFDI (Complemento de Pagos) must be issued.
+
+Answer format: you may reason first, then give your final answer as one JSON object inside a single ```json code block, with exactly the shape shown below. Amounts may be JSON numbers or strings; codes (RFC, postal codes, catalog keys) must be strings. Where the law allows more than one valid answer, any valid one is accepted.
+
+{"situations": [
+  {"id": "S1", "global": {"Periodicidad": "...", "Meses": "...", "Año": "...", "Rfc": "...", "Nombre": "...",
+     "DomicilioFiscalReceptor": "...", "RegimenFiscalReceptor": "...", "UsoCFDI": "...", "MetodoPago": "...",
+     "FormaPago": "...", "conceptos": [{"NoIdentificacion": "...", "ClaveProdServ": "...", "ClaveUnidad": "...",
+     "Cantidad": 1, "Descripcion": "...", "Importe": 0.00, "IVA": 0.00}, ...], "send_by": "YYYY-MM-DD"}},
+  {"id": "S2", "bimonthly_allowed": false, "global": {...same fields as S1, without FormaPago...}},
+  {"id": "S3", "global": {...}},
+  {"id": "S4", "global": {...same fields, without FormaPago and conceptos...}},
+  {"id": "S5", "steps": [
+    {"step": "5a", "action": "cancel", "UUID": "...", "Motivo": "two-digit key", "FolioSustitucion": "UUID, step id or null"},
+    {"step": "5b", "action": "issue", "TipoDeComprobante": "I or E", "Rfc": "...", "TipoRelacion": "two-digit key or null",
+      "Relacionados": ["UUIDs or step ids"]}, ...]},
+  {"id": "S6", "steps": [...]},
+  {"id": "S7", "global_october": {"MetodoPago": "...", "Importe": 0.00, "IVA": 0.00},
+   "global_november": {"Importe": 0.00, "IVA": 0.00}, "payment_cfdi_required": false}
+]}
+
+What is graded: in S1 to S4, every field shown (codes and dates exactly, Descripcion ignoring case and accents,
+amounts within 0.01; NoIdentificacion only in S1), the number of concepts, and bimonthly_allowed. In S5 and S6, the
+number of steps and their order; for a cancel step UUID, Motivo and FolioSustitucion; for an issue step
+TipoDeComprobante and Rfc, and TipoRelacion and Relacionados (as a set) where the procedure fixes them. In S7 every
+field shown. The task passes when every graded field is correct.
+
+Input files:
+
+===== situaciones.txt =====
+All sales below are taxed at IVA 16% and the amounts given include it. None of these customers asked for
+a nominative CFDI at the time of sale unless stated. Tickets are the issuers' comprobantes de operaciones con el
+público en general.
+
+S1. TIENDAS DEL RIO DE ATEMAJAC (RFC TRA140620MQ1, persona moral, RegimenFiscal 601, LugarExpedicion 44100). It issues a daily global CFDI for its counter sales of Wednesday 2026-10-14: the four tickets in
+tickets_2026-10-14.csv (forma_de_pago is the c_FormaPago key each ticket was paid with).
+
+S2. ALICIA MORENO GARCIA (RFC MOGA880214PL3, persona física, RegimenFiscal 626, LugarExpedicion 45500). Her sales to the public were 37120.00 in September 2026 and 41760.00 in October
+2026. She issued no global for September and asks to issue a single global CFDI covering September and October.
+Say whether that is allowed, and give the global CFDI for October as it must be issued.
+
+S3. ERNESTO RAMOS HERRERA (RFC RAHE750903CV8, persona física, RegimenFiscal 621, LugarExpedicion 47600), still taxed in the former Régimen de Incorporación Fiscal. His sales to the public were
+29000.00 in September 2026 and 31320.00 in October 2026, and he issues one global CFDI for both months.
+
+S4. The issuer of S1 issues a monthly global CFDI for its counter sales of December 2026 on 2027-01-01. (Concepts
+are not asked for.)
+
+S5. The issuer of S1 issued the global CFDI of S1 (UUID C920A148-4CE7-5912-AD8E-6981315E4CF5), including ticket A-1002. On
+2026-10-20 the customer of ticket A-1002 asks for a nominative CFDI: MARCOS QUINTERO MATA, RFC QUMA910508JU2,
+RegimenFiscal 612, DomicilioFiscal 44130.
+
+S6. SERVICIO VALLARTA EXPRESS (RFC SVE091112RT6, persona moral, RegimenFiscal 601, LugarExpedicion 48300), a petrol station that meets the conditions to keep issuing global CFDIs for its fuel sales in
+2026, issued the global CFDI for Monday 2026-10-12 (UUID 4EF15CC3-F47E-59F8-9F4D-5C69309F93FD), which includes ticket G-7781 for
+diesel sold and delivered that day. On 2026-10-13 the customer of that ticket asks for a nominative CFDI:
+FLETES LOS ENCINOS, RFC FLE150301KD7, RegimenFiscal 601, DomicilioFiscal 48290.
+
+S7. LUIS VEGA DURAN (RFC VEDL820611BK4, persona física, RegimenFiscal 612, LugarExpedicion 44600). He sold goods to a member of the public for 11600.00 payable in two parts,
+the only sale to the public he made in October and November 2026. The customer paid 5800.00 on 2026-10-10
+and 5800.00 on 2026-11-10. He issues monthly global CFDIs.
+===== end of situaciones.txt =====
+
+===== tickets_2026-10-14.csv =====
+ticket,total_con_iva,forma_de_pago
+A-1001,1392.00,01
+A-1002,1160.00,01
+A-1003,2320.00,04
+A-1004,696.00,01
+===== end of tickets_2026-10-14.csv =====

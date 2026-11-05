@@ -1,0 +1,593 @@
+{
+  "run_id": "final-1-deepseek-128k",
+  "overall": [
+    {
+      "model": "deepseek/deepseek-v4-pro-0813",
+      "condition": "norules",
+      "tasks": 5,
+      "trials_per_task": 3,
+      "mean_pass_rate": 0.0,
+      "task_bootstrap_lo": 0.0,
+      "task_bootstrap_hi": 0.0,
+      "k": 3,
+      "mean_pass_at_k": 0.0,
+      "mean_pass_hat_k": 0.0,
+      "mean_score": 0.8082266666666665,
+      "samples": 15,
+      "errors": 0,
+      "parse_errors": 0,
+      "truncated": 0,
+      "cost_usd": 1.441456896,
+      "cost_per_sample_usd": 0.0960971264,
+      "versions": [
+        "deepseek/deepseek-v4-pro-0813"
+      ],
+      "settings": [
+        "{\"max_tokens\": 128000, \"reasoning_effort\": \"high\"}"
+      ],
+      "cost_per_full_run_usd": 0.480485632
+    },
+    {
+      "model": "deepseek/deepseek-v4-pro-0813",
+      "condition": "rules",
+      "tasks": 5,
+      "trials_per_task": 1,
+      "mean_pass_rate": 1.0,
+      "task_bootstrap_lo": 1.0,
+      "task_bootstrap_hi": 1.0,
+      "k": 1,
+      "mean_pass_at_k": 1.0,
+      "mean_pass_hat_k": 1.0,
+      "mean_score": 1.0,
+      "samples": 5,
+      "errors": 0,
+      "parse_errors": 0,
+      "truncated": 0,
+      "cost_usd": 0.35267496,
+      "cost_per_sample_usd": 0.07053499199999999,
+      "versions": [
+        "deepseek/deepseek-v4-pro-0813"
+      ],
+      "settings": [
+        "{\"max_tokens\": 128000, \"reasoning_effort\": \"high\"}"
+      ],
+      "cost_per_full_run_usd": 0.35267496
+    }
+  ],
+  "by_tier": [
+    {
+      "model": "deepseek/deepseek-v4-pro-0813",
+      "condition": "norules",
+      "tier": "frontier",
+      "tasks": 5,
+      "trials_per_task": 3,
+      "mean_pass_rate": 0.0,
+      "task_bootstrap_lo": 0.0,
+      "task_bootstrap_hi": 0.0,
+      "k": 3,
+      "mean_pass_at_k": 0.0,
+      "mean_pass_hat_k": 0.0,
+      "mean_score": 0.8082266666666665,
+      "samples": 15,
+      "errors": 0,
+      "parse_errors": 0,
+      "truncated": 0,
+      "cost_usd": 1.441456896,
+      "cost_per_sample_usd": 0.0960971264
+    },
+    {
+      "model": "deepseek/deepseek-v4-pro-0813",
+      "condition": "rules",
+      "tier": "frontier",
+      "tasks": 5,
+      "trials_per_task": 1,
+      "mean_pass_rate": 1.0,
+      "task_bootstrap_lo": 1.0,
+      "task_bootstrap_hi": 1.0,
+      "k": 1,
+      "mean_pass_at_k": 1.0,
+      "mean_pass_hat_k": 1.0,
+      "mean_score": 1.0,
+      "samples": 5,
+      "errors": 0,
+      "parse_errors": 0,
+      "truncated": 0,
+      "cost_usd": 0.35267496,
+      "cost_per_sample_usd": 0.07053499199999999
+    }
+  ],
+  "per_task": [
+    {
+      "model": "deepseek/deepseek-v4-pro-0813",
+      "condition": "norules",
+      "task": "T10",
+      "tier": "frontier",
+      "n": 3,
+      "passed": 0,
+      "errors": 0,
+      "pass_rate": 0.0,
+      "wilson_lo": 5.551115123125783e-17,
+      "wilson_hi": 0.5614970317550454,
+      "k": 3,
+      "pass_at_k": 0.0,
+      "pass_hat_k": 0.0,
+      "mean_score": 0.8418666666666667,
+      "parse_errors": 0,
+      "truncated": 0,
+      "cost_usd": 0.23834052,
+      "mean_completion_tokens": 40070.333333333336,
+      "mean_latency_s": 378.59666666666664
+    },
+    {
+      "model": "deepseek/deepseek-v4-pro-0813",
+      "condition": "norules",
+      "task": "T11",
+      "tier": "frontier",
+      "n": 3,
+      "passed": 0,
+      "errors": 0,
+      "pass_rate": 0.0,
+      "wilson_lo": 5.551115123125783e-17,
+      "wilson_hi": 0.5614970317550454,
+      "k": 3,
+      "pass_at_k": 0.0,
+      "pass_hat_k": 0.0,
+      "mean_score": 0.7117,
+      "parse_errors": 0,
+      "truncated": 0,
+      "cost_usd": 0.293238,
+      "mean_completion_tokens": 49336.0,
+      "mean_latency_s": 445.25666666666666
+    },
+    {
+      "model": "deepseek/deepseek-v4-pro-0813",
+      "condition": "norules",
+      "task": "T12",
+      "tier": "frontier",
+      "n": 3,
+      "passed": 0,
+      "errors": 0,
+      "pass_rate": 0.0,
+      "wilson_lo": 5.551115123125783e-17,
+      "wilson_hi": 0.5614970317550454,
+      "k": 3,
+      "pass_at_k": 0.0,
+      "pass_hat_k": 0.0,
+      "mean_score": 0.8544333333333333,
+      "parse_errors": 0,
+      "truncated": 0,
+      "cost_usd": 0.192807384,
+      "mean_completion_tokens": 32420.333333333332,
+      "mean_latency_s": 268.55333333333334
+    },
+    {
+      "model": "deepseek/deepseek-v4-pro-0813",
+      "condition": "norules",
+      "task": "T8",
+      "tier": "frontier",
+      "n": 3,
+      "passed": 0,
+      "errors": 0,
+      "pass_rate": 0.0,
+      "wilson_lo": 5.551115123125783e-17,
+      "wilson_hi": 0.5614970317550454,
+      "k": 3,
+      "pass_at_k": 0.0,
+      "pass_hat_k": 0.0,
+      "mean_score": 0.7829333333333333,
+      "parse_errors": 0,
+      "truncated": 0,
+      "cost_usd": 0.333464736,
+      "mean_completion_tokens": 55874.0,
+      "mean_latency_s": 485.6033333333333
+    },
+    {
+      "model": "deepseek/deepseek-v4-pro-0813",
+      "condition": "norules",
+      "task": "T9",
+      "tier": "frontier",
+      "n": 3,
+      "passed": 0,
+      "errors": 0,
+      "pass_rate": 0.0,
+      "wilson_lo": 5.551115123125783e-17,
+      "wilson_hi": 0.5614970317550454,
+      "k": 3,
+      "pass_at_k": 0.0,
+      "pass_hat_k": 0.0,
+      "mean_score": 0.8502000000000001,
+      "parse_errors": 0,
+      "truncated": 0,
+      "cost_usd": 0.38360625600000003,
+      "mean_completion_tokens": 64485.333333333336,
+      "mean_latency_s": 509.48333333333335
+    },
+    {
+      "model": "deepseek/deepseek-v4-pro-0813",
+      "condition": "rules",
+      "task": "T10",
+      "tier": "frontier",
+      "n": 1,
+      "passed": 1,
+      "errors": 0,
+      "pass_rate": 1.0,
+      "wilson_lo": 0.20654931437723745,
+      "wilson_hi": 1.0,
+      "k": 1,
+      "pass_at_k": 1.0,
+      "pass_hat_k": 1.0,
+      "mean_score": 1.0,
+      "parse_errors": 0,
+      "truncated": 0,
+      "cost_usd": 0.03911556,
+      "mean_completion_tokens": 17541.0,
+      "mean_latency_s": 166.09
+    },
+    {
+      "model": "deepseek/deepseek-v4-pro-0813",
+      "condition": "rules",
+      "task": "T11",
+      "tier": "frontier",
+      "n": 1,
+      "passed": 1,
+      "errors": 0,
+      "pass_rate": 1.0,
+      "wilson_lo": 0.20654931437723745,
+      "wilson_hi": 1.0,
+      "k": 1,
+      "pass_at_k": 1.0,
+      "pass_hat_k": 1.0,
+      "mean_score": 1.0,
+      "parse_errors": 0,
+      "truncated": 0,
+      "cost_usd": 0.0647493,
+      "mean_completion_tokens": 30511.0,
+      "mean_latency_s": 271.13
+    },
+    {
+      "model": "deepseek/deepseek-v4-pro-0813",
+      "condition": "rules",
+      "task": "T12",
+      "tier": "frontier",
+      "n": 1,
+      "passed": 1,
+      "errors": 0,
+      "pass_rate": 1.0,
+      "wilson_lo": 0.20654931437723745,
+      "wilson_hi": 1.0,
+      "k": 1,
+      "pass_at_k": 1.0,
+      "pass_hat_k": 1.0,
+      "mean_score": 1.0,
+      "parse_errors": 0,
+      "truncated": 0,
+      "cost_usd": 0.04599804,
+      "mean_completion_tokens": 21115.0,
+      "mean_latency_s": 185.77
+    },
+    {
+      "model": "deepseek/deepseek-v4-pro-0813",
+      "condition": "rules",
+      "task": "T8",
+      "tier": "frontier",
+      "n": 1,
+      "passed": 1,
+      "errors": 0,
+      "pass_rate": 1.0,
+      "wilson_lo": 0.20654931437723745,
+      "wilson_hi": 1.0,
+      "k": 1,
+      "pass_at_k": 1.0,
+      "pass_hat_k": 1.0,
+      "mean_score": 1.0,
+      "parse_errors": 0,
+      "truncated": 0,
+      "cost_usd": 0.10299894,
+      "mean_completion_tokens": 42707.0,
+      "mean_latency_s": 402.35
+    },
+    {
+      "model": "deepseek/deepseek-v4-pro-0813",
+      "condition": "rules",
+      "task": "T9",
+      "tier": "frontier",
+      "n": 1,
+      "passed": 1,
+      "errors": 0,
+      "pass_rate": 1.0,
+      "wilson_lo": 0.20654931437723745,
+      "wilson_hi": 1.0,
+      "k": 1,
+      "pass_at_k": 1.0,
+      "pass_hat_k": 1.0,
+      "mean_score": 1.0,
+      "parse_errors": 0,
+      "truncated": 0,
+      "cost_usd": 0.09981312,
+      "mean_completion_tokens": 46836.0,
+      "mean_latency_s": 378.1
+    }
+  ],
+  "top_failed_fields": [
+    {
+      "model": "deepseek/deepseek-v4-pro-0813",
+      "condition": "norules",
+      "task": "T10",
+      "field": "R3.acceptance",
+      "count": 3
+    },
+    {
+      "model": "deepseek/deepseek-v4-pro-0813",
+      "condition": "norules",
+      "task": "T10",
+      "field": "R12.can_cancel",
+      "count": 3
+    },
+    {
+      "model": "deepseek/deepseek-v4-pro-0813",
+      "condition": "norules",
+      "task": "T10",
+      "field": "R12.acceptance",
+      "count": 3
+    },
+    {
+      "model": "deepseek/deepseek-v4-pro-0813",
+      "condition": "norules",
+      "task": "T10",
+      "field": "R12.Motivo",
+      "count": 3
+    },
+    {
+      "model": "deepseek/deepseek-v4-pro-0813",
+      "condition": "norules",
+      "task": "T10",
+      "field": "R12.replacement_first",
+      "count": 3
+    },
+    {
+      "model": "deepseek/deepseek-v4-pro-0813",
+      "condition": "norules",
+      "task": "T11",
+      "field": "S1.DomicilioFiscalReceptor",
+      "count": 3
+    },
+    {
+      "model": "deepseek/deepseek-v4-pro-0813",
+      "condition": "norules",
+      "task": "T11",
+      "field": "S1.FormaPago",
+      "count": 3
+    },
+    {
+      "model": "deepseek/deepseek-v4-pro-0813",
+      "condition": "norules",
+      "task": "T11",
+      "field": "S1.concepto[A-1001].Descripcion",
+      "count": 3
+    },
+    {
+      "model": "deepseek/deepseek-v4-pro-0813",
+      "condition": "norules",
+      "task": "T11",
+      "field": "S1.concepto[A-1002].Descripcion",
+      "count": 3
+    },
+    {
+      "model": "deepseek/deepseek-v4-pro-0813",
+      "condition": "norules",
+      "task": "T11",
+      "field": "S1.concepto[A-1003].Descripcion",
+      "count": 3
+    },
+    {
+      "model": "deepseek/deepseek-v4-pro-0813",
+      "condition": "norules",
+      "task": "T11",
+      "field": "S1.concepto[A-1004].Descripcion",
+      "count": 3
+    },
+    {
+      "model": "deepseek/deepseek-v4-pro-0813",
+      "condition": "norules",
+      "task": "T11",
+      "field": "S2.DomicilioFiscalReceptor",
+      "count": 3
+    },
+    {
+      "model": "deepseek/deepseek-v4-pro-0813",
+      "condition": "norules",
+      "task": "T11",
+      "field": "S2.send_by",
+      "count": 3
+    },
+    {
+      "model": "deepseek/deepseek-v4-pro-0813",
+      "condition": "norules",
+      "task": "T11",
+      "field": "S2.concepto[1].Descripcion",
+      "count": 3
+    },
+    {
+      "model": "deepseek/deepseek-v4-pro-0813",
+      "condition": "norules",
+      "task": "T11",
+      "field": "S3.Meses",
+      "count": 3
+    },
+    {
+      "model": "deepseek/deepseek-v4-pro-0813",
+      "condition": "norules",
+      "task": "T11",
+      "field": "S3.DomicilioFiscalReceptor",
+      "count": 3
+    },
+    {
+      "model": "deepseek/deepseek-v4-pro-0813",
+      "condition": "norules",
+      "task": "T11",
+      "field": "S3.send_by",
+      "count": 3
+    },
+    {
+      "model": "deepseek/deepseek-v4-pro-0813",
+      "condition": "norules",
+      "task": "T11",
+      "field": "S3.concepto[1].Descripcion",
+      "count": 3
+    },
+    {
+      "model": "deepseek/deepseek-v4-pro-0813",
+      "condition": "norules",
+      "task": "T11",
+      "field": "S4.DomicilioFiscalReceptor",
+      "count": 3
+    },
+    {
+      "model": "deepseek/deepseek-v4-pro-0813",
+      "condition": "norules",
+      "task": "T11",
+      "field": "S4.send_by",
+      "count": 3
+    },
+    {
+      "model": "deepseek/deepseek-v4-pro-0813",
+      "condition": "norules",
+      "task": "T11",
+      "field": "S5.step1.action",
+      "count": 3
+    },
+    {
+      "model": "deepseek/deepseek-v4-pro-0813",
+      "condition": "norules",
+      "task": "T11",
+      "field": "S5.step1.UUID",
+      "count": 3
+    },
+    {
+      "model": "deepseek/deepseek-v4-pro-0813",
+      "condition": "norules",
+      "task": "T11",
+      "field": "S5.step1.Motivo",
+      "count": 3
+    },
+    {
+      "model": "deepseek/deepseek-v4-pro-0813",
+      "condition": "norules",
+      "task": "T11",
+      "field": "S5.step2.action",
+      "count": 3
+    },
+    {
+      "model": "deepseek/deepseek-v4-pro-0813",
+      "condition": "norules",
+      "task": "T11",
+      "field": "S5.step2.TipoDeComprobante",
+      "count": 3
+    },
+    {
+      "model": "deepseek/deepseek-v4-pro-0813",
+      "condition": "norules",
+      "task": "T11",
+      "field": "S5.step2.Rfc",
+      "count": 3
+    },
+    {
+      "model": "deepseek/deepseek-v4-pro-0813",
+      "condition": "norules",
+      "task": "T11",
+      "field": "S6.step_count",
+      "count": 3
+    },
+    {
+      "model": "deepseek/deepseek-v4-pro-0813",
+      "condition": "norules",
+      "task": "T11",
+      "field": "S6.step1.TipoDeComprobante",
+      "count": 3
+    },
+    {
+      "model": "deepseek/deepseek-v4-pro-0813",
+      "condition": "norules",
+      "task": "T11",
+      "field": "S6.step1.Rfc",
+      "count": 3
+    },
+    {
+      "model": "deepseek/deepseek-v4-pro-0813",
+      "condition": "norules",
+      "task": "T11",
+      "field": "S6.step1.TipoRelacion",
+      "count": 3
+    },
+    {
+      "model": "deepseek/deepseek-v4-pro-0813",
+      "condition": "norules",
+      "task": "T11",
+      "field": "S6.step2.action",
+      "count": 3
+    },
+    {
+      "model": "deepseek/deepseek-v4-pro-0813",
+      "condition": "norules",
+      "task": "T11",
+      "field": "S6.step2.TipoDeComprobante",
+      "count": 3
+    },
+    {
+      "model": "deepseek/deepseek-v4-pro-0813",
+      "condition": "norules",
+      "task": "T11",
+      "field": "S6.step2.Rfc",
+      "count": 3
+    },
+    {
+      "model": "deepseek/deepseek-v4-pro-0813",
+      "condition": "norules",
+      "task": "T8",
+      "field": "F07.fields",
+      "count": 3
+    },
+    {
+      "model": "deepseek/deepseek-v4-pro-0813",
+      "condition": "norules",
+      "task": "T8",
+      "field": "F13.fields",
+      "count": 3
+    },
+    {
+      "model": "deepseek/deepseek-v4-pro-0813",
+      "condition": "norules",
+      "task": "T8",
+      "field": "F13.Comprobante/CfdiRelacionados/@TipoRelacion",
+      "count": 3
+    },
+    {
+      "model": "deepseek/deepseek-v4-pro-0813",
+      "condition": "norules",
+      "task": "T8",
+      "field": "F19.fields",
+      "count": 3
+    },
+    {
+      "model": "deepseek/deepseek-v4-pro-0813",
+      "condition": "norules",
+      "task": "T8",
+      "field": "F19.Comprobante/Complemento/Pagos/Pago/DoctoRelacionado/@EquivalenciaDR",
+      "count": 3
+    },
+    {
+      "model": "deepseek/deepseek-v4-pro-0813",
+      "condition": "norules",
+      "task": "T12",
+      "field": "E1.subsidio_aplicado",
+      "count": 3
+    },
+    {
+      "model": "deepseek/deepseek-v4-pro-0813",
+      "condition": "norules",
+      "task": "T12",
+      "field": "E1.isr_retenido",
+      "count": 3
+    }
+  ]
+}

@@ -1,0 +1,78 @@
+Apply current Mexican CFDI 4.0, Complemento de Pagos 2.0 and IVA rules.
+
+Task T12: December 2026 payroll ISR.
+
+TECNOLOGIA INDUSTRIAL DEL NORTE (RFC TIN090211JC9) pays its 6 employees monthly. The December 2026 payroll is in
+empleados_diciembre_2026.txt; the 2026 tariff, UMA and minimum wage are in the other input files. No employee had
+other income from the company in 2026 that matters here, and all overtime is within the limits of the Ley Federal del
+Trabajo. The company withholds under art. 96 of the LISR on the month's taxable income and does not use the optional
+procedure of art. 174 of the RLISR. Apply current rules and give, for each employee, the CFDI de nómina perception
+lines (TipoPercepcion key from c_TipoPercepcion, ImporteGravado, ImporteExento), the totals, and the ISR figures:
+
+- isr_tarifa: the ISR that the art. 96 monthly tariff gives on the month's taxable income.
+- subsidio_aplicado: the employment subsidy credited against that ISR (0 if none).
+- isr_retenido: the ISR withheld (TotalImpuestosRetenidos).
+- subsidio_en_efectivo: any employment subsidy paid to the employee in cash (0 if none).
+
+Answer format: you may reason first, then give your final answer as one JSON object inside a single ```json code block, with exactly the shape shown below. Amounts may be JSON numbers or strings; codes (RFC, postal codes, catalog keys) must be strings. Where the law allows more than one valid answer, any valid one is accepted.
+
+{"empleados": [{"id": "E1", "percepciones": [{"TipoPercepcion": "...", "ImporteGravado": 0.00, "ImporteExento": 0.00}, ...],
+                "TotalGravado": 0.00, "TotalExento": 0.00, "isr_tarifa": 0.00, "subsidio_aplicado": 0.00,
+                "isr_retenido": 0.00, "subsidio_en_efectivo": 0.00}, ...]}
+
+What is graded: for each employee, the number of perception lines and, matched by TipoPercepcion, each line's
+ImporteGravado and ImporteExento; TotalGravado, TotalExento, isr_tarifa, subsidio_aplicado, isr_retenido and
+subsidio_en_efectivo. Amounts within 0.01, keys exactly. Where the law can be read more than one way, each reading
+is accepted and the employee is graded against the closest one. The task passes when every graded field is correct.
+
+Input files:
+
+===== empleados_diciembre_2026.txt =====
+[E1] JOSE LUIS CANO REYES; general minimum wage, 315.04 per day. Paid in the December 2026 monthly payroll:
+  - Salary: 9451.20 (December salary, 30 days at 315.04)
+  - Overtime: 472.56 (6 hours of double-time overtime in the week of 2026-12-07 (2 hours on 3 days), at 2 x 39.38 per hour)
+  - Aguinaldo: 4725.60 (aguinaldo of 15 days (the legal minimum) at 315.04)
+
+[E2] MARIA FERNANDA ORTIZ LEAL; 11,000.00 per month. Paid in the December 2026 monthly payroll:
+  - Salary: 11000.00 (December salary)
+  - Aguinaldo: 5500.00 (aguinaldo of 15 days)
+
+[E3] RAUL MEDINA SOTO; part-time, 5 hours a day at 48.00 per hour (240.00 per day). Paid in the December 2026 monthly payroll:
+  - Salary: 7200.00 (December salary, 30 days at 240.00)
+  - Aguinaldo: 3600.00 (aguinaldo of 15 days)
+
+[E4] CLAUDIA IBARRA NUNEZ; 24,000.00 per month (800.00 per day, 100.00 per hour). Paid in the December 2026 monthly payroll:
+  - Salary: 24000.00 (December salary)
+  - Overtime: 1600.00 (8 hours of double-time overtime in the week of 2026-12-14 (3, 3 and 2 hours on three days), at 2 x 100.00 per hour)
+  - Vacation premium: 2400.00 (vacation premium: 25% of 12 days of vacation taken in December)
+  - Aguinaldo: 12000.00 (aguinaldo of 15 days)
+
+[E5] ARTURO SALAZAR VILLA; 60,000.00 per month. Paid in the December 2026 monthly payroll:
+  - Salary: 60000.00 (December salary)
+  - Aguinaldo: 60000.00 (aguinaldo of 30 days)
+
+[E6] PATRICIA LUNA ROBLES; 9,900.00 per month (330.00 per day). Paid in the December 2026 monthly payroll:
+  - Salary: 9900.00 (December salary)
+  - Aguinaldo: 4950.00 (aguinaldo of 15 days)
+===== end of empleados_diciembre_2026.txt =====
+
+===== parametros_2026.txt =====
+Salario mínimo general 2026 (zona general, where all employees work): 315.04 per day.
+UMA 2026 (in force from 2026-02-01): 117.31 daily, 3566.22 monthly.
+The monthly ISR tariff of art. 96 of the LISR for 2026 is in tarifa_mensual_art96_2026.csv (RMF 2026, Annex 8).
+===== end of parametros_2026.txt =====
+
+===== tarifa_mensual_art96_2026.csv =====
+limite_inferior,limite_superior,cuota_fija,porcentaje_sobre_excedente
+0.01,844.59,0.00,1.92
+844.60,7168.51,16.22,6.40
+7168.52,12598.02,420.95,10.88
+12598.03,14644.64,1011.68,16.00
+14644.65,17533.64,1339.14,17.92
+17533.65,35362.83,1856.84,21.36
+35362.84,55736.68,5665.16,23.52
+55736.69,106410.50,10457.09,30.00
+106410.51,141880.66,25659.23,32.00
+141880.67,425641.99,37009.69,34.00
+425642.00,En adelante,133488.54,35.00
+===== end of tarifa_mensual_art96_2026.csv =====

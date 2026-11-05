@@ -1,0 +1,73 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="590" height="386" viewBox="0 0 590 386" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="12" role="img" aria-label="Run final-1: trials passed per task">
+<style>.s{fill:#fcfcfb}.t{fill:#0b0b0b}.m{fill:#52514e}.g{stroke:#e4e3df}.b{fill:#2a78d6}.w{stroke:#52514e}@media (prefers-color-scheme: dark){.s{fill:#1a1a19}.t{fill:#f0efec}.m{fill:#c3c2b7}.g{stroke:#3a3a37}.b{fill:#3987e5}.w{stroke:#c3c2b7}}</style>
+<rect class="s" width="590" height="386"/>
+<text class="t" x="16" y="22" font-size="14" font-weight="600">Run final-1: trials passed per task</text>
+<text class="m" x="327.0" y="54" text-anchor="middle">T8</text>
+<text class="m" x="381.0" y="54" text-anchor="middle">T9</text>
+<text class="m" x="435.0" y="54" text-anchor="middle">T10</text>
+<text class="m" x="489.0" y="54" text-anchor="middle">T11</text>
+<text class="m" x="543.0" y="54" text-anchor="middle">T12</text>
+<text class="t" x="290" y="83.0" text-anchor="end">claude-opus-5-5 · norules</text>
+<g><title>claude-opus-5-5 · norules · T8: 2 of 3 passed (67%)</title><rect x="301" y="65" width="52" height="28" rx="2" fill="#256abf"/><text x="327.0" y="83.0" text-anchor="middle" fill="#ffffff">2/3</text></g>
+<g><title>claude-opus-5-5 · norules · T9: 1 of 3 passed (33%)</title><rect x="355" y="65" width="52" height="28" rx="2" fill="#6da7ec"/><text x="381.0" y="83.0" text-anchor="middle" fill="#0b0b0b">1/3</text></g>
+<g><title>claude-opus-5-5 · norules · T10: 2 of 3 passed (67%)</title><rect x="409" y="65" width="52" height="28" rx="2" fill="#256abf"/><text x="435.0" y="83.0" text-anchor="middle" fill="#ffffff">2/3</text></g>
+<g><title>claude-opus-5-5 · norules · T11: 0 of 3 passed (0%)</title><rect x="463" y="65" width="52" height="28" rx="2" fill="#cde2fb"/><text x="489.0" y="83.0" text-anchor="middle" fill="#0b0b0b">0/3</text></g>
+<g><title>claude-opus-5-5 · norules · T12: 3 of 3 passed (100%)</title><rect x="517" y="65" width="52" height="28" rx="2" fill="#0d366b"/><text x="543.0" y="83.0" text-anchor="middle" fill="#ffffff">3/3</text></g>
+<text class="t" x="290" y="113.0" text-anchor="end">claude-opus-5-5 · rules</text>
+<g><title>claude-opus-5-5 · rules · T8: 1 of 1 passed (100%)</title><rect x="301" y="95" width="52" height="28" rx="2" fill="#0d366b"/><text x="327.0" y="113.0" text-anchor="middle" fill="#ffffff">1/1</text></g>
+<g><title>claude-opus-5-5 · rules · T9: 1 of 1 passed (100%)</title><rect x="355" y="95" width="52" height="28" rx="2" fill="#0d366b"/><text x="381.0" y="113.0" text-anchor="middle" fill="#ffffff">1/1</text></g>
+<g><title>claude-opus-5-5 · rules · T10: 1 of 1 passed (100%)</title><rect x="409" y="95" width="52" height="28" rx="2" fill="#0d366b"/><text x="435.0" y="113.0" text-anchor="middle" fill="#ffffff">1/1</text></g>
+<g><title>claude-opus-5-5 · rules · T11: 1 of 1 passed (100%)</title><rect x="463" y="95" width="52" height="28" rx="2" fill="#0d366b"/><text x="489.0" y="113.0" text-anchor="middle" fill="#ffffff">1/1</text></g>
+<g><title>claude-opus-5-5 · rules · T12: 1 of 1 passed (100%)</title><rect x="517" y="95" width="52" height="28" rx="2" fill="#0d366b"/><text x="543.0" y="113.0" text-anchor="middle" fill="#ffffff">1/1</text></g>
+<text class="t" x="290" y="143.0" text-anchor="end">claude-sonnet-5-5 · norules</text>
+<g><title>claude-sonnet-5-5 · norules · T8: 0 of 3 passed (0%)</title><rect x="301" y="125" width="52" height="28" rx="2" fill="#cde2fb"/><text x="327.0" y="143.0" text-anchor="middle" fill="#0b0b0b">0/3</text></g>
+<g><title>claude-sonnet-5-5 · norules · T9: 1 of 3 passed (33%)</title><rect x="355" y="125" width="52" height="28" rx="2" fill="#6da7ec"/><text x="381.0" y="143.0" text-anchor="middle" fill="#0b0b0b">1/3</text></g>
+<g><title>claude-sonnet-5-5 · norules · T10: 0 of 3 passed (0%)</title><rect x="409" y="125" width="52" height="28" rx="2" fill="#cde2fb"/><text x="435.0" y="143.0" text-anchor="middle" fill="#0b0b0b">0/3</text></g>
+<g><title>claude-sonnet-5-5 · norules · T11: 0 of 3 passed (0%)</title><rect x="463" y="125" width="52" height="28" rx="2" fill="#cde2fb"/><text x="489.0" y="143.0" text-anchor="middle" fill="#0b0b0b">0/3</text></g>
+<g><title>claude-sonnet-5-5 · norules · T12: 0 of 3 passed (0%)</title><rect x="517" y="125" width="52" height="28" rx="2" fill="#cde2fb"/><text x="543.0" y="143.0" text-anchor="middle" fill="#0b0b0b">0/3</text></g>
+<text class="t" x="290" y="173.0" text-anchor="end">claude-sonnet-5-5 · rules</text>
+<g><title>claude-sonnet-5-5 · rules · T8: 1 of 1 passed (100%)</title><rect x="301" y="155" width="52" height="28" rx="2" fill="#0d366b"/><text x="327.0" y="173.0" text-anchor="middle" fill="#ffffff">1/1</text></g>
+<g><title>claude-sonnet-5-5 · rules · T9: 0 of 1 passed (0%)</title><rect x="355" y="155" width="52" height="28" rx="2" fill="#cde2fb"/><text x="381.0" y="173.0" text-anchor="middle" fill="#0b0b0b">0/1</text></g>
+<g><title>claude-sonnet-5-5 · rules · T10: 1 of 1 passed (100%)</title><rect x="409" y="155" width="52" height="28" rx="2" fill="#0d366b"/><text x="435.0" y="173.0" text-anchor="middle" fill="#ffffff">1/1</text></g>
+<g><title>claude-sonnet-5-5 · rules · T11: 1 of 1 passed (100%)</title><rect x="463" y="155" width="52" height="28" rx="2" fill="#0d366b"/><text x="489.0" y="173.0" text-anchor="middle" fill="#ffffff">1/1</text></g>
+<g><title>claude-sonnet-5-5 · rules · T12: 1 of 1 passed (100%)</title><rect x="517" y="155" width="52" height="28" rx="2" fill="#0d366b"/><text x="543.0" y="173.0" text-anchor="middle" fill="#ffffff">1/1</text></g>
+<text class="t" x="290" y="203.0" text-anchor="end">deepseek/deepseek-v4-pro-0813 · norules</text>
+<g><title>deepseek/deepseek-v4-pro-0813 · norules · T8: 0 of 3 passed (0%)</title><rect x="301" y="185" width="52" height="28" rx="2" fill="#cde2fb"/><text x="327.0" y="203.0" text-anchor="middle" fill="#0b0b0b">0/3</text></g>
+<g><title>deepseek/deepseek-v4-pro-0813 · norules · T9: 0 of 3 passed (0%)</title><rect x="355" y="185" width="52" height="28" rx="2" fill="#cde2fb"/><text x="381.0" y="203.0" text-anchor="middle" fill="#0b0b0b">0/3</text></g>
+<g><title>deepseek/deepseek-v4-pro-0813 · norules · T10: 0 of 3 passed (0%)</title><rect x="409" y="185" width="52" height="28" rx="2" fill="#cde2fb"/><text x="435.0" y="203.0" text-anchor="middle" fill="#0b0b0b">0/3</text></g>
+<g><title>deepseek/deepseek-v4-pro-0813 · norules · T11: 0 of 3 passed (0%)</title><rect x="463" y="185" width="52" height="28" rx="2" fill="#cde2fb"/><text x="489.0" y="203.0" text-anchor="middle" fill="#0b0b0b">0/3</text></g>
+<g><title>deepseek/deepseek-v4-pro-0813 · norules · T12: 0 of 3 passed (0%)</title><rect x="517" y="185" width="52" height="28" rx="2" fill="#cde2fb"/><text x="543.0" y="203.0" text-anchor="middle" fill="#0b0b0b">0/3</text></g>
+<text class="t" x="290" y="233.0" text-anchor="end">openai/gpt-6.1-sol · norules</text>
+<g><title>openai/gpt-6.1-sol · norules · T8: 0 of 3 passed (0%)</title><rect x="301" y="215" width="52" height="28" rx="2" fill="#cde2fb"/><text x="327.0" y="233.0" text-anchor="middle" fill="#0b0b0b">0/3</text></g>
+<g><title>openai/gpt-6.1-sol · norules · T9: 3 of 3 passed (100%)</title><rect x="355" y="215" width="52" height="28" rx="2" fill="#0d366b"/><text x="381.0" y="233.0" text-anchor="middle" fill="#ffffff">3/3</text></g>
+<g><title>openai/gpt-6.1-sol · norules · T10: 3 of 3 passed (100%)</title><rect x="409" y="215" width="52" height="28" rx="2" fill="#0d366b"/><text x="435.0" y="233.0" text-anchor="middle" fill="#ffffff">3/3</text></g>
+<g><title>openai/gpt-6.1-sol · norules · T11: 3 of 3 passed (100%)</title><rect x="463" y="215" width="52" height="28" rx="2" fill="#0d366b"/><text x="489.0" y="233.0" text-anchor="middle" fill="#ffffff">3/3</text></g>
+<g><title>openai/gpt-6.1-sol · norules · T12: 3 of 3 passed (100%)</title><rect x="517" y="215" width="52" height="28" rx="2" fill="#0d366b"/><text x="543.0" y="233.0" text-anchor="middle" fill="#ffffff">3/3</text></g>
+<text class="t" x="290" y="263.0" text-anchor="end">openai/gpt-6.1-sol · rules</text>
+<g><title>openai/gpt-6.1-sol · rules · T8: 1 of 1 passed (100%)</title><rect x="301" y="245" width="52" height="28" rx="2" fill="#0d366b"/><text x="327.0" y="263.0" text-anchor="middle" fill="#ffffff">1/1</text></g>
+<g><title>openai/gpt-6.1-sol · rules · T9: 1 of 1 passed (100%)</title><rect x="355" y="245" width="52" height="28" rx="2" fill="#0d366b"/><text x="381.0" y="263.0" text-anchor="middle" fill="#ffffff">1/1</text></g>
+<g><title>openai/gpt-6.1-sol · rules · T10: 1 of 1 passed (100%)</title><rect x="409" y="245" width="52" height="28" rx="2" fill="#0d366b"/><text x="435.0" y="263.0" text-anchor="middle" fill="#ffffff">1/1</text></g>
+<g><title>openai/gpt-6.1-sol · rules · T11: 1 of 1 passed (100%)</title><rect x="463" y="245" width="52" height="28" rx="2" fill="#0d366b"/><text x="489.0" y="263.0" text-anchor="middle" fill="#ffffff">1/1</text></g>
+<g><title>openai/gpt-6.1-sol · rules · T12: 1 of 1 passed (100%)</title><rect x="517" y="245" width="52" height="28" rx="2" fill="#0d366b"/><text x="543.0" y="263.0" text-anchor="middle" fill="#ffffff">1/1</text></g>
+<text class="t" x="290" y="293.0" text-anchor="end">x-ai/grok-4.7 · norules</text>
+<g><title>x-ai/grok-4.7 · norules · T8: 0 of 3 passed (0%)</title><rect x="301" y="275" width="52" height="28" rx="2" fill="#cde2fb"/><text x="327.0" y="293.0" text-anchor="middle" fill="#0b0b0b">0/3</text></g>
+<g><title>x-ai/grok-4.7 · norules · T9: 3 of 3 passed (100%)</title><rect x="355" y="275" width="52" height="28" rx="2" fill="#0d366b"/><text x="381.0" y="293.0" text-anchor="middle" fill="#ffffff">3/3</text></g>
+<g><title>x-ai/grok-4.7 · norules · T10: 0 of 3 passed (0%)</title><rect x="409" y="275" width="52" height="28" rx="2" fill="#cde2fb"/><text x="435.0" y="293.0" text-anchor="middle" fill="#0b0b0b">0/3</text></g>
+<g><title>x-ai/grok-4.7 · norules · T11: 0 of 3 passed (0%)</title><rect x="463" y="275" width="52" height="28" rx="2" fill="#cde2fb"/><text x="489.0" y="293.0" text-anchor="middle" fill="#0b0b0b">0/3</text></g>
+<g><title>x-ai/grok-4.7 · norules · T12: 0 of 3 passed (0%)</title><rect x="517" y="275" width="52" height="28" rx="2" fill="#cde2fb"/><text x="543.0" y="293.0" text-anchor="middle" fill="#0b0b0b">0/3</text></g>
+<text class="t" x="290" y="323.0" text-anchor="end">x-ai/grok-4.7 · rules</text>
+<g><title>x-ai/grok-4.7 · rules · T8: 1 of 1 passed (100%)</title><rect x="301" y="305" width="52" height="28" rx="2" fill="#0d366b"/><text x="327.0" y="323.0" text-anchor="middle" fill="#ffffff">1/1</text></g>
+<g><title>x-ai/grok-4.7 · rules · T9: 1 of 1 passed (100%)</title><rect x="355" y="305" width="52" height="28" rx="2" fill="#0d366b"/><text x="381.0" y="323.0" text-anchor="middle" fill="#ffffff">1/1</text></g>
+<g><title>x-ai/grok-4.7 · rules · T10: 1 of 1 passed (100%)</title><rect x="409" y="305" width="52" height="28" rx="2" fill="#0d366b"/><text x="435.0" y="323.0" text-anchor="middle" fill="#ffffff">1/1</text></g>
+<g><title>x-ai/grok-4.7 · rules · T11: 1 of 1 passed (100%)</title><rect x="463" y="305" width="52" height="28" rx="2" fill="#0d366b"/><text x="489.0" y="323.0" text-anchor="middle" fill="#ffffff">1/1</text></g>
+<g><title>x-ai/grok-4.7 · rules · T12: 1 of 1 passed (100%)</title><rect x="517" y="305" width="52" height="28" rx="2" fill="#0d366b"/><text x="543.0" y="323.0" text-anchor="middle" fill="#ffffff">1/1</text></g>
+<text class="m" x="300" y="362">0%</text>
+<rect x="324" y="352" width="20" height="12" rx="2" fill="#cde2fb"/>
+<rect x="346" y="352" width="20" height="12" rx="2" fill="#9ec5f4"/>
+<rect x="368" y="352" width="20" height="12" rx="2" fill="#6da7ec"/>
+<rect x="390" y="352" width="20" height="12" rx="2" fill="#3987e5"/>
+<rect x="412" y="352" width="20" height="12" rx="2" fill="#256abf"/>
+<rect x="434" y="352" width="20" height="12" rx="2" fill="#184f95"/>
+<rect x="456" y="352" width="20" height="12" rx="2" fill="#0d366b"/>
+<text class="m" x="482" y="362">100% of trials passed</text>
+</svg>
