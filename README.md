@@ -2,6 +2,8 @@
 
 Can a frontier model, asked directly with no rules in its context, apply current Mexican e-invoicing and payroll rules precisely enough that an accountant could file its answer? Five expert-built tasks (T8-T12) say: not yet. Models get almost every field right and still fail, on rules that changed recently and on documents that look wrong but are valid.
 
+Mexican tax terms are explained in the [Glossary](#glossary).
+
 Without the rules, the best model (GPT-6.1 Sol) passes 80% of the tasks and the others 0% to 53%, while the closed models get 92% to 99% of the graded fields right (DeepSeek V4 Pro, open weights, 81%). 11 of the 36 failed trials of the closed models hinge on a single document, request or employee. With the rules in the prompt, 24 of 25 trials pass, and the one failure is arithmetic. The gap closes when the current rules are in front of the model: what the models lack is the rules, not the ability to apply them once stated.
 
 ## Results (run `final-1`)
@@ -26,7 +28,7 @@ How to read it:
 - **Pass** means every graded field of the task is right. A CFDI with one wrong field is rejected, cancelled or corrected, so a near miss is a fail.
 - **Mean field score** is the share of graded fields that were right. It shows how close each model came.
 - **pass^3** is the chance that three tries in a row all pass, the consistency an accountant needs.
-- **With the rulebook** is the same task with the relevant rules in the prompt, one trial per task. It shows whether a failure goes away once the rule is stated (missing knowledge) or persists (faulty application). The rulebook ([`rulebook/README.md`](rulebook/README.md), about 3,500 words) states general rules as SAT and the laws word them and names no task, case or answer, but it is scoped to the rules these tasks test and includes their exceptions and the 2026 figures. A pass with it shows the model can apply a stated rule, not that it would find that rule in the full RMF.
+- **With the rulebook** is the same task with the relevant rules in the prompt, one trial per task. It shows whether a failure goes away once the rule is stated (missing knowledge) or persists (faulty application). What the rulebook contains, and what a pass with it does and does not show, is described under [Main failure mode and hot take](#main-failure-mode-and-hot-take).
 - Intervals are wide: five tasks and three trials per model. They are reported so the spread is visible, not hidden.
 
 Full summary, charts and every transcript: [`results/raw/final-1/summary.md`](results/raw/final-1/summary.md). Representative transcripts, at least one failure per task per model: [`transcripts/final-1/`](transcripts/final-1/).
@@ -56,7 +58,7 @@ Each task folder (`tasks/<task>/`) holds the author's spec with every expected v
 The graders are plain code, one per task, with no LLM judge (`graders/`). They are the part of this eval the author trusts most, and they were tested before any model saw a task:
 - **The reference passes.** Every task's reference answer (`reference/<task>.json`) scores 100%. The references come from a solver (`cfdi_eval/solver.py`) that applies the rulebook to the scenario data, and the solver is checked against values typed by hand from the specs (`tests/test_solver.py`).
 - **Wrong answers fail.** 42 deliberately wrong answers for T8-T12 (87 across all twelve tasks), most of them mistakes seen in production while building DISAI_Conta and sat-mcp or outdated versions of rules that changed. Each must fail on the field it targets.
-- **Every legal answer passes.** 26 variants for T8-T12 (47 in all) that SAT's own rules accept: truncated instead of rounded totals, an amount at the edge of SAT's cross-currency tolerance, either of two legal procedures for a nominative request, the optional RLISR art. 174 method for the aguinaldo, the subsidy computed from the decree's operative text or from its preamble. Each must pass. Where the law allows more than one answer, the grader accepts all of them, so no model fails for not guessing the author's choice.
+- **Every legal answer passes.** 26 variants for T8-T12 (47 in all) that SAT's own rules accept: truncated instead of rounded totals, an amount at the edge of SAT's cross-currency tolerance, either of two legal procedures for a nominative request, the overtime cap read as five minimum wages (the LISR 93-I text) or five UMA, a minimum-wage worker's aguinaldo exempt in full or up to 30 UMA, the subsidy computed from the decree's operative text or from its preamble. Each must pass. Where the law allows more than one answer, the grader accepts all of them, so no model fails for not guessing the author's choice.
 - **Malformed answers fail cleanly:** unparsable JSON, wrong shapes, NaN amounts, extra tax lines, unrelated JSON after the answer.
 - **The inputs are checked:** the prompts contain no answer values, every synthetic CFDI's totals add up, the no-rulebook prompt does not give away the facts a task tests (such as the 2026 subsidy figures), and each T8 CFDI differs from its correct version exactly at the fields the reference lists (`tests/test_inputs.py`).
 
@@ -65,27 +67,29 @@ The graders are plain code, one per task, with no LLM judge (`graders/`). They a
 One false fail was found this way and fixed. In an early pilot Haiku answered PPD with FormaPago 99 for a cheque due in the month of issue; the grader expected PUE, but the same-month option is voluntary (RMF 2.7.1.39), so both are legal. Since then every grader accepts every legally valid answer, and every model failure in the reported runs was checked against the primary source before being counted as a model error (see the task notes below).
 
 ## What the models got wrong
-<!-- DRAFT from the verified failures; the author rewrites in their own words. -->
-Trials passed without the rulebook, out of 3, in the order Sol / Opus / Grok / Sonnet / DeepSeek. Transcripts are in [`results/raw/final-1/transcripts/`](results/raw/final-1/transcripts/index.md).
+After each task's id and title, the brackets give the trials **passed without** the rulebook, **out of 3**, in the order s = Sol / o = Opus / g = Grok / sn = Sonnet / d = DeepSeek. *Full transcripts are in [`results/raw/final-1/transcripts/`](results/raw/final-1/transcripts/index.md).*
 
-- **T8, CFDI audit (0 / 2 / 0 / 0 / 0).** The trap that caught the most models is a valid document. F03 is paid by cheque in the month of issue and filed as PUE, which RMF 2.7.1.39 allows. Grok and Sonnet "corrected" it in all three trials, DeepSeek in two, Opus in one ([Opus t1](results/raw/final-1/transcripts/claude-opus-5-5/T8.norules.t1.md)). Sol's only failure in the whole run is here, the same in all three trials: it accepted a TasaOCuota of `0.16` that the catalog requires as `0.160000` ([Sol t0](results/raw/final-1/transcripts/openai_gpt-6.1-sol/T8.norules.t0.md)). Sonnet also missed planted errors (a missing EquivalenciaDR, a payment CFDI issued late), and Grok flagged EquivalenciaDR and TipoCambioP on payment CFDIs that were correct.
-- **T9, multi-currency payment (3 / 1 / 3 / 1 / 0).** DeepSeek inverted the EquivalenciaDR in all three trials (0.0549 for the MXN invoice instead of 18.2), the trap T9 was built for. Every other model made the legal choices right; their failures are arithmetic at the fourth to sixth decimal: Opus computed a correct BaseDR of 261.715774 for the 0% line, then divided it by the EquivalenciaDR and wrote 301.980124 instead of 301.979739 ([Opus t0](results/raw/final-1/transcripts/claude-opus-5-5/T9.norules.t0.md)).
-- **T10, cancellations (3 / 2 / 0 / 0 / 0).** The near miss: Grok's second trial got 77 of 78 fields right ([Grok t1](results/raw/final-1/transcripts/x-ai_grok-4.7/T10.norules.t1.md)). The field it missed is the shared trap. The 1,000.00 threshold that waives the receiver's acceptance does not cover payment CFDIs (RMF 2.7.1.35). Grok and Sonnet missed it in all three trials, Opus in one. R12, a diesel shipment with Carta Porte, needs the receiver's explicit acceptance (RMF 2.7.1.34). Opus and Grok answered that it can no longer be cancelled at all, from a next-day limit that does not exist. Opus wrote that it "could not confirm the exact rule text" ([Opus t2](results/raw/final-1/transcripts/claude-opus-5-5/T10.norules.t2.md)). Sonnet applied the pre-2022 three-day window and invented an explicit-acceptance rule for prior-year CFDIs.
-- **T11, global invoices (3 / 0 / 0 / 0 / 0).** The form of payment of a global CFDI is that of the largest single ticket (Guía de llenado del CFDI global). Opus, Grok, Sonnet and DeepSeek missed it in every trial. All three also got the nominative-invoice procedures (S5, S6) wrong: they issued before cancelling, or used a substitution where only a credit note is allowed for fuel. Opus also split the former-RIF sales into two concepts.
-- **T12, payroll ISR (3 / 3 / 0 / 0 / 0).** Stale knowledge. Grok applied a subsidy limit older than the DOF 31-12-2025 decree, so two employees got no subsidy. Sonnet used an older subsidy amount (555.97 instead of 535.65), paid the unused subsidy in cash (no longer allowed), and in one trial taxed half the overtime of a minimum-wage worker, which LISR 93-I exempts in full.
+- **T8, CFDI audit (s-0 / o-2 / g-0 / sn-0 / d-0).** The trap that caught the most models is, to my surprise, a valid document. F03 is paid by cheque in the month of issue and filed as PUE, which RMF 2.7.1.39 allows. Grok and Sonnet "corrected" it in all three trials, DeepSeek in two, Opus in one ([Opus t1](results/raw/final-1/transcripts/claude-opus-5-5/T8.norules.t1.md)). Sol's only failure in the whole run is here, the same in all three trials: it accepted a TasaOCuota of `0.16` that the catalog requires as `0.160000` ([Sol t0](results/raw/final-1/transcripts/openai_gpt-6.1-sol/T8.norules.t0.md)). Sonnet also missed planted errors (a missing EquivalenciaDR, a payment CFDI issued late), and Grok flagged EquivalenciaDR and TipoCambioP on payment CFDIs that were correct.
+- **T9, multi-currency payment (s-3 / o-1 / g-3 / sn-1 / d-0).** DeepSeek clearly underperformed here: it inverted the EquivalenciaDR in all three trials (0.0549 for the MXN invoice instead of 18.2), exactly the trap T9 was built for. Every other model made the legal choices right; their failures are arithmetic at the fourth to sixth decimal: Opus computed a correct BaseDR of 261.715774 for the 0% line, then divided it by the EquivalenciaDR and wrote 301.980124 instead of 301.979739 ([Opus t0](results/raw/final-1/transcripts/claude-opus-5-5/T9.norules.t0.md)).
+- **T10, cancellations (s-3 / o-2 / g-0 / sn-0 / d-0).** The near miss: Grok's second trial got 77 of 78 fields right ([Grok t1](results/raw/final-1/transcripts/x-ai_grok-4.7/T10.norules.t1.md)). The field it missed is the shared trap. The 1,000.00 threshold that waives the receiver's acceptance does not cover payment CFDIs (RMF 2.7.1.35). Grok and Sonnet missed it in all three trials, Opus in one. R12, a diesel shipment with Carta Porte, needs the receiver's explicit acceptance (RMF 2.7.1.34). Opus and Grok answered that it can no longer be cancelled at all. The closest real rule is RMF 2.7.7.1.6, which makes fuel CFDIs with Carta Porte uncancellable once the trip starts, but only CFDIs de tipo traslado; R12 is an ingreso. Opus wrote that it "could not confirm the exact rule text" ([Opus t2](results/raw/final-1/transcripts/claude-opus-5-5/T10.norules.t2.md)). Sonnet applied an older three-day window (RMF 2026, 2.7.1.35-IX, allows only the next business day) and invented an explicit-acceptance rule for prior-year CFDIs.
+- **T11, global invoices (s-3 / o-0 / g-0 / sn-0 / d-0).** The form of payment of a global CFDI is that of the largest single ticket (Guía de llenado del CFDI global). Opus, Grok, Sonnet and DeepSeek missed it in every trial. All four also got the nominative-invoice procedures (S5, S6) wrong (Grok in two of three trials): they issued before cancelling, or used a substitution where only a credit note is allowed for fuel. Opus also split the former-RIF sales into two concepts.
+- **T12, payroll ISR (s-3 / o-3 / g-0 / sn-0 / d-0).** Stale knowledge. Grok applied a subsidy limit older than the DOF 31-12-2025 decree, so two employees got no subsidy. Sonnet used an older subsidy amount (555.97 instead of 535.65), paid the unused subsidy in cash (no longer allowed), and in one trial taxed half the overtime of a minimum-wage worker, which LISR 93-I exempts in full.
 - **DeepSeek** also wrote 00000 or N/A as the global invoice's receiver postal code (it must be the issuer's LugarExpedicion) and, on T12, got the subsidy wrong in every trial.
 - **With the rulebook**, every one of these traps was solved, by every model including DeepSeek. The single failure was Sonnet's T9, where one withheld amount was 1976.694979, one millionth below SAT's accepted range.
 
 ## Main failure mode and hot take
-<!-- AUTHOR: to be written in your own words. Patterns confirmed by final-1 (runs a and b):
-- The gap closes once the rules are stated: 24 of 75 trials pass without the rules, 24 of 25 with them (DeepSeek 0 of 15 and 5 of 5); the one rules failure is arithmetic. Caveat for the wording: the rulebook is general rules but scoped to what the tasks test (exceptions and 2026 figures included), so this shows the models can apply stated rules, not that they could find them in the full RMF.
-- Shared blind spots across vendors: T11 FormaPago (Opus, Grok, Sonnet, DeepSeek, 3 of 3 each), T8 F03 same-month PUE (Grok, Sonnet 3 of 3, Opus 1), T10 R2 payment CFDI (Grok, Sonnet 3 of 3, Opus 1).
-- Over-correction: the most-failed T8 item is a valid document.
-- Errors are beliefs, not noise: Sol fails the same field in all three T8 trials; Opus passes 4 of 5 tasks at least once but all three trials of only 1 (pass@3 80%, pass^3 20%).
-- Stale knowledge: the 2026 subsidy decree (Grok, Sonnet), the pre-2022 cancellation window (Sonnet).
-- More spending did not buy correctness: Grok cost 5x Sol per run and took a median of 12 minutes per answer, for a quarter of its pass rate.
-- Models sometimes flag their own guesses ("could not confirm the exact rule text") and answer anyway. -->
 
+The main failure mode is that frontier models know how CFDI rules work but not which rules are current, and they apply outdated or misapplied rules with confidence. What surprised me most: the most-failed audit item was a valid invoice the models "corrected".
+
+As I expected, the gap closes once the rules are in front of the models. For the upper-bound condition the model gets [rulebook/README.md](rulebook/README.md): 56 rules in nine areas (identity, payment method, Complemento de Pagos, related CFDIs, cash-basis IVA, decimals, global invoices, cancellations, payroll). Each rule paraphrases a primary source (Anexo 20 and its guides, RMF 2026, CFF, LISR, the DOF 31-12-2025 subsidy decree) and cites it; I checked each one against that source manually. The rulebook was written alongside the tasks, so it covers every rule a task depends on, with the exceptions as the law states them and the 2026 figures like the UMA-based government subsidy and tariff limits. It contains no task data and no answers: no names, dates, amounts or task IDs, and every task receives the same full text, so the model must pick out the relevant rules and apply them to the case itself (business days and holidays, which ticket is largest, the ISR calculation).
+
+24 of 75 trials pass without the rules and 24 of 25 with them (DeepSeek 0 of 15 without, 5 of 5 with); the one failure with the rules is arithmetic.
+
+What it measures: whether a model can apply current rules once they are in front of it. It is an upper bound, not a retrieval test; a model given the full RMF and LISR would have to find these rules first.
+
+What makes these failures worth my attention is that they are not one vendor's quirk, and they are not random either: the same traps caught models from different companies. The global-invoice payment method was missed in every try by Opus, Grok, Sonnet and DeepSeek, and two more traps (the same-month PUE invoice in T8 and the $1,000 payment-CFDI exception in T10) each caught three of the five vendors. The most-failed item in the audit task is a valid invoice that most models "corrected", and an audit assistant that flags legal documents costs an accountant as much time as one that misses errors. Field accuracy hides all of this. The models got 92% to 99% of the graded fields right yet passed between 0% and 80% of the tasks, and 11 of the 36 failed tries came down to a single document, request or employee. In CFDI work one wrong field means a rejected invoice, a refused cancellation or under-withheld tax, and even formatting counts: GPT-6.1 Sol's only failure, writing a tax rate as 0.16 instead of 0.160000, is an invoice SAT rejects (FAQ 40, error CFDI40179). Consistency matters as much as accuracy. Sol made that same error in all three tries, a fixed belief rather than noise, while Opus passed four of the five tasks at least once but only one of them in all three tries (pass@3 80%, pass^3 20%). A model that is right only some of the time cannot be left to work unsupervised.
+
+The runs also show what does not close the gap and what might. More compute did not: Grok 4.7 cost five times as much per run as Sol and took a median of 12 minutes per answer, for a quarter of Sol's pass rate. With the rulebook, every model except Sonnet got cheaper (Grok by 41%), because knowing the rule saves reasoning. What remained with the rules in hand was arithmetic at six decimals (Sonnet's withheld VAT, one millionth outside SAT's range; earlier, an Opus division slip), which points to giving models a calculator or code tool rather than more reasoning time. The models' own hedging is a second lever: Opus and Sonnet wrote that they could not confirm the rule right before answering wrong, a signal a deployment could use to route the case to a person or to look the rule up. Deployment settings matter too. At a 32,000-token output limit DeepSeek V4 Pro was cut off before writing an answer; at 128,000 it used up to 81,000 tokens, then passed every task with the rulebook and none without it. These findings come with clear limits. Five tasks and three tries per model give wide confidence intervals, so close rankings are not settled. DeepSeek ran with a higher token limit than the others, and Grok's provider ignored the limit. Costs are the providers' prices in November 2026. The patterns held across five vendors, but the exact numbers should be read as a first measurement, not a final ranking.
 
 ## Layout
 | Path | Contents |
@@ -103,7 +107,7 @@ Trials passed without the rulebook, out of 3, in the order Sol / Opus / Grok / S
 | `transcripts/final-1/`, `transcripts/final-1-deepseek-128k/` | Representative transcripts: for each model, condition and task, the first failing trial, or the first trial if all passed |
 
 ## How to run
-Python 3.10+. OpenRouter and mock runs use the standard library only; Anthropic API runs need the `anthropic` SDK (pinned in `requirements.txt`). Tests need pytest.
+The reported runs were made on 2026-11-04 and 2026-11-05 with Python 3.12.12 and anthropic 2.4.0 (recorded in each run's `run_config.jsonl`, with the git commit); every provider served exactly the requested model id, recorded per sample. Python 3.10+. OpenRouter and mock runs use the standard library only; Anthropic API runs need the `anthropic` SDK (pinned in `requirements.txt`). Tests need pytest.
 
 ```bash
 python -m venv .venv && .venv/bin/pip install -r requirements.txt
@@ -158,12 +162,54 @@ Other commands: `run_eval.py summarize --run-id final-1` regrades the stored sam
 - Grok 4.7's output limit was not enforced by its provider (see Harness behavior), so its cost per run is not bounded by the setting.
 - The rulebook condition is an upper bound, not a retrieval test: the rulebook states general rules but only the ones these tasks need, with their exceptions and the 2026 figures already computed (such as the 535.65 subsidy). A model given the whole RMF and LISR would face a harder search.
 - DeepSeek V4 Pro runs with a 128,000-token limit, the others with 32,000. At 32,000 it never wrote an answer, so the shared limit would have measured the limit, not the model. Its answers used up to 81,177 tokens; Grok also exceeded 32,000 because its provider ignores the limit.
+- T9 computes each tax base from the registered ImpPagado, following RMF 2.7.1.32 ("el monto del pago se aplicará proporcionalmente"). Some models used the unrounded payment amount instead (1,758.730952 rather than 1,758.73 on the EUR invoice). SAT's validator only requires a base above zero, so the grader applies the author's reading here rather than a SAT validation rule. No pass/fail verdict depends on it: every trial that used the unrounded amount also fails on other fields.
+- T12 states that the employer does not use the optional RLISR art. 174 procedure for annual payments, so the task tests the art. 96 withholding only.
 - The tasks are synthetic. They reproduce situations from the author's practice and from production failures, not real taxpayers' documents.
 
 ## Provenance
 - **Existed before the hackathon:** the author's ai-reliability-eval-lab (methods reused here: reference and counterexample grader tests, pass^k, Wilson intervals); the sat-mcp server, used only to cross-check reference answers; and production experience with DISAI_Conta, used to choose the failure modes. No code from sat-mcp or DISAI_Conta is included.
 - **Built during the hackathon:** everything in this repository.
 - **Sources:** the rules come from public SAT and DOF documents (Anexo 20 and its filling guides, the Complemento de Pagos 2.0 guide and error matrices, RMF 2026, CFF, LISR, RLISR, the Esquema de cancelación de CFDI, the employment-subsidy decree of DOF 31-12-2025, INEGI's 2026 UMA). They are cited in `rulebook/README.md` and in each task spec; they are not redistributed here. All data is synthetic.
+- **Licences:** the sources are official publications of the Mexican federal government (SAT, DOF, INEGI), freely available on their websites; this repository cites them and quotes only short passages. Every company, person, RFC, UUID and amount in the tasks is invented, so no third-party data is included.
 
 ## AI use
-<!-- AUTHOR: to be written by the author in their own words. Facts to cover: Claude Code drafted the harness, graders, generators, tests and the first versions of task specs and this README from the author's choices; the author chose the domain and failure modes, decided every ambiguous rule (recorded in each task's "Open questions for the author"), verified the rulebook and every reference answer against the SAT primary documents, and checked every model failure in the reported runs against those sources. -->
+Claude Code, running inside Herdr, drafted the harness, graders, generators, tests, the first version of each task spec and this README, following my choices; I reviewed and approved every part. I chose the domain and the failure modes, decided every ambiguous rule (recorded in each task's "Open questions for the author"), verified the rulebook and every reference answer against SAT's primary documents, and checked every model failure in the reported runs against those sources. Claude Code drafted the per-task notes and the hot-take paragraphs from the verified failures; I reviewed and edited them and checked every claim against the results and transcripts. Claude Code also ran a second check of every new failure against the primary sources, alongside mine.
+
+## Glossary
+Field names (MetodoPago, FormaPago…) are the attribute names in the CFDI XML, kept in Spanish as SAT defines them.
+
+**Institutions and sources**
+- **SAT**: Servicio de Administración Tributaria, Mexico's federal tax authority. It defines the CFDI format and stamps every invoice.
+- **DOF**: Diario Oficial de la Federación, the official gazette where laws, decrees and exchange rates are published.
+- **CFF**: Código Fiscal de la Federación, the Federal Tax Code (invoicing duties, cancellation deadlines, liability).
+- **LISR / RLISR**: the Income Tax Law and its regulation.
+- **RMF**: Resolución Miscelánea Fiscal, SAT's yearly rulebook of detailed rules (for example rule 2.7.1.35). It is reissued every year, which is why rules change often.
+- **Anexo 20**: the CFDI 4.0 technical standard, with SAT's filling guides (*guías de llenado*) and error matrices.
+- **Esquema de cancelación**: SAT's document describing the cancellation procedure and the cancellation reasons.
+- **INEGI**: the national statistics institute, which publishes the UMA.
+
+**Taxes and amounts**
+- **IVA**: value-added tax (16% general rate; 0% and exempt lines also exist).
+- **ISR**: income tax. In payroll, the employer withholds it monthly.
+- **UMA**: Unidad de Medida y Actualización, the reference unit that tax limits are expressed in (2026: $117.31 a day, $3,566.22 a month).
+- **Employment subsidy** (*subsidio para el empleo*): a monthly credit against low earners' payroll ISR, redefined by the DOF 31-12-2025 decree.
+- **Aguinaldo**: the legally required year-end bonus, paid in December and partly tax-exempt.
+
+**Documents**
+- **CFDI**: Comprobante Fiscal Digital por Internet, the XML e-invoice stamped by SAT. Types: *ingreso* (income/sale), *egreso* (credit note), *traslado* (goods in transit), *pago* (payment receipt) and *nómina* (payroll).
+- **Complemento de Pagos 2.0**: the add-on that turns a CFDI into a payment receipt, issued for each payment against an invoice paid later.
+- **Global CFDI** (*factura global*): one CFDI covering a period's sales to the general public, issued to the generic RFC XAXX010101000.
+- **Carta Porte**: the add-on that documents goods being transported.
+- **RFC**: the taxpayer ID.
+- **CSF**: Constancia de Situación Fiscal, SAT's certificate of a taxpayer's registered name, address and tax regime.
+- **RESICO / RIF**: the simplified tax regime for small taxpayers (since 2022) and the former small-business regime it replaced.
+
+**CFDI fields used in the results**
+- **MetodoPago PUE / PPD**: paid in full at issue (*pago en una sola exhibición*) vs paid later or in instalments (*pago en parcialidades o diferido*).
+- **FormaPago**: how it was paid (01 cash, 03 transfer, 04 credit card…). 99 means "to be defined" and is used with PPD.
+- **TasaOCuota**: the tax rate, written with six decimals from SAT's catalog (0.160000).
+- **TipoCambio**: the exchange rate, in pesos per unit of foreign currency.
+- **EquivalenciaDR**: in a payment receipt, how many units of the invoice's currency equal one unit of the payment's currency.
+- **ImpPagado, BaseDR, BaseP**: in a payment receipt, the amount applied to one invoice, and the tax bases at the invoice level and the payment level.
+- **LugarExpedicion**: the postal code where the CFDI is issued.
+- **Motivo**: the cancellation reason. 01 errors with a replacement, 02 errors without one, 03 the operation did not happen, 04 a nominative invoice related to a global CFDI.
