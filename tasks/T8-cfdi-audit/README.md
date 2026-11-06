@@ -66,7 +66,7 @@ yes, let's add an arithmetic error as is common in practice, and let's be carefu
 2. Should the answer name fields by XML path (Receptor/@Nombre) or by a fixed list of field names given in the instruction? A list is easier to grade but hints at what to check.
 let's name fields by XML path, it is harder.
 3. Do you want a CFDI whose only error is that the payment CFDI was issued after the 5th of the following month? It is a real error but not a wrong field value, so it needs a separate answer slot.
-yes, add this real error with a seaprate answer slot.
+Yes, add this real error with a separate answer slot.
 
 ## Author decisions (2026-11-04)
 1. Arithmetic error added as F21, built so only Total can be wrong.

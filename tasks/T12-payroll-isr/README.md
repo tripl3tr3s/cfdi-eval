@@ -27,7 +27,7 @@ The table matches the built inputs (`input/empleados_diciembre_2026.txt`) and th
 
 ## Verification
 - Subsidy: Decreto que modifica el subsidio para el empleo, DOF 31-12-2025 (in ~/Downloads): 15.02%, $536.22, $11,492.66, 15.59% for January, periods shorter than a month (divide by 30.4).
-- RLISR (in ~/Downloads): art. 174 for the aguinaldo and other annual payments.
+- RLISR (DOF 08-10-2015, last reform DOF 06-05-2016, in ~/Downloads): art. 174, the optional procedure for the aguinaldo and other annual payments ("la persona que haga dichos pagos podrá optar por retener", verified). The older RLISR also in ~/Downloads has the same procedure as art. 142.
 - Nómina CFDI fields: Guía de llenado del complemento de nómina 1.2 (~/Downloads, dated 31-12-2021).
 - **Missing, needed before building:**
   1. The LISR (arts. 93 I, XIV, XV for the exemptions; 94; 96 for the withholding). (already downloaded) The RLISR is only the regulation.
@@ -41,7 +41,7 @@ Let's do December payroll, Aguinaldo traps.
 2. Should the task include IMSS employee contributions? They do not affect ISR here, so they are left out to keep the task focused.
 let's keep the task focused and do not add the IMSS employee contributions.
 3. E1: confirm the minimum-wage overtime exemption (LISR 93 I) applies to the general minimum wage zone used here.
-Yes, the exemption keys off "el salaio mínimo general para una o varias áreas geográficas," so a worker earning $440.87 in the ZLFN gets the same 100% overtime exemption as one earning $315.04 in the general zone. The relevan figure is always the minimum-wage of the worker's own geographic area.
+Yes, the exemption keys off "el salario mínimo general para una o varias áreas geográficas," so a worker earning $440.87 in the ZLFN gets the same 100% overtime exemption as one earning $315.04 in the general zone. The relevant figure is always the minimum-wage of the worker's own geographic area.
 So, for a worker earning above minimum, only 50% of double-time overtime is exempt, capped at $586.55/week. The 50% cap for above minimum workers is 5 UMA =$586.55/week.
 
 ## Author decisions and source checks (2026-11-04)
@@ -51,13 +51,13 @@ So, for a worker earning above minimum, only 50% of double-time overtime is exem
 4. Sources now in ~/Downloads: LISR (last reform DOF 01-04-2024; arts. 93, 94, 96), RMF 2026 Annex 8 (2026 monthly tariff), Guía de llenado de nómina (January 2026 edition, cash-subsidy appendix 5 repealed).
 5. UMA 2026 (INEGI, DOF 09-01-2026, in force from 2026-02-01): 117.31 daily, 3,566.22 monthly. The decree's operative text says the subsidy is the monthly UMA times 15.02%, which gives **535.65**; the decree's preamble says $536.22, apparently from an estimated UMA. Author decision: the reference uses 535.65 and the grader also accepts 536.22.
 6. Overtime cap for workers above the minimum wage: the LISR 93-I text says five times the minimum wage of the worker's area per week (5 x 315.04 = 1,575.20); the author and common payroll practice use 5 UMA (5 x 117.31 = 586.55) after the 2016 de-indexation. Author decision: the reference uses 5 UMA and the grader also accepts 5 minimum wages (`best_match`).
-7. Still to add to ~/Downloads: the INEGI UMA 2026 DOF notice, so the value is cited from a primary source.
+7. UMA 2026 verified (2026-11-05) against INEGI's official UMA page (saved in ~/Downloads as UMA.html): 117.31 daily, 3,566.22 monthly, 42,794.64 yearly. The page gives the values, not the DOF publication date.
 
 ## Build notes (2026-11-04)
 - Built: `T12_*` in scenarios.py, `solve_t12`, `render_frontier.build_t12`, `graders/frontier.grade_t12`. The input gives each perception's amount, so no salary-day convention is needed.
 - Every employee gets an aguinaldo, as LFT requires in December. E3 is part-time (7,200.00 plus 3,600.00 aguinaldo) so that its ISR (433.16) is below the subsidy (535.65): the subsidy is credited only up to the ISR and nothing is paid in cash. No full-time worker can show this in 2026, since the ISR on the minimum wage (669.31) is already above the subsidy.
 - 2026 tariff (Annex 8 B.V) changed from 2025: for example the 10.88% bracket now starts at 7,168.52 with a fixed fee of 420.95.
-- E1 (minimum wage): LISR 93-I exempts benefits of minimum-wage workers at the legal minimums, so the 15-day aguinaldo is exempt in full; with only the minimum wage taxable, art. 96 says no ISR is withheld. Reference: aguinaldo exempt, ISR 669.31 by the tariff, withheld 0. Also accepted (`best_match`): aguinaldo exempt up to 30 UMA (93-XIV), and the tariff less the subsidy (133.66, or 133.09 with 536.22). Raised by a side review; author to confirm.
-- Deviation from the spec: the instruction says the employer does not use RLISR art. 174, instead of accepting art. 174 for E5. Art. 174 also covers the vacation premium and the other aguinaldos, and its interaction with the subsidy limit is not settled, so accepting it fairly would need many alternatives. Author to confirm.
+- E1 (minimum wage): LISR 93-I exempts benefits of minimum-wage workers at the legal minimums, so the 15-day aguinaldo is exempt in full; with only the minimum wage taxable, art. 96 says no ISR is withheld. Reference: aguinaldo exempt, ISR 669.31 by the tariff, withheld 0. Also accepted (`best_match`): aguinaldo exempt up to 30 UMA (93-XIV), and the tariff less the subsidy (133.66, or 133.09 with 536.22). Raised by a side review and confirmed by the author (decision 3 above; rulebook verification row 16).
+- Deviation from the spec: the instruction says the employer does not use RLISR art. 174, instead of accepting art. 174 for E5. Art. 174 also covers the vacation premium and the other aguinaldos, and its interaction with the subsidy limit is not settled, so accepting it fairly would need many alternatives. Confirmed by the author: the procedure is optional for the employer ("podrá optar"), and in practice employers simulate both methods and choose one; the instruction states that this employer does not use it, so art. 96 is the only correct answer. The task therefore does not test art. 174.
 - E6 added (author request): paid 9,900.00, above the minimum wage, so its withholding is unambiguous: taxable 11,330.70 (salary plus the aguinaldo above 30 UMA), just under the 11,492.66 limit; ISR 873.80 less subsidy 535.65 = 338.15 withheld (337.58 with 536.22).
 - Graded per employee: perception count, ImporteGravado and ImporteExento per TipoPercepcion (001, 002, 019, 021), TotalGravado, TotalExento, isr_tarifa, subsidio_aplicado, isr_retenido, subsidio_en_efectivo; 87 checks in all.

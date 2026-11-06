@@ -71,7 +71,7 @@ The receptor must expressly accept the cancellation through the SAT Portal, if t
 ## Author decisions (2026-11-04)
 1. Motivo 02 is not accepted when the operation stands: only 01 with a replacement first.
 2. R6 grades the full sequence: cancel P1 and P2, issue the replacement (TipoRelacion 04), cancel the original with motivo 01, then reissue P1 and P2 pointing to the replacement (new `reissue_after` field). The rule that related CFDIs must be cancelled first is in RMF 2026 rule 2.7.1.34 (the 2026 number of the rule the author cites as 2.7.1.38).
-3. R12 confirmed: the explicit-acceptance case keys off `BienesTransp` (RMF 2026 2.7.1.34, third paragraph, verified).
+3. R12 confirmed: the explicit-acceptance case keys off `BienesTransp` (RMF 2026 2.7.1.34, third paragraph, verified). The RMF 2026 transitory article Tercero delays 2.7.1.34 third paragraph only where it refers to the "Complemento Concepto para la facturación de Hidrocarburos y Petrolíferos" (until SAT publishes it); the Carta Porte case (`BienesTransp` 15101505, 15101514, 15101515) is in force. RMF 2.7.7.1.6 (fuel CFDIs with Carta Porte cannot be cancelled once the trip starts) applies only to CFDIs de tipo traslado, so it does not apply to R12, an ingreso.
 
 ## Build notes (2026-11-04)
 - Built: `T10_REQUESTS` in scenarios.py, `solve_t10`, `render_frontier.build_t10`, `graders/frontier.grade_t10`. 78 graded fields (6 per request; `reissue_after` is graded on every request, empty except R6).
