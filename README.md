@@ -2,6 +2,10 @@
 
 Can a frontier model, asked directly with no rules in its context, apply current Mexican e-invoicing and payroll rules precisely enough that an accountant could file its answer? Five expert-built tasks (T8-T12) say: not yet. Models get almost every field right and still fail, on rules that changed recently and on documents that look wrong but are valid.
 
+**Video walkthrough (5 minutes):** https://www.loom.com/share/0f3e8bc819614aa78560eea0304915a5
+
+**Short description:** This eval tests whether frontier models can apply current Mexican e-invoicing (CFDI 4.0) and payroll tax rules precisely enough for an accountant to file their answer. It has five expert-built tasks: auditing 22 invoices, a three-currency payment, 13 cancellation requests, invoices for sales to the general public, and December 2026 payroll ISR. Deterministic code grades them, and it was tested against 42 wrong answers and 26 SAT-valid alternatives. I tested GPT-6.1 Sol, Claude Opus 5.5, Grok 4.7, Claude Sonnet 5.5 and DeepSeek V4 Pro, three tries per task. Without the rules, pass rates range from 80% (Sol) to 0% (DeepSeek), even though the models get 81% to 99% of the graded fields right, and in CFDI work one wrong field means a rejected invoice. The same traps catch models from different vendors, and the most-failed audit item is a valid invoice that the models "correct". With the current rules in the prompt, 24 of 25 tries pass: frontier models know how CFDI rules work, but not which rules are current.
+
 Mexican tax terms are explained in the [Glossary](#glossary).
 
 Without the rules, the best model (GPT-6.1 Sol) passes 80% of the tasks and the others 0% to 53%, while the closed models get 92% to 99% of the graded fields right (DeepSeek V4 Pro, open weights, 81%). 11 of the 36 failed trials of the closed models hinge on a single document, request or employee. With the rules in the prompt, 24 of 25 trials pass, and the one failure is arithmetic. The gap closes when the current rules are in front of the model: what the models lack is the rules, not the ability to apply them once stated.
