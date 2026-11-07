@@ -19,6 +19,12 @@ TASKS = list(TASK_DIRS)
 CFDI = "{http://www.sat.gob.mx/cfd/4}"
 
 
+def _input_names(task_dir):
+    # Git does not keep empty folders, so a fresh clone has no input/ for tasks without input files.
+    input_dir = task_dir / "input"
+    return sorted(p.name for p in input_dir.iterdir()) if input_dir.exists() else []
+
+
 def test_committed_inputs_match_generator(tmp_path):
     shutil.copytree(ROOT / "rulebook", tmp_path / "rulebook")
     write_all(tmp_path)
@@ -26,8 +32,8 @@ def test_committed_inputs_match_generator(tmp_path):
         fresh = tmp_path / "tasks" / folder
         committed = ROOT / "tasks" / folder
         assert (fresh / "instruction.txt").read_text() == (committed / "instruction.txt").read_text(), task
-        fresh_inputs = sorted(p.name for p in (fresh / "input").iterdir())
-        assert fresh_inputs == sorted(p.name for p in (committed / "input").iterdir()), task
+        fresh_inputs = _input_names(fresh)
+        assert fresh_inputs == _input_names(committed), task
         for name in fresh_inputs:
             assert (fresh / "input" / name).read_text() == (committed / "input" / name).read_text(), (task, name)
 
